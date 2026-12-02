@@ -1,0 +1,44 @@
+import axios from 'axios'
+
+const http = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api' })
+
+export async function listDatasets() { return (await http.get('/datasets')).data }
+export async function createDataset(config) { return (await http.post('/datasets', config)).data }
+export async function deleteDataset(id) { return (await http.delete(`/datasets/${id}`)).data }
+export async function readDataset(id) { return (await http.get(`/datasets/${id}`)).data }
+export async function readTables(id) { return (await http.get(`/datasets/${id}/tables`)).data }
+export async function readGraph(id) { return (await http.get(`/datasets/${id}/graph`)).data }
+export function errorMessage(error) {
+  const detail = error.response?.data?.detail
+  return typeof detail === 'string' ? detail : JSON.stringify(detail || error.message)
+}
+
+export async function readValidations(id) { return (await http.get(`/datasets/${id}/validations`)).data }
+export async function validateDataset(id) { return (await http.post(`/datasets/${id}/validations`)).data }
+export async function createLattices(id) { return (await http.post(`/datasets/${id}/jobs`)).data }
+export async function readJobs(id) { return (await http.get(`/datasets/${id}/jobs`)).data }
+export async function cancelJob(id, jobId) { return (await http.post(`/datasets/${id}/jobs/${jobId}/cancel`)).data }
+export async function readLattices(id) { return (await http.get(`/datasets/${id}/lattices`)).data }
+
+export async function readHistory(id) { return (await http.get(`/datasets/${id}/history`)).data }
+export async function readVersion(id, version) { return (await http.get(`/datasets/${id}/versions/${version}`)).data }
+
+export async function readPersonRelationships(id, ruleVersion, dataVersion) {
+  return (await http.get(`/datasets/${id}/person-relationships`, {
+    params: { rule_version: ruleVersion, data_version: dataVersion },
+  })).data
+}
+
+export async function readRelationshipWeights() {
+  return (await http.get('/relationship-weights')).data
+}
+
+export async function saveRelationshipWeights(weights) {
+  return (await http.post('/relationship-weights', { weights })).data
+}
+
+export async function readRelationshipAnalysis(id, dataVersion, weightVersion) {
+  return (await http.get('/datasets/' + id + '/relationship-analysis', {
+    params: { data_version: dataVersion, weight_version: weightVersion },
+  })).data
+}
