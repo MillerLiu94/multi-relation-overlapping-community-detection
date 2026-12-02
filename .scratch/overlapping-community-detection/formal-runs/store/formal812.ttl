@@ -1,0 +1,146 @@
+@prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+@prefix ex: <https://example.org/national-science/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rel: <http://purl.org/vocab/relationship/> .
+
+<https://example.org/formal/812/club/0> a foaf:Group ;
+    foaf:member <https://example.org/formal/812/person/000>,
+        <https://example.org/formal/812/person/001>,
+        <https://example.org/formal/812/person/002>,
+        <https://example.org/formal/812/person/003>,
+        <https://example.org/formal/812/person/004>,
+        <https://example.org/formal/812/person/005> .
+
+<https://example.org/formal/812/club/1> a foaf:Group ;
+    foaf:member <https://example.org/formal/812/person/006>,
+        <https://example.org/formal/812/person/007>,
+        <https://example.org/formal/812/person/008>,
+        <https://example.org/formal/812/person/009>,
+        <https://example.org/formal/812/person/010>,
+        <https://example.org/formal/812/person/011> .
+
+<https://example.org/formal/812/person/000> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/001>,
+        <https://example.org/formal/812/person/002>,
+        <https://example.org/formal/812/person/003>,
+        <https://example.org/formal/812/person/004>,
+        <https://example.org/formal/812/person/005>,
+        <https://example.org/formal/812/person/006> ;
+    foaf:name "Formal 812 Person 000" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/001>,
+        <https://example.org/formal/812/person/002>,
+        <https://example.org/formal/812/person/003>,
+        <https://example.org/formal/812/person/004>,
+        <https://example.org/formal/812/person/005> ;
+    ex:enrolledIn <https://example.org/formal/812/course/0> .
+
+<https://example.org/formal/812/person/006> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/007>,
+        <https://example.org/formal/812/person/008>,
+        <https://example.org/formal/812/person/009>,
+        <https://example.org/formal/812/person/010>,
+        <https://example.org/formal/812/person/011> ;
+    foaf:name "Formal 812 Person 006" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/007>,
+        <https://example.org/formal/812/person/008>,
+        <https://example.org/formal/812/person/009>,
+        <https://example.org/formal/812/person/010>,
+        <https://example.org/formal/812/person/011> ;
+    ex:enrolledIn <https://example.org/formal/812/course/1> .
+
+<https://example.org/formal/812/person/001> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/002>,
+        <https://example.org/formal/812/person/003>,
+        <https://example.org/formal/812/person/004>,
+        <https://example.org/formal/812/person/005>,
+        <https://example.org/formal/812/person/007> ;
+    foaf:name "Formal 812 Person 001" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/002>,
+        <https://example.org/formal/812/person/003>,
+        <https://example.org/formal/812/person/004>,
+        <https://example.org/formal/812/person/005> ;
+    ex:enrolledIn <https://example.org/formal/812/course/0> .
+
+<https://example.org/formal/812/person/007> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/008>,
+        <https://example.org/formal/812/person/009>,
+        <https://example.org/formal/812/person/010>,
+        <https://example.org/formal/812/person/011> ;
+    foaf:name "Formal 812 Person 007" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/008>,
+        <https://example.org/formal/812/person/009>,
+        <https://example.org/formal/812/person/010>,
+        <https://example.org/formal/812/person/011> ;
+    ex:enrolledIn <https://example.org/formal/812/course/1> .
+
+<https://example.org/formal/812/person/002> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/003>,
+        <https://example.org/formal/812/person/004>,
+        <https://example.org/formal/812/person/005> ;
+    foaf:name "Formal 812 Person 002" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/003>,
+        <https://example.org/formal/812/person/004>,
+        <https://example.org/formal/812/person/005> ;
+    ex:enrolledIn <https://example.org/formal/812/course/0> .
+
+<https://example.org/formal/812/person/008> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/009>,
+        <https://example.org/formal/812/person/010>,
+        <https://example.org/formal/812/person/011> ;
+    foaf:name "Formal 812 Person 008" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/009>,
+        <https://example.org/formal/812/person/010>,
+        <https://example.org/formal/812/person/011> ;
+    ex:enrolledIn <https://example.org/formal/812/course/1> .
+
+<https://example.org/formal/812/course/0> a aiiso:Course .
+
+<https://example.org/formal/812/course/1> a aiiso:Course .
+
+<https://example.org/formal/812/person/003> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/004>,
+        <https://example.org/formal/812/person/005> ;
+    foaf:name "Formal 812 Person 003" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/004>,
+        <https://example.org/formal/812/person/005> ;
+    ex:enrolledIn <https://example.org/formal/812/course/0> .
+
+<https://example.org/formal/812/person/009> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/010>,
+        <https://example.org/formal/812/person/011> ;
+    foaf:name "Formal 812 Person 009" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/010>,
+        <https://example.org/formal/812/person/011> ;
+    ex:enrolledIn <https://example.org/formal/812/course/1> .
+
+<https://example.org/formal/812/person/004> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/005> ;
+    foaf:name "Formal 812 Person 004" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/005> ;
+    ex:enrolledIn <https://example.org/formal/812/course/0> .
+
+<https://example.org/formal/812/person/010> a foaf:Person,
+        ex:Student ;
+    rel:friendOf <https://example.org/formal/812/person/011> ;
+    foaf:name "Formal 812 Person 010" ;
+    ex:bloodRelatedTo <https://example.org/formal/812/person/011> ;
+    ex:enrolledIn <https://example.org/formal/812/course/1> .
+
+<https://example.org/formal/812/person/005> a foaf:Person,
+        ex:Student ;
+    foaf:name "Formal 812 Person 005" ;
+    ex:enrolledIn <https://example.org/formal/812/course/0> .
+
+<https://example.org/formal/812/person/011> a foaf:Person,
+        ex:Student ;
+    foaf:name "Formal 812 Person 011" ;
+    ex:enrolledIn <https://example.org/formal/812/course/1> .

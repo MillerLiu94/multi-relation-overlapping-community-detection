@@ -1,0 +1,83 @@
+{
+  "run_id": "9e275d3330c245a88a31919974151d60",
+  "expected_communities": [
+    [
+      "https://example.org/formal/916/person/000",
+      "https://example.org/formal/916/person/001",
+      "https://example.org/formal/916/person/002",
+      "https://example.org/formal/916/person/003",
+      "https://example.org/formal/916/person/004",
+      "https://example.org/formal/916/person/005",
+      "https://example.org/formal/916/person/006",
+      "https://example.org/formal/916/person/007",
+      "https://example.org/formal/916/person/008",
+      "https://example.org/formal/916/person/009"
+    ],
+    [
+      "https://example.org/formal/916/person/008",
+      "https://example.org/formal/916/person/009",
+      "https://example.org/formal/916/person/010",
+      "https://example.org/formal/916/person/011",
+      "https://example.org/formal/916/person/012",
+      "https://example.org/formal/916/person/013",
+      "https://example.org/formal/916/person/014",
+      "https://example.org/formal/916/person/015",
+      "https://example.org/formal/916/person/016",
+      "https://example.org/formal/916/person/017"
+    ]
+  ],
+  "results": [
+    {
+      "threshold": 0.2,
+      "status": "complete",
+      "onmi_max": 0.0,
+      "overlap": {
+        "correct": [],
+        "missed": [
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009"
+        ],
+        "false_positive": []
+      }
+    },
+    {
+      "threshold": 0.4,
+      "status": "complete",
+      "onmi_max": 0.0,
+      "overlap": {
+        "correct": [],
+        "missed": [
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009"
+        ],
+        "false_positive": []
+      }
+    },
+    {
+      "threshold": 0.5,
+      "status": "complete",
+      "onmi_max": 0.0,
+      "overlap": {
+        "correct": [],
+        "missed": [
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009"
+        ],
+        "false_positive": []
+      }
+    },
+    {
+      "threshold": 1.0,
+      "status": "complete",
+      "onmi_max": 0.0,
+      "overlap": {
+        "correct": [],
+        "missed": [
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009"
+        ],
+        "false_positive": []
+      }
+    }
+  ]
+}

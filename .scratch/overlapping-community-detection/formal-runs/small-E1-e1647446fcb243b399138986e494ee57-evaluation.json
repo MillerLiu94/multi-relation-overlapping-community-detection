@@ -1,0 +1,67 @@
+{
+  "run_id": "e1647446fcb243b399138986e494ee57",
+  "expected_communities": [
+    [
+      "https://example.org/formal/812/person/000",
+      "https://example.org/formal/812/person/001",
+      "https://example.org/formal/812/person/002",
+      "https://example.org/formal/812/person/003",
+      "https://example.org/formal/812/person/004",
+      "https://example.org/formal/812/person/005"
+    ],
+    [
+      "https://example.org/formal/812/person/006",
+      "https://example.org/formal/812/person/007",
+      "https://example.org/formal/812/person/008",
+      "https://example.org/formal/812/person/009",
+      "https://example.org/formal/812/person/010",
+      "https://example.org/formal/812/person/011"
+    ]
+  ],
+  "results": [
+    {
+      "threshold": 1.0,
+      "status": "complete",
+      "experiment_type": "R1",
+      "onmi_max": 1.0,
+      "overlap": {
+        "correct": [],
+        "missed": [],
+        "false_positive": []
+      }
+    },
+    {
+      "threshold": 1.0,
+      "status": "complete",
+      "experiment_type": "R2",
+      "onmi_max": 1.0,
+      "overlap": {
+        "correct": [],
+        "missed": [],
+        "false_positive": []
+      }
+    },
+    {
+      "threshold": 1.0,
+      "status": "complete",
+      "experiment_type": "R3",
+      "onmi_max": 1.0,
+      "overlap": {
+        "correct": [],
+        "missed": [],
+        "false_positive": []
+      }
+    },
+    {
+      "threshold": 1.0,
+      "status": "complete",
+      "experiment_type": "R4",
+      "onmi_max": 1.0,
+      "overlap": {
+        "correct": [],
+        "missed": [],
+        "false_positive": []
+      }
+    }
+  ]
+}

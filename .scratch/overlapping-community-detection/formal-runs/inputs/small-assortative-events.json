@@ -1,0 +1,1225 @@
+{
+  "observation_period": {
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31"
+  },
+  "coverage": "complete",
+  "events": [
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/001"
+      ],
+      "date": "2026-01-01",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/001"
+      ],
+      "date": "2026-01-02",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/001"
+      ],
+      "date": "2026-01-03",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/001"
+      ],
+      "date": "2026-01-04",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/001"
+      ],
+      "date": "2026-01-05",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-06",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-07",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-08",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-09",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-10",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-11",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-12",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-13",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-14",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-15",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-16",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-17",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-18",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-19",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-20",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-21",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-22",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-23",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-24",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-25",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-26",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-27",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-28",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-01",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/002"
+      ],
+      "date": "2026-01-02",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-03",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-04",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-05",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-06",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-07",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-08",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-09",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-10",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-11",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-12",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-13",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-14",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-15",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-16",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-17",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-18",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-19",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-20",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-21",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/003"
+      ],
+      "date": "2026-01-22",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-23",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-24",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-25",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-26",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-27",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-28",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-01",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-02",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-03",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/002",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-04",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-05",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-06",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-07",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-08",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/004"
+      ],
+      "date": "2026-01-09",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-10",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-11",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-12",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-13",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/003",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-14",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/004",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-15",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/004",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-16",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/004",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-17",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/004",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-18",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/004",
+        "https://example.org/formal/812/person/005"
+      ],
+      "date": "2026-01-19",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/007"
+      ],
+      "date": "2026-01-20",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/007"
+      ],
+      "date": "2026-01-21",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/007"
+      ],
+      "date": "2026-01-22",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/007"
+      ],
+      "date": "2026-01-23",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/007"
+      ],
+      "date": "2026-01-24",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-25",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-26",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-27",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-28",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-01",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-02",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-03",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-04",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-05",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-06",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-07",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-08",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-09",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-10",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-11",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-12",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-13",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-14",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-15",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/006",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-16",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-17",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-18",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-19",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-20",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/008"
+      ],
+      "date": "2026-01-21",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-22",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-23",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-24",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-25",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-26",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-27",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-28",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-01",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-02",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-03",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-04",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-05",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-06",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-07",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/007",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-08",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-09",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-10",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-11",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-12",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/009"
+      ],
+      "date": "2026-01-13",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-14",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-15",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-16",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-17",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-18",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-19",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-20",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-21",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-22",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/008",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-23",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-24",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-25",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-26",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-27",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/010"
+      ],
+      "date": "2026-01-28",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-01",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-02",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-03",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-04",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/009",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-05",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/010",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-06",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/010",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-07",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/010",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-08",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/010",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-09",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/010",
+        "https://example.org/formal/812/person/011"
+      ],
+      "date": "2026-01-10",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/000",
+        "https://example.org/formal/812/person/006"
+      ],
+      "date": "2026-01-11",
+      "primary_type": "R3"
+    },
+    {
+      "people": [
+        "https://example.org/formal/812/person/001",
+        "https://example.org/formal/812/person/007"
+      ],
+      "date": "2026-01-12",
+      "primary_type": "R3"
+    }
+  ]
+}

@@ -1,0 +1,368 @@
+{
+  "input": "backend/tests/fixtures/aecommunity.ttl",
+  "weight_version": "weights-v1-909efb6ff6abf692200914c8adcb807e3c90fcd024fec0345447490d1af9b4d3",
+  "minimum_size": 3,
+  "thresholds_strict_to_loose": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.7,
+    1.0
+  ],
+  "rows": [
+    {
+      "mode": "E2",
+      "frequency_scenario": "none",
+      "threshold": 0.1,
+      "retained_edge_count": 0,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E2",
+      "frequency_scenario": "none",
+      "threshold": 0.2,
+      "retained_edge_count": 0,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E2",
+      "frequency_scenario": "none",
+      "threshold": 0.3,
+      "retained_edge_count": 0,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E2",
+      "frequency_scenario": "none",
+      "threshold": 0.4,
+      "retained_edge_count": 0,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E2",
+      "frequency_scenario": "none",
+      "threshold": 0.5,
+      "retained_edge_count": 2,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E2",
+      "frequency_scenario": "none",
+      "threshold": 0.7,
+      "retained_edge_count": 2,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E2",
+      "frequency_scenario": "none",
+      "threshold": 1.0,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E3",
+      "frequency_scenario": "none",
+      "threshold": 0.1,
+      "retained_edge_count": 0,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E3",
+      "frequency_scenario": "none",
+      "threshold": 0.2,
+      "retained_edge_count": 1,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E3",
+      "frequency_scenario": "none",
+      "threshold": 0.3,
+      "retained_edge_count": 1,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E3",
+      "frequency_scenario": "none",
+      "threshold": 0.4,
+      "retained_edge_count": 5,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E3",
+      "frequency_scenario": "none",
+      "threshold": 0.5,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E3",
+      "frequency_scenario": "none",
+      "threshold": 0.7,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E3",
+      "frequency_scenario": "none",
+      "threshold": 1.0,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "assortative",
+      "threshold": 0.1,
+      "retained_edge_count": 2,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "assortative",
+      "threshold": 0.2,
+      "retained_edge_count": 3,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "assortative",
+      "threshold": 0.3,
+      "retained_edge_count": 3,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "assortative",
+      "threshold": 0.4,
+      "retained_edge_count": 5,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "assortative",
+      "threshold": 0.5,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "assortative",
+      "threshold": 0.7,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "assortative",
+      "threshold": 1.0,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "balanced",
+      "threshold": 0.1,
+      "retained_edge_count": 0,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "balanced",
+      "threshold": 0.2,
+      "retained_edge_count": 3,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "balanced",
+      "threshold": 0.3,
+      "retained_edge_count": 3,
+      "status": "complete",
+      "communities": []
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "balanced",
+      "threshold": 0.4,
+      "retained_edge_count": 5,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "balanced",
+      "threshold": 0.5,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "balanced",
+      "threshold": 0.7,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    },
+    {
+      "mode": "E4",
+      "frequency_scenario": "balanced",
+      "threshold": 1.0,
+      "retained_edge_count": 6,
+      "status": "complete",
+      "communities": [
+        [
+          "https://example.org/ae-community/A",
+          "https://example.org/ae-community/B",
+          "https://example.org/ae-community/C"
+        ],
+        [
+          "https://example.org/ae-community/C",
+          "https://example.org/ae-community/D",
+          "https://example.org/ae-community/E"
+        ]
+      ]
+    }
+  ]
+}

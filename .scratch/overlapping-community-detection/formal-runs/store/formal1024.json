@@ -1,0 +1,16 @@
+{
+  "id": "formal1024",
+  "created_at": "2026-11-29T00:00:00+00:00",
+  "generation_status": {
+    "friends": "generated",
+    "blood": "generated"
+  },
+  "synthetic_case": {
+    "seed": 1024,
+    "group_sizes": [
+      15,
+      15
+    ],
+    "overlap": 6
+  }
+}

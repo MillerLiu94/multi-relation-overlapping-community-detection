@@ -1,0 +1,13 @@
+{
+  "run_id": "a7f8131eb0924bd0844987993c826bea",
+  "replay_id": "e5965798a1124aeea881d058f3dce656",
+  "mode": "E5",
+  "checks": {
+    "config": true,
+    "results": true,
+    "rca_candidates": true,
+    "initial_lattice": true,
+    "e4_results": true
+  },
+  "passed": true
+}
