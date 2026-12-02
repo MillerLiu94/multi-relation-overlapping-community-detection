@@ -1,0 +1,17 @@
+@prefix ex: <https://example.org/national-science/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+
+<https://example.org/national-science/person/0001> a foaf:Person, ex:Student ;
+    foaf:name "林小明"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/人工智慧> ; ex:expertise <https://example.org/national-science/value/程式設計> ;
+    ex:enrolledIn <https://example.org/national-science/course/0001> .
+<https://example.org/national-science/person/0002> a foaf:Person, ex:Teacher ;
+    foaf:name "陳老師"@zh ; ex:teachesCourse <https://example.org/national-science/course/0001> .
+<https://example.org/national-science/course/0001> a aiiso:Course ; foaf:name "知識表示" ;
+    ex:field <https://example.org/national-science/value/資料科學> ; ex:difficulty <https://example.org/national-science/中級> ;
+    ex:teachingMethod <https://example.org/national-science/value/討論> .
+<https://example.org/national-science/community/0001> a foaf:Group ; foaf:name "語意網研究室" ;
+    ex:communityType <https://example.org/national-science/研究團隊> ; ex:theme <https://example.org/national-science/value/人工智慧> ;
+    ex:activity <https://example.org/national-science/value/讀書會> ;
+    foaf:member <https://example.org/national-science/person/0001> .
