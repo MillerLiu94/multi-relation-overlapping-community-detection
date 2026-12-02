@@ -1,0 +1,96 @@
+{
+  "id": "fe069e7e4b46414b84ce98d72e293aa8",
+  "created_at": "2026-11-28T09:42:25.040650+00:00",
+  "generator_version": "1.5.0",
+  "config": {
+    "students": 10,
+    "teachers": 3,
+    "overlapping_people": 1,
+    "courses": 5,
+    "communities": 3,
+    "seed": 42,
+    "friends": {
+      "minimum": 0,
+      "maximum": 3
+    },
+    "blood": {
+      "minimum": 0,
+      "maximum": 2
+    },
+    "attributes": {
+      "person_interests": {
+        "minimum": 1,
+        "maximum": 3
+      },
+      "person_expertise": {
+        "minimum": 1,
+        "maximum": 2
+      },
+      "course_fields": {
+        "minimum": 1,
+        "maximum": 2
+      },
+      "course_methods": {
+        "minimum": 1,
+        "maximum": 2
+      },
+      "community_themes": {
+        "minimum": 1,
+        "maximum": 2
+      },
+      "community_activities": {
+        "minimum": 1,
+        "maximum": 2
+      }
+    },
+    "relations": {
+      "enrollment": {
+        "source": {
+          "minimum": 0,
+          "maximum": 10
+        },
+        "target": {
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "teaching": {
+        "source": {
+          "minimum": 0,
+          "maximum": 10
+        },
+        "target": {
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "membership": {
+        "source": {
+          "minimum": 0,
+          "maximum": 10
+        },
+        "target": {
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    }
+  },
+  "person_relationship_rule_version": "shared-participation-v1",
+  "generation_status": {
+    "friends": "generated",
+    "blood": "generated"
+  },
+  "naming_resources": {
+    "courses": {
+      "catalog_version": "synthetic-course-names-v1",
+      "rule_version": "composed-names-v1",
+      "sha256": "6ef85b725ed437595057517c0c67857673ac8d3d9c32a9d4e0aac46c5240db01"
+    },
+    "communities": {
+      "catalog_version": "synthetic-community-names-v2",
+      "rule_version": "composed-names-v1",
+      "sha256": "8acbc2fd2a1ac7a9b728c531dca69e533e6bec9b3d4cc09b338a82d75f4c22b9"
+    }
+  }
+}
