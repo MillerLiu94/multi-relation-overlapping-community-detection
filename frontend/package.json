@@ -1,0 +1,25 @@
+{
+  "name": "national-science-project-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test:e2e": "playwright test",
+    "benchmark:presentation": "playwright test tests/presentation.spec.js --reporter=line"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "latest",
+    "@vitejs/plugin-vue": "latest",
+    "axios": "latest",
+    "element-plus": "^2.14.7",
+    "pinia": "latest",
+    "vis-network": "latest",
+    "vite": "latest",
+    "vue": "latest"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1"
+  }
+}

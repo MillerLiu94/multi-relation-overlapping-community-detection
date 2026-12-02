@@ -1,0 +1,4 @@
+# Keep source RDF consistent across checkouts.
+/.scratch/overlapping-community-detection/formal-runs/**/*.ttl text eol=crlf
+# Version IDs are hashes of the exact archived bytes.
+/.scratch/overlapping-community-detection/formal-runs/store/versions/**/*.ttl -text -diff !eol
