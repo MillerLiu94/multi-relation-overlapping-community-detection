@@ -1,0 +1,103 @@
+{
+  "run_id": "3d55d4c5030441d883a7cf1d24086ba9",
+  "expected_communities": [
+    [
+      "https://example.org/formal/916/person/000",
+      "https://example.org/formal/916/person/001",
+      "https://example.org/formal/916/person/002",
+      "https://example.org/formal/916/person/003",
+      "https://example.org/formal/916/person/004",
+      "https://example.org/formal/916/person/005",
+      "https://example.org/formal/916/person/006",
+      "https://example.org/formal/916/person/007",
+      "https://example.org/formal/916/person/008",
+      "https://example.org/formal/916/person/009"
+    ],
+    [
+      "https://example.org/formal/916/person/008",
+      "https://example.org/formal/916/person/009",
+      "https://example.org/formal/916/person/010",
+      "https://example.org/formal/916/person/011",
+      "https://example.org/formal/916/person/012",
+      "https://example.org/formal/916/person/013",
+      "https://example.org/formal/916/person/014",
+      "https://example.org/formal/916/person/015",
+      "https://example.org/formal/916/person/016",
+      "https://example.org/formal/916/person/017"
+    ]
+  ],
+  "results": [
+    {
+      "threshold": 0.2,
+      "status": "complete",
+      "onmi_max": 0.5740297057675928,
+      "overlap": {
+        "correct": [
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009"
+        ],
+        "missed": [],
+        "false_positive": [
+          "https://example.org/formal/916/person/000",
+          "https://example.org/formal/916/person/001",
+          "https://example.org/formal/916/person/010",
+          "https://example.org/formal/916/person/011"
+        ]
+      }
+    },
+    {
+      "threshold": 0.4,
+      "status": "complete",
+      "onmi_max": 0.5740297057675928,
+      "overlap": {
+        "correct": [
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009"
+        ],
+        "missed": [],
+        "false_positive": [
+          "https://example.org/formal/916/person/000",
+          "https://example.org/formal/916/person/001",
+          "https://example.org/formal/916/person/010",
+          "https://example.org/formal/916/person/011"
+        ]
+      }
+    },
+    {
+      "threshold": 0.5,
+      "status": "complete",
+      "onmi_max": 0.5740297057675928,
+      "overlap": {
+        "correct": [
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009"
+        ],
+        "missed": [],
+        "false_positive": [
+          "https://example.org/formal/916/person/000",
+          "https://example.org/formal/916/person/001",
+          "https://example.org/formal/916/person/010",
+          "https://example.org/formal/916/person/011"
+        ]
+      }
+    },
+    {
+      "threshold": 1.0,
+      "status": "complete",
+      "onmi_max": 0.5740297057675928,
+      "overlap": {
+        "correct": [
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009"
+        ],
+        "missed": [],
+        "false_positive": [
+          "https://example.org/formal/916/person/000",
+          "https://example.org/formal/916/person/001",
+          "https://example.org/formal/916/person/010",
+          "https://example.org/formal/916/person/011"
+        ]
+      }
+    }
+  ]
+}

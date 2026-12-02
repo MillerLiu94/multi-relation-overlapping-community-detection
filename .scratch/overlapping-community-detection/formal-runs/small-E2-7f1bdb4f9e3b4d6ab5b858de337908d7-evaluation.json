@@ -1,0 +1,63 @@
+{
+  "run_id": "7f1bdb4f9e3b4d6ab5b858de337908d7",
+  "expected_communities": [
+    [
+      "https://example.org/formal/812/person/000",
+      "https://example.org/formal/812/person/001",
+      "https://example.org/formal/812/person/002",
+      "https://example.org/formal/812/person/003",
+      "https://example.org/formal/812/person/004",
+      "https://example.org/formal/812/person/005"
+    ],
+    [
+      "https://example.org/formal/812/person/006",
+      "https://example.org/formal/812/person/007",
+      "https://example.org/formal/812/person/008",
+      "https://example.org/formal/812/person/009",
+      "https://example.org/formal/812/person/010",
+      "https://example.org/formal/812/person/011"
+    ]
+  ],
+  "results": [
+    {
+      "threshold": 0.2,
+      "status": "complete",
+      "onmi_max": 0.0,
+      "overlap": {
+        "correct": [],
+        "missed": [],
+        "false_positive": []
+      }
+    },
+    {
+      "threshold": 0.4,
+      "status": "complete",
+      "onmi_max": 1.0,
+      "overlap": {
+        "correct": [],
+        "missed": [],
+        "false_positive": []
+      }
+    },
+    {
+      "threshold": 0.5,
+      "status": "complete",
+      "onmi_max": 1.0,
+      "overlap": {
+        "correct": [],
+        "missed": [],
+        "false_positive": []
+      }
+    },
+    {
+      "threshold": 1.0,
+      "status": "complete",
+      "onmi_max": 1.0,
+      "overlap": {
+        "correct": [],
+        "missed": [],
+        "false_positive": []
+      }
+    }
+  ]
+}

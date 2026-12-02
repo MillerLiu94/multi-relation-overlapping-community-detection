@@ -1,0 +1,21 @@
+@prefix ex: <https://example.org/national-science/> .
+@prefix study: <https://example.org/ae-community/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+@prefix rel: <http://purl.org/vocab/relationship/> .
+
+study:A a foaf:Person, ex:Student ; foaf:name "A" ;
+    ex:enrolledIn study:courseAB ; rel:friendOf study:C .
+study:B a foaf:Person, ex:Student ; foaf:name "B" ;
+    ex:enrolledIn study:courseAB .
+study:C a foaf:Person, ex:Student ; foaf:name "C" ;
+    ex:enrolledIn study:courseCD ; rel:friendOf study:E .
+study:D a foaf:Person, ex:Student ; foaf:name "D" ;
+    ex:enrolledIn study:courseCD ; ex:bloodRelatedTo study:E .
+study:E a foaf:Person ; foaf:name "E" .
+
+study:courseAB a aiiso:Course ; foaf:name "Course AB" .
+study:courseCD a aiiso:Course ; foaf:name "Course CD" .
+study:clubAB a foaf:Group ; foaf:name "Club AB" ; foaf:member study:A, study:B .
+study:clubBC a foaf:Group ; foaf:name "Club BC" ; foaf:member study:B, study:C .
+study:clubCD a foaf:Group ; foaf:name "Club CD" ; foaf:member study:C, study:D .

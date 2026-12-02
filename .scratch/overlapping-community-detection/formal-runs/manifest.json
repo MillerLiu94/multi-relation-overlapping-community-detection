@@ -1,0 +1,175 @@
+{
+  "thresholds": [
+    0.2,
+    0.4,
+    0.5,
+    1.0
+  ],
+  "minimum_size": 3,
+  "cases": [
+    {
+      "name": "small",
+      "people": 12,
+      "expected_community_sizes": [
+        6,
+        6
+      ],
+      "overlap_count": 0,
+      "overlap_ratio_of_union": 0.0,
+      "seed": 812,
+      "expected_communities": [
+        [
+          "https://example.org/formal/812/person/000",
+          "https://example.org/formal/812/person/001",
+          "https://example.org/formal/812/person/002",
+          "https://example.org/formal/812/person/003",
+          "https://example.org/formal/812/person/004",
+          "https://example.org/formal/812/person/005"
+        ],
+        [
+          "https://example.org/formal/812/person/006",
+          "https://example.org/formal/812/person/007",
+          "https://example.org/formal/812/person/008",
+          "https://example.org/formal/812/person/009",
+          "https://example.org/formal/812/person/010",
+          "https://example.org/formal/812/person/011"
+        ]
+      ],
+      "frequency_scenarios": [
+        "assortative",
+        "balanced"
+      ],
+      "records": [
+        "formal-runs/store/community-experiments/formal812/e1647446fcb243b399138986e494ee57.json",
+        "formal-runs/store/community-experiments/formal812/7f1bdb4f9e3b4d6ab5b858de337908d7.json",
+        "formal-runs/store/community-experiments/formal812/e84badcebd644787bd92c35d3835f6ac.json",
+        "formal-runs/store/community-experiments/formal812/c880267eae7849a2933ebbaf6dde83cd.json",
+        "formal-runs/store/community-experiments/formal812/a1ac88fbed694daf84a24bcddc758307.json",
+        "formal-runs/store/community-experiments/formal812/d023cb2cc7f14d47a230e5230b57ba9c.json",
+        "formal-runs/store/community-experiments/formal812/c88bcc5862ca4684a8aadfcc71a7877d.json"
+      ],
+      "event_files": [
+        "formal-runs/inputs/small-assortative-events.json",
+        "formal-runs/inputs/small-balanced-events.json"
+      ]
+    },
+    {
+      "name": "medium",
+      "people": 18,
+      "expected_community_sizes": [
+        10,
+        10
+      ],
+      "overlap_count": 2,
+      "overlap_ratio_of_union": 0.1111111111111111,
+      "seed": 916,
+      "expected_communities": [
+        [
+          "https://example.org/formal/916/person/000",
+          "https://example.org/formal/916/person/001",
+          "https://example.org/formal/916/person/002",
+          "https://example.org/formal/916/person/003",
+          "https://example.org/formal/916/person/004",
+          "https://example.org/formal/916/person/005",
+          "https://example.org/formal/916/person/006",
+          "https://example.org/formal/916/person/007",
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009"
+        ],
+        [
+          "https://example.org/formal/916/person/008",
+          "https://example.org/formal/916/person/009",
+          "https://example.org/formal/916/person/010",
+          "https://example.org/formal/916/person/011",
+          "https://example.org/formal/916/person/012",
+          "https://example.org/formal/916/person/013",
+          "https://example.org/formal/916/person/014",
+          "https://example.org/formal/916/person/015",
+          "https://example.org/formal/916/person/016",
+          "https://example.org/formal/916/person/017"
+        ]
+      ],
+      "frequency_scenarios": [
+        "assortative",
+        "balanced"
+      ],
+      "records": [
+        "formal-runs/store/community-experiments/formal916/79504b684e5749169a558aa8c48eb8aa.json",
+        "formal-runs/store/community-experiments/formal916/7e62813649ec4d078d3cbfee2128ec51.json",
+        "formal-runs/store/community-experiments/formal916/22be038befc843a284fd5042c8cc760b.json",
+        "formal-runs/store/community-experiments/formal916/3d55d4c5030441d883a7cf1d24086ba9.json",
+        "formal-runs/store/community-experiments/formal916/570687e5e89a49409105b460982d2837.json",
+        "formal-runs/store/community-experiments/formal916/af2f8f12d3c94490a25ce4e6162fe886.json",
+        "formal-runs/store/community-experiments/formal916/0e50ba1fb78f4ed4ae066c28110bcfd0.json"
+      ],
+      "event_files": [
+        "formal-runs/inputs/medium-assortative-events.json",
+        "formal-runs/inputs/medium-balanced-events.json"
+      ]
+    },
+    {
+      "name": "large",
+      "people": 24,
+      "expected_community_sizes": [
+        15,
+        15
+      ],
+      "overlap_count": 6,
+      "overlap_ratio_of_union": 0.25,
+      "seed": 1024,
+      "expected_communities": [
+        [
+          "https://example.org/formal/1024/person/000",
+          "https://example.org/formal/1024/person/001",
+          "https://example.org/formal/1024/person/002",
+          "https://example.org/formal/1024/person/003",
+          "https://example.org/formal/1024/person/004",
+          "https://example.org/formal/1024/person/005",
+          "https://example.org/formal/1024/person/006",
+          "https://example.org/formal/1024/person/007",
+          "https://example.org/formal/1024/person/008",
+          "https://example.org/formal/1024/person/009",
+          "https://example.org/formal/1024/person/010",
+          "https://example.org/formal/1024/person/011",
+          "https://example.org/formal/1024/person/012",
+          "https://example.org/formal/1024/person/013",
+          "https://example.org/formal/1024/person/014"
+        ],
+        [
+          "https://example.org/formal/1024/person/009",
+          "https://example.org/formal/1024/person/010",
+          "https://example.org/formal/1024/person/011",
+          "https://example.org/formal/1024/person/012",
+          "https://example.org/formal/1024/person/013",
+          "https://example.org/formal/1024/person/014",
+          "https://example.org/formal/1024/person/015",
+          "https://example.org/formal/1024/person/016",
+          "https://example.org/formal/1024/person/017",
+          "https://example.org/formal/1024/person/018",
+          "https://example.org/formal/1024/person/019",
+          "https://example.org/formal/1024/person/020",
+          "https://example.org/formal/1024/person/021",
+          "https://example.org/formal/1024/person/022",
+          "https://example.org/formal/1024/person/023"
+        ]
+      ],
+      "frequency_scenarios": [
+        "assortative",
+        "balanced"
+      ],
+      "records": [
+        "formal-runs/store/community-experiments/formal1024/b54012f98cdd4145a835fc0dfe45aeee.json",
+        "formal-runs/store/community-experiments/formal1024/435ecf99e2ce4a53af794e14809f8946.json",
+        "formal-runs/store/community-experiments/formal1024/b9c6816546794613b8e83b5bd411dd56.json",
+        "formal-runs/store/community-experiments/formal1024/dbadd880aa4c4668ab8ee6ff42af7ecf.json",
+        "formal-runs/store/community-experiments/formal1024/e94249d398e04a739cace9c1506bd3ce.json",
+        "formal-runs/store/community-experiments/formal1024/04ad347ca3e94a3c8a71bdbad7496523.json",
+        "formal-runs/store/community-experiments/formal1024/a7f8131eb0924bd0844987993c826bea.json"
+      ],
+      "event_files": [
+        "formal-runs/inputs/large-assortative-events.json",
+        "formal-runs/inputs/large-balanced-events.json"
+      ]
+    }
+  ]
+}

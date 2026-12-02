@@ -1,0 +1,32 @@
+{
+  "dataset": "backend/tests/fixtures/aecommunity.ttl",
+  "thresholds": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.7,
+    1.0
+  ],
+  "formal_thresholds": [
+    0.2,
+    0.4,
+    0.5,
+    1.0
+  ],
+  "minimum_size": 3,
+  "records": [
+    "formal-runs/store/community-experiments/aecommunity/22b934e9de294c0bbfdc1474e4fbdd7e.json",
+    "formal-runs/store/community-experiments/aecommunity/9b4b4874170e4b528701bf6c96053e15.json",
+    "formal-runs/store/community-experiments/aecommunity/ef6b8b4177054dd5b94509e69301b45a.json",
+    "formal-runs/store/community-experiments/aecommunity/3f138bd13f1d454c8fad5d8d8ed6fef3.json"
+  ],
+  "report_columns": [
+    "mode",
+    "frequency_scenario",
+    "threshold",
+    "retained_edge_count",
+    "communities"
+  ]
+}
