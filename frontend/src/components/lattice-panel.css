@@ -1,0 +1,8 @@
+.lattice-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lattice-heading{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
+.lattice-heading h2{margin:0}
+.lattice-hint{color:var(--muted);font-size:var(--text-sm);line-height:1.6}
+.lattice-panel code{overflow-wrap:anywhere}
+.lattice-panel .el-alert{margin-top:12px}
+.lattice-concept-list{max-height:400px;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.lattice-concept-list:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
