@@ -1,0 +1,43 @@
+@prefix ex: <https://example.org/national-science/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+@prefix rel: <http://purl.org/vocab/relationship/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+# These classes may overlap; no disjointness is declared.
+foaf:Person a rdfs:Class .
+foaf:Group a rdfs:Class .
+aiiso:Course a rdfs:Class .
+ex:Student a rdfs:Class ; rdfs:subClassOf foaf:Person .
+ex:Teacher a rdfs:Class ; rdfs:subClassOf foaf:Person .
+
+# Direction follows existing data. FOAF membership remains Group -> Agent,
+# without imposing a narrower domain or range on the external vocabulary.
+ex:enrolledIn a rdf:Property ; rdfs:domain foaf:Person ; rdfs:range aiiso:Course .
+ex:teachesCourse a rdf:Property ; rdfs:domain foaf:Person ; rdfs:range aiiso:Course .
+foaf:member a rdf:Property .
+
+# Superproperties classify relationships; they are not separate observed edges.
+ex:sharedParticipationWith a rdf:Property ; rdfs:label "共同參與關係"@zh ;
+    rdfs:domain foaf:Person ; rdfs:range foaf:Person .
+ex:socialRelationshipWith a rdf:Property ; rdfs:label "社會關係"@zh .
+ex:biologicalKinshipWith a rdf:Property ; rdfs:label "生物學親屬關係"@zh ;
+    rdfs:domain foaf:Person ; rdfs:range foaf:Person .
+ex:sharedCourseWith a rdf:Property, owl:SymmetricProperty ;
+    rdfs:label "共同修課"@zh ; rdfs:subPropertyOf ex:sharedParticipationWith ;
+    rdfs:comment "由不同人物各自修習同一課程推導，不代表同期或實際互動。"@zh .
+ex:sharedCommunityWith a rdf:Property, owl:SymmetricProperty ;
+    rdfs:label "共同社團"@zh ; rdfs:subPropertyOf ex:sharedParticipationWith .
+# RELATIONSHIP defines friendOf as a specialization of foaf:knows.
+rel:friendOf a rdf:Property, owl:SymmetricProperty ;
+    rdfs:subPropertyOf foaf:knows, ex:socialRelationshipWith .
+ex:bloodRelatedTo a rdf:Property, owl:SymmetricProperty ;
+    rdfs:label "血緣"@zh ; rdfs:subPropertyOf ex:biologicalKinshipWith ;
+    rdfs:comment "對稱的一般血緣關係；不能反向推定為手足或親子。"@zh .
+ex:biologicalSiblingOf a rdf:Property, owl:SymmetricProperty ;
+    rdfs:label "生物學手足"@zh ; rdfs:subPropertyOf ex:bloodRelatedTo ;
+    rdfs:comment "對稱的生物學手足關係。"@zh .
+ex:biologicalParentOf a rdf:Property ; rdfs:label "生物學父母"@zh ;
+    rdfs:comment "方向為生物學父母至子女。"@zh ; rdfs:subPropertyOf ex:bloodRelatedTo .
