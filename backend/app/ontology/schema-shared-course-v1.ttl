@@ -1,0 +1,18 @@
+@prefix ex: <https://example.org/national-science/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+# Schema snapshot paired with the shared-course-v1 executable projection.
+foaf:Person a rdfs:Class .
+aiiso:Course a rdfs:Class .
+ex:Student a rdfs:Class ; rdfs:subClassOf foaf:Person .
+ex:Teacher a rdfs:Class ; rdfs:subClassOf foaf:Person .
+ex:enrolledIn a rdf:Property ; rdfs:domain foaf:Person ; rdfs:range aiiso:Course .
+ex:sharedParticipationWith a rdf:Property ; rdfs:label "共同參與關係"@zh ;
+    rdfs:domain foaf:Person ; rdfs:range foaf:Person .
+ex:sharedCourseWith a rdf:Property, owl:SymmetricProperty ;
+    rdfs:label "共同修課"@zh ; rdfs:subPropertyOf ex:sharedParticipationWith ;
+    rdfs:comment "由不同人物各自修習同一課程推導，不代表同期或實際互動。"@zh .
