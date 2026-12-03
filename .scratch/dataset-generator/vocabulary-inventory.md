@@ -105,3 +105,11 @@ Ticket01 核對：六欄容量依序為人物興趣 6、人物專長 5、課程�
 - 載入流程解析保存的 Turtle，未載入外部本體或執行 RDFS／OWL 推論；驗證是 Python 明列的種類、屬性允許值及關係身分規則（`backend/app/datasets/store.py` 的 `DatasetStore.load`；`backend/app/validation/checks.py` 的 `KINDS`、`ATTRIBUTES`、`RELATIONS`、`validate`）。
 - 難度與社團類型「恰一個」是生成行為；通用資料驗證檢查值域，沒有檢查其基數，也不套用新版課程／社團名稱唯一性、類型語意、對應或中性檢查（`backend/app/validation/checks.py` 的 `validate`）。新生成的兩類命名另由 `backend/app/generation/name_checks.py` 的 `validate_generated_names` 負責；其中社團規則取得會檢查恰一個支援類型，不代表正式 Schema 已宣告這些限制。
 - 此盤點未查證 FOAF／AIISO 官方定義，亦未把附檔候選 R1–R4、權重、頻率當成現有 Schema。
+
+## 獨立 RDFS 驗收 Schema（Section 1 v0.5）
+
+- 現行 `backend/app/ontology/schema.ttl` 將 `ex:enrolledIn` 與 `ex:teachesCourse` 的 domain 都設為 `foaf:Person`；這是目前程式 Schema 的事實。
+- 驗收 fixture `backend/tests/fixtures/rdfs-v05/schema-v0.5.ttl` 使用不同且固定的 domain：修課為 `ex:Student`、授課為 `ex:Teacher`；兩種身分皆為 `foaf:Person` 子類別，兩種關係的 range 均為 `aiiso:Course`。此檔只供 Section 1 v0.5 獨立驗收，不會取代正式 Schema。
+- Fixture 的候選階層為 `coStudiesWith → learningRelation → personRelation`、`sharesGroupWith → sharedParticipationRelation → personRelation`、`closeFriendOf → socialRelation → personRelation`、`bloodRelativeOf → kinshipRelation → personRelation`；生物學手足與親子分別是 `bloodRelativeOf` 的子屬性。這些候選名稱依 Section 1 v0.5 第 3.2、6.4 節，與程式現有 `sharedCourseWith`、`sharedCommunityWith`、`rel:friendOf`、`bloodRelatedTo` 並列，並非既有 API 關係的改名。
+- 保留既有詞彙、方向及六張表：`enrolledIn` 為學生 → 課程，`teaching` 為教師 → 課程，RDF 的 `foaf:member` 為社團 → 人物且 membership 表反向讀取；三張形式脈絡分別為 people、courses、communities，三張關係脈絡分別為 enrollment、teaching、membership。
+- 這份盤點與 fixture 都不下載或推定外部 FOAF／AIISO 本體內容；外部定義仍未驗證。

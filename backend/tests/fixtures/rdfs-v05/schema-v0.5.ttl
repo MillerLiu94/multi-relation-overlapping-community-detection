@@ -1,0 +1,23 @@
+# Fixed independent acceptance schema: Section 1 v0.5, §6.4.
+@prefix ex: <https://example.org/national-science/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Student a rdfs:Class ; rdfs:subClassOf foaf:Person .
+ex:Teacher a rdfs:Class ; rdfs:subClassOf foaf:Person .
+ex:enrolledIn a rdf:Property ; rdfs:domain ex:Student ; rdfs:range aiiso:Course .
+ex:teachesCourse a rdf:Property ; rdfs:domain ex:Teacher ; rdfs:range aiiso:Course .
+
+ex:personRelation a rdf:Property ; rdfs:domain foaf:Person ; rdfs:range foaf:Person .
+ex:learningRelation rdfs:subPropertyOf ex:personRelation .
+ex:sharedParticipationRelation rdfs:subPropertyOf ex:personRelation .
+ex:socialRelation rdfs:subPropertyOf ex:personRelation .
+ex:kinshipRelation rdfs:subPropertyOf ex:personRelation .
+ex:coStudiesWith rdfs:subPropertyOf ex:learningRelation .
+ex:sharesGroupWith rdfs:subPropertyOf ex:sharedParticipationRelation .
+ex:closeFriendOf rdfs:subPropertyOf ex:socialRelation .
+ex:bloodRelativeOf rdfs:subPropertyOf ex:kinshipRelation .
+ex:biologicalSiblingOf rdfs:subPropertyOf ex:bloodRelativeOf .
+ex:biologicalParentOf rdfs:subPropertyOf ex:bloodRelativeOf .
