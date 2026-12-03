@@ -539,4 +539,3 @@ ns1:kinshipRelation a rdf:Property,
 
 ns1:personRelation a rdfs:Resource ;
     rdfs:subPropertyOf ns1:personRelation .
-
