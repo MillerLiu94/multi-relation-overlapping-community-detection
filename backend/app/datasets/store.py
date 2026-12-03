@@ -1,6 +1,8 @@
 """File based persistence for generated RDF datasets."""
 import json
+import hashlib
 import os
+import re
 import shutil
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -13,6 +15,7 @@ from ..generation.config import GenerationConfig, config_from_mapping
 from ..generation.generator import GENERATOR_VERSION, generate_rdf
 from ..generation.community_names import naming_resources as community_resources
 from ..generation.course_names import naming_resources as course_resources
+from .metadata import display_metadata
 
 DEFAULT_DATASET_DIR = Path(__file__).resolve().parents[3] / "data" / "datasets"
 
@@ -62,9 +65,12 @@ class DatasetStore:
     def list(self) -> list[dict]:
         if not self.directory.exists():
             return []
-        entries = [json.loads(path.read_text(encoding="utf-8"))
-                   for path in self.directory.glob("*.json")]
-        return sorted(entries, key=lambda item: item["created_at"], reverse=True)
+        entries = []
+        for path in self.directory.glob("*.json"):
+            metadata = json.loads(path.read_text(encoding="utf-8"))
+            metadata.setdefault("id", path.stem)
+            entries.append(display_metadata(metadata))
+        return sorted(entries, key=lambda item: item.get("created_at", ""), reverse=True)
 
     def load(self, identifier: str) -> tuple[Graph, dict]:
         if not identifier.isalnum():
@@ -82,6 +88,20 @@ class DatasetStore:
     def load_config(self, metadata: dict) -> GenerationConfig:
         return _config_from_dict(metadata["config"])
 
+    def read_snapshot(self, identifier: str, version: str) -> bytes:
+        if (not identifier.isalnum() or
+                not (self.directory / f"{identifier}.json").is_file() or
+                not re.fullmatch(r"[a-f0-9]{64}", version)):
+            raise FileNotFoundError(version)
+        path = self.directory / "versions" / identifier / f"{version}.ttl"
+        try:
+            data = path.read_bytes()
+        except OSError as error:
+            raise FileNotFoundError(version) from error
+        if hashlib.sha256(data).hexdigest() != version:
+            raise ValueError("已保存的原始 RDF 快照內容與版本識別不符。")
+        return data
+
     def delete(self, identifier: str) -> None:
         if not identifier.isalnum():
             raise FileNotFoundError(identifier)
@@ -91,5 +111,5 @@ class DatasetStore:
             raise FileNotFoundError(identifier)
         metadata.unlink()
         rdf.unlink()
-        for collection in ("versions", "validations", "lattices"):
+        for collection in ("versions", "validations", "lattices", "handoffs"):
             shutil.rmtree(self.directory / collection / identifier, ignore_errors=True)

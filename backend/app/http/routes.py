@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from ..datasets.store import DatasetStore
+from ..datasets.metadata import display_metadata
 from ..formal_contexts.tables import convert_dataset
 from ..generation.config import (ConfigurationError, GenerationConfig,
                                  config_from_mapping)
@@ -77,7 +78,7 @@ def _load(identifier: str):
 @router.get("/datasets/{identifier}")
 def get_dataset(identifier: str):
     graph, metadata = _load(identifier)
-    return {**metadata, "entities": dataset_entities(graph)}
+    return {**display_metadata(metadata), "entities": dataset_entities(graph)}
 
 
 @router.get("/datasets/{identifier}/tables")
