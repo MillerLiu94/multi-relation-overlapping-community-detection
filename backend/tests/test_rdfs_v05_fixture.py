@@ -3,6 +3,8 @@ import json
 from itertools import combinations
 from pathlib import Path
 
+from app.validation.checks import validate
+from owlrl import DeductiveClosure, RDFS_Semantics
 from rdflib import Graph, RDF, RDFS, Namespace
 from rdflib.namespace import FOAF
 
@@ -16,43 +18,34 @@ def triples(path: str) -> set[tuple]:
     return set(Graph().parse(FIXTURE / path, format="turtle"))
 
 
+def parsed_graph(path: str) -> Graph:
+    return Graph().parse(FIXTURE / path, format="turtle")
+
+
 def case_facts(facts: set[tuple]) -> set[tuple]:
     return {fact for fact in facts if str(fact[0]).startswith(str(CASE))}
 
 
 def materialize_rdfs(source: set[tuple]) -> set[tuple]:
-    """Materialize instance-level RDFS rules, omitting vocabulary axioms."""
-    closure = set(source)
-    while True:
-        additions = set()
-        properties = {(left, right) for left, predicate, right in closure
-                      if predicate == RDFS.subPropertyOf}
-        classes = {(left, right) for left, predicate, right in closure
-                   if predicate == RDFS.subClassOf}
-        domains = {(prop, kind) for prop, predicate, kind in closure
-                   if predicate == RDFS.domain}
-        ranges = {(prop, kind) for prop, predicate, kind in closure
-                  if predicate == RDFS.range}
-        additions.update((left, RDFS.subPropertyOf, end)
-                         for left, middle in properties for start, end in properties
-                         if middle == start)
-        additions.update((left, RDFS.subClassOf, end)
-                         for left, middle in classes for start, end in classes
-                         if middle == start)
-        for subject, predicate, object_ in closure:
-            additions.update((subject, RDF.type, kind)
-                             for prop, kind in domains if predicate == prop)
-            additions.update((object_, RDF.type, kind)
-                             for prop, kind in ranges if predicate == prop)
-            additions.update((subject, parent, object_)
-                             for child, parent in properties if predicate == child)
-            if predicate == RDF.type:
-                additions.update((subject, RDF.type, parent)
-                                 for child, parent in classes if object_ == child)
-        new = additions - closure
-        if not new:
-            return closure
-        closure.update(new)
+    """Return full RDFS closure, including axiomatic and datatype triples."""
+    graph = Graph()
+    for fact in source:
+        graph.add(fact)
+    DeductiveClosure(RDFS_Semantics, axiomatic_triples=True,
+                     datatype_axioms=True).expand(graph)
+    return set(graph)
+
+
+def raw_role_findings(graph: Graph) -> list[dict[str, str]]:
+    """Extract the T10 missing-role finding from the ordinary raw-data validator."""
+    return [{
+        "severity": issue["severity"], "code": issue["code"],
+        "source": str(issue["source"]).removeprefix(str(CASE)),
+        "predicate": "ex:enrolledIn",
+        "target": str(issue["target"]).removeprefix(str(CASE)),
+        "required_role": "ex:Student",
+    } for issue in validate(graph)
+        if issue["code"] == "relation_role" and issue["predicate"] == str(EX.enrolledIn)]
 
 
 def shared_relationships(graph: set[tuple]) -> tuple[set[tuple], dict[str, list[str]]]:
@@ -85,6 +78,9 @@ def test_raw_fixture_and_acceptance_schema_are_independent_and_fixed():
     raw, schema = triples("raw.ttl"), triples("schema-v0.5.ttl")
     result = json.loads((FIXTURE / "expected-results.json").read_text(encoding="utf-8"))
     assert len(raw) == result["raw_data_check"]["triples"] == 8
+    saved_raw_check = json.loads((FIXTURE / "raw-check-results.json").read_text(encoding="utf-8"))
+    assert raw_role_findings(parsed_graph("raw.ttl")) == saved_raw_check["findings"]
+    assert saved_raw_check["findings"][0]["source"] == "A"
     assert (CASE.B, RDF.type, EX.Student) in raw
     assert (CASE.Group1, RDF.type, FOAF.Group) in raw
     assert not any((entity, RDF.type, kind) in raw
@@ -95,7 +91,7 @@ def test_raw_fixture_and_acceptance_schema_are_independent_and_fixed():
     assert (EX.teachesCourse, RDFS.domain, EX.Teacher) in schema
     assert (EX.enrolledIn, RDFS.domain, FOAF.Person) not in schema
     assert (EX.teachesCourse, RDFS.domain, FOAF.Person) not in schema
-    assert result["raw_data_check"]["missing_student_type"] == ["A"]
+    assert result["raw_data_check"]["result_file"] == "raw-check-results.json"
 
 
 def test_standard_rdfs_delta_matches_saved_results_and_forbidden_facts():
@@ -103,12 +99,18 @@ def test_standard_rdfs_delta_matches_saved_results_and_forbidden_facts():
     original = set(raw)
     closure = materialize_rdfs(raw | schema)
     delta = closure - raw - schema
-    instance_delta = case_facts(delta)
-    assert instance_delta == case_facts(triples("standard-rdfs-delta.ttl"))
-    assert delta - instance_delta == triples("schema-rdfs-delta.ttl")
+    assert delta == triples("standard-rdfs-full-delta.ttl")
+    required_facts = triples("standard-rdfs-delta.ttl")
+    schema_hierarchy = {fact for fact in delta if fact[1] == RDFS.subPropertyOf
+                        and fact[0] != fact[2] and str(fact[0]).startswith(str(EX))
+                        and str(fact[2]).startswith(str(EX))}
+    assert required_facts <= closure
+    assert schema_hierarchy == triples("schema-rdfs-delta.ttl")
     result = json.loads((FIXTURE / "expected-results.json").read_text(encoding="utf-8"))
-    assert len(delta) == result["standard_rdfs"]["new_triples"] == 17
-    assert len(instance_delta) == result["standard_rdfs"]["new_instance_facts"] == 9
+    assert len(closure) == result["standard_rdfs"]["closure_triples"] == 484
+    assert len(delta) == result["standard_rdfs"]["new_triples"] == 453
+    assert len(case_facts(delta)) == result["standard_rdfs"]["case_subject_triples"] == 14
+    assert len(required_facts) == result["standard_rdfs"]["required_case_facts"] == 9
     assert {(CASE.A, RDF.type, EX.Student), (CASE.T, RDF.type, EX.Teacher),
             (CASE.A, RDF.type, FOAF.Person), (CASE.B, RDF.type, FOAF.Person),
             (CASE.T, RDF.type, FOAF.Person), (CASE.Course1, RDF.type, AIISO.Course),
@@ -117,7 +119,8 @@ def test_standard_rdfs_delta_matches_saved_results_and_forbidden_facts():
             (CASE.A, EX.personRelation, CASE.B)} <= closure
     assert not ({(CASE.A, EX.coStudiesWith, CASE.B), (CASE.A, EX.sharesGroupWith, CASE.B),
                  (CASE.A, EX.closeFriendOf, CASE.B),
-                 (CASE.B, EX.biologicalSiblingOf, CASE.A)} & closure)
+                 (CASE.B, EX.biologicalSiblingOf, CASE.A),
+                 (CASE.A, FOAF.member, CASE.Group1)} & closure)
     assert raw == original
 
 
@@ -144,9 +147,9 @@ def test_custom_rules_evidence_and_second_rdfs_delta_are_saved():
     assert (CASE.A, EX.personRelation, CASE.B) not in post_delta
     assert (CASE.B, EX.personRelation, CASE.A) in post_delta
     cumulative = second - raw - schema
-    assert len(cumulative) == expected["T07"]["cumulative_new_triples"] == 26
-    assert len(case_facts(cumulative)) == expected["T07"][
-        "cumulative_new_case_triples"] == 18
+    assert len(cumulative) == expected["T07"]["cumulative_new_triples"] == 462
+    assert len(second) == expected["T07"]["final_closure_triples"] == 493
+    assert len(case_facts(cumulative)) == expected["T07"]["case_subject_triples"] == 23
     rerun = materialize_rdfs(materialize_rdfs(raw | schema) | shared_relationships(first)[0])
     assert second == rerun
 

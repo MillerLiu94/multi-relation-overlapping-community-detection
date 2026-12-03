@@ -1,0 +1,15 @@
+{
+  "checker": "app.validation.checks.validate",
+  "input": "raw.ttl",
+  "finding_scope": "T10 missing role on an enrolledIn source",
+  "findings": [
+    {
+      "severity": "error",
+      "code": "relation_role",
+      "source": "A",
+      "predicate": "ex:enrolledIn",
+      "target": "Course1",
+      "required_role": "ex:Student"
+    }
+  ]
+}

@@ -17,6 +17,6 @@
 
 ## Comments
 
-- 交付物位於 `backend/tests/fixtures/rdfs-v05/`；驗收測試為 `backend/tests/test_rdfs_v05_fixture.py`。新增的完整案例閉包為 26 個三元組（8 個 Schema 傳遞事實、9 個原始資料 RDFS 事實、4 個自訂規則事實、5 個規則後 RDFS 事實）；通用 RDFS 詞彙公理與普遍的 `rdfs:Resource` 型別不計入此固定驗收範圍。
-- 詞彙差異已記錄在 `.scratch/dataset-generator/vocabulary-inventory.md`。新增測試原始碼 182 行。
+- 交付物位於 `backend/tests/fixtures/rdfs-v05/`；驗收測試為 `backend/tests/test_rdfs_v05_fixture.py`。完整 OWL-RL RDFS 第一階段新增 453 個三元組，包含通用詞彙公理及 `rdfs:Resource` 型別；再加自訂規則 4 個及第二階段 RDFS 5 個，T07 最終完整差異為 462 個三元組。T10 由既有原始資料驗證器實際執行並保存於 `raw-check-results.json`。
+- 詞彙差異已記錄在 `.scratch/dataset-generator/vocabulary-inventory.md`。新增測試原始碼 185 行；固定 reasoner 與 RDFLib 的測試需求見 `backend/requirements-rdfs-fixture.txt`。
 - 驗證：`backend` 完整 pytest 套件 255 passed；fixture 測試 4 passed。

@@ -4,13 +4,19 @@
   "schema": "schema-v0.5.ttl",
   "raw_data_check": {
     "triples": 8,
-    "missing_student_type": ["A"],
-    "source_file_unchanged": true
+    "result_file": "raw-check-results.json",
+    "checker": "app.validation.checks.validate"
   },
   "standard_rdfs": {
-    "new_triples": 17,
-    "new_instance_facts": 9,
-    "new_schema_facts": 8,
+    "closure_engine": "OWL-RL RDFS_Semantics 7.6.2",
+    "axiomatic_triples": true,
+    "datatype_axioms": true,
+    "closure_triples": 484,
+    "new_triples": 453,
+    "case_subject_triples": 14,
+    "required_case_facts": 9,
+    "transitive_candidate_schema_facts": 8,
+    "full_delta_file": "standard-rdfs-full-delta.ttl",
     "required": [
       "B rdf:type foaf:Person",
       "A rdf:type ex:Student",
@@ -50,10 +56,11 @@
     ]
   },
   "T07": {
-    "cumulative_new_triples": 26,
-    "cumulative_new_case_triples": 18,
+    "cumulative_new_triples": 462,
+    "final_closure_triples": 493,
+    "case_subject_triples": 23,
     "rerun_graph_equivalent": true,
-    "count_scope": "Complete case closure: data and transitive schema consequences; generic RDF/RDFS vocabulary axioms and universal rdfs:Resource typing are excluded."
+    "count_scope": "Full RDF/RDFS axiomatic and datatype closure, plus custom facts and the second RDFS closure."
   },
   "T08": {
     "pair": ["A", "B"],
@@ -75,6 +82,7 @@
   },
   "T10": {
     "raw_check_finding": "A ex:enrolledIn Course1 without rdf:type ex:Student",
-    "rdfs_remedy": "A rdf:type ex:Student"
+    "rdfs_remedy": "A rdf:type ex:Student",
+    "raw_result_file": "raw-check-results.json"
   }
 }

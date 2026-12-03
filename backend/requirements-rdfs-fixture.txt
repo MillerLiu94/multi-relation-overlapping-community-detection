@@ -1,0 +1,4 @@
+# Pin both graph parsing and RDFS semantics for the saved full-closure count.
+rdflib==7.6.0
+owlrl==7.6.2
+pytest>=8,<10
