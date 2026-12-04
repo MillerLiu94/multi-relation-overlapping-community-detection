@@ -1,0 +1,14 @@
+{
+  "people": {
+    "A": "https://example.org/ae-community/A",
+    "B": "https://example.org/ae-community/B",
+    "C": "https://example.org/ae-community/C",
+    "D": "https://example.org/ae-community/D",
+    "E": "https://example.org/ae-community/E"
+  },
+  "communities": [
+    ["A", "B", "C"],
+    ["C", "D", "E"]
+  ],
+  "overlapping_members": ["C"]
+}

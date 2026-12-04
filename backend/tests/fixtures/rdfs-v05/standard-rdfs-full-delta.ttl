@@ -1,0 +1,541 @@
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ns1: <https://example.org/national-science/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://purl.org/vocab/aiiso/schema#Course> a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf <http://purl.org/vocab/aiiso/schema#Course>,
+        rdfs:Resource .
+
+rdf:Alt a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdf:Alt,
+        rdfs:Container,
+        rdfs:Resource .
+
+rdf:Bag a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdf:Bag,
+        rdfs:Container,
+        rdfs:Resource .
+
+rdf:List a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdf:List,
+        rdfs:Resource .
+
+rdf:Property a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdf:Property,
+        rdfs:Resource .
+
+rdf:Seq a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdf:Seq,
+        rdfs:Container,
+        rdfs:Resource .
+
+rdf:Statement a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdf:Statement,
+        rdfs:Resource .
+
+rdf:XMLLiteral a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdf:XMLLiteral,
+        rdfs:Literal,
+        rdfs:Resource .
+
+rdfs:Class a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Class,
+        rdfs:Resource .
+
+rdfs:Container a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Container,
+        rdfs:Resource .
+
+rdfs:ContainerMembershipProperty a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdf:Property,
+        rdfs:ContainerMembershipProperty,
+        rdfs:Resource .
+
+rdfs:Datatype a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource .
+
+rdfs:Literal a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource .
+
+rdfs:Resource a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Resource .
+
+xsd:NCName a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:NCName,
+        xsd:Name,
+        xsd:normalizedString,
+        xsd:string,
+        xsd:token .
+
+xsd:NMTOKEN a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:NMTOKEN,
+        xsd:normalizedString,
+        xsd:string,
+        xsd:token .
+
+xsd:Name a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:Name,
+        xsd:normalizedString,
+        xsd:string,
+        xsd:token .
+
+xsd:anyURI a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:anyURI .
+
+xsd:base64Binary a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:base64Binary .
+
+xsd:boolean a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:boolean .
+
+xsd:byte a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:byte,
+        xsd:decimal,
+        xsd:int,
+        xsd:integer,
+        xsd:long,
+        xsd:short .
+
+xsd:dateTime a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:dateTime .
+
+xsd:dateTimeStamp a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:dateTime,
+        xsd:dateTimeStamp .
+
+xsd:decimal a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal .
+
+xsd:double a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:double .
+
+xsd:float a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:float .
+
+xsd:hexBinary a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:hexBinary .
+
+xsd:int a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:int,
+        xsd:integer,
+        xsd:long .
+
+xsd:integer a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer .
+
+xsd:language a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:language,
+        xsd:normalizedString,
+        xsd:string,
+        xsd:token .
+
+xsd:long a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer,
+        xsd:long .
+
+xsd:negativeInteger a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer,
+        xsd:negativeInteger,
+        xsd:nonPositiveInteger .
+
+xsd:nonNegativeInteger a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer,
+        xsd:nonNegativeInteger .
+
+xsd:nonPositiveInteger a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer,
+        xsd:nonPositiveInteger .
+
+xsd:normalizedString a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:normalizedString,
+        xsd:string .
+
+xsd:positiveInteger a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer,
+        xsd:nonNegativeInteger,
+        xsd:positiveInteger .
+
+xsd:short a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:int,
+        xsd:integer,
+        xsd:long,
+        xsd:short .
+
+xsd:string a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:string .
+
+xsd:token a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:normalizedString,
+        xsd:string,
+        xsd:token .
+
+xsd:unsignedByte a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer,
+        xsd:nonNegativeInteger,
+        xsd:unsignedByte,
+        xsd:unsignedInt,
+        xsd:unsignedLong,
+        xsd:unsignedShort .
+
+xsd:unsignedInt a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer,
+        xsd:nonNegativeInteger,
+        xsd:unsignedInt,
+        xsd:unsignedLong .
+
+xsd:unsignedLong a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer,
+        xsd:nonNegativeInteger,
+        xsd:unsignedLong .
+
+xsd:unsignedShort a rdfs:Class,
+        rdfs:Datatype,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Literal,
+        rdfs:Resource,
+        xsd:decimal,
+        xsd:integer,
+        xsd:nonNegativeInteger,
+        xsd:unsignedInt,
+        xsd:unsignedLong,
+        xsd:unsignedShort .
+
+foaf:Group a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Resource,
+        foaf:Group .
+
+foaf:Person a rdfs:Class,
+        rdfs:Resource ;
+    rdfs:subClassOf rdfs:Resource,
+        foaf:Person .
+
+() a rdf:List,
+        rdfs:Resource .
+
+<https://example.org/national-science/test/rdfs-v05/A> a rdfs:Resource,
+        foaf:Person,
+        ns1:Student ;
+    ns1:bloodRelativeOf <https://example.org/national-science/test/rdfs-v05/B> ;
+    ns1:kinshipRelation <https://example.org/national-science/test/rdfs-v05/B> ;
+    ns1:personRelation <https://example.org/national-science/test/rdfs-v05/B> .
+
+<https://example.org/national-science/test/rdfs-v05/Course1> a <http://purl.org/vocab/aiiso/schema#Course>,
+        rdfs:Resource .
+
+<https://example.org/national-science/test/rdfs-v05/Group1> a rdfs:Resource .
+
+<https://example.org/national-science/test/rdfs-v05/T> a rdfs:Resource,
+        foaf:Person,
+        ns1:Teacher .
+
+rdf:first a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdf:List ;
+    rdfs:range rdfs:Resource ;
+    rdfs:subPropertyOf rdf:first .
+
+rdf:object a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdf:Statement ;
+    rdfs:range rdfs:Resource ;
+    rdfs:subPropertyOf rdf:object .
+
+rdf:predicate a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdf:Statement ;
+    rdfs:range rdfs:Resource ;
+    rdfs:subPropertyOf rdf:predicate .
+
+rdf:rest a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdf:List ;
+    rdfs:range rdf:List ;
+    rdfs:subPropertyOf rdf:rest .
+
+rdf:subject a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdf:Statement ;
+    rdfs:range rdfs:Resource ;
+    rdfs:subPropertyOf rdf:subject .
+
+rdf:type a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range rdfs:Class ;
+    rdfs:subPropertyOf rdf:type .
+
+rdf:value a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range rdfs:Resource ;
+    rdfs:subPropertyOf rdf:value .
+
+rdfs:comment a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range rdfs:Literal ;
+    rdfs:subPropertyOf rdfs:comment .
+
+rdfs:domain a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdf:Property ;
+    rdfs:range rdfs:Class ;
+    rdfs:subPropertyOf rdfs:domain .
+
+rdfs:isDefinedBy a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range rdfs:Resource ;
+    rdfs:subPropertyOf rdfs:isDefinedBy,
+        rdfs:seeAlso .
+
+rdfs:label a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range rdfs:Literal ;
+    rdfs:subPropertyOf rdfs:label .
+
+rdfs:member a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range rdfs:Resource ;
+    rdfs:subPropertyOf rdfs:member .
+
+rdfs:range a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdf:Property ;
+    rdfs:range rdfs:Class ;
+    rdfs:subPropertyOf rdfs:range .
+
+rdfs:subClassOf a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdfs:Class ;
+    rdfs:range rdfs:Class ;
+    rdfs:subPropertyOf rdfs:subClassOf .
+
+rdfs:subPropertyOf a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdf:Property ;
+    rdfs:range rdf:Property ;
+    rdfs:subPropertyOf rdfs:subPropertyOf .
+
+foaf:member a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf foaf:member .
+
+ns1:biologicalParentOf a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:biologicalParentOf,
+        ns1:kinshipRelation,
+        ns1:personRelation .
+
+ns1:biologicalSiblingOf a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:biologicalSiblingOf,
+        ns1:kinshipRelation,
+        ns1:personRelation .
+
+ns1:bloodRelativeOf a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:bloodRelativeOf,
+        ns1:personRelation .
+
+ns1:closeFriendOf a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:closeFriendOf,
+        ns1:personRelation .
+
+ns1:coStudiesWith a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:coStudiesWith,
+        ns1:personRelation .
+
+ns1:enrolledIn a rdfs:Resource ;
+    rdfs:subPropertyOf ns1:enrolledIn .
+
+ns1:learningRelation a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:learningRelation .
+
+ns1:sharedParticipationRelation a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:sharedParticipationRelation .
+
+ns1:sharesGroupWith a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:personRelation,
+        ns1:sharesGroupWith .
+
+ns1:socialRelation a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:socialRelation .
+
+ns1:teachesCourse a rdfs:Resource ;
+    rdfs:subPropertyOf ns1:teachesCourse .
+
+rdfs:seeAlso a rdf:Property,
+        rdfs:Resource ;
+    rdfs:domain rdfs:Resource ;
+    rdfs:range rdfs:Resource ;
+    rdfs:subPropertyOf rdfs:seeAlso .
+
+ns1:Student a rdfs:Resource ;
+    rdfs:subClassOf rdfs:Resource,
+        ns1:Student .
+
+ns1:Teacher a rdfs:Resource ;
+    rdfs:subClassOf rdfs:Resource,
+        ns1:Teacher .
+
+ns1:kinshipRelation a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:kinshipRelation .
+
+<https://example.org/national-science/test/rdfs-v05/B> a rdfs:Resource,
+        foaf:Person .
+
+ns1:personRelation a rdfs:Resource ;
+    rdfs:subPropertyOf ns1:personRelation .

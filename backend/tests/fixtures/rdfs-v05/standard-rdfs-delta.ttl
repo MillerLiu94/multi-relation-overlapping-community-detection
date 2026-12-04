@@ -1,0 +1,12 @@
+@prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+@prefix ex: <https://example.org/national-science/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix test: <https://example.org/national-science/test/rdfs-v05/> .
+
+test:A a ex:Student, foaf:Person ;
+    ex:bloodRelativeOf test:B ;
+    ex:kinshipRelation test:B ;
+    ex:personRelation test:B .
+test:B a foaf:Person .
+test:T a ex:Teacher, foaf:Person .
+test:Course1 a aiiso:Course .

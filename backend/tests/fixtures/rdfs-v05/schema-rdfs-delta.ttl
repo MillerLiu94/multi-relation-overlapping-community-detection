@@ -1,0 +1,9 @@
+@prefix ex: <https://example.org/national-science/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:biologicalParentOf rdfs:subPropertyOf ex:kinshipRelation, ex:personRelation .
+ex:biologicalSiblingOf rdfs:subPropertyOf ex:kinshipRelation, ex:personRelation .
+ex:bloodRelativeOf rdfs:subPropertyOf ex:personRelation .
+ex:closeFriendOf rdfs:subPropertyOf ex:personRelation .
+ex:coStudiesWith rdfs:subPropertyOf ex:personRelation .
+ex:sharesGroupWith rdfs:subPropertyOf ex:personRelation .

@@ -1,0 +1,5 @@
+@prefix ex: <https://example.org/national-science/> .
+@prefix test: <https://example.org/national-science/test/rdfs-v05/> .
+
+test:A ex:coStudiesWith test:B ; ex:sharesGroupWith test:B .
+test:B ex:coStudiesWith test:A ; ex:sharesGroupWith test:A .

@@ -1,0 +1,6 @@
+@prefix ex: <https://example.org/national-science/> .
+@prefix test: <https://example.org/national-science/test/rdfs-v05/> .
+
+test:A ex:learningRelation test:B ; ex:sharedParticipationRelation test:B .
+test:B ex:learningRelation test:A ; ex:sharedParticipationRelation test:A ;
+    ex:personRelation test:A .

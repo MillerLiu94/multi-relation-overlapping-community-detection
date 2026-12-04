@@ -1,6 +1,6 @@
 import re
 from fastapi import APIRouter, HTTPException
-from ..validation.history import history, snapshot
+from ..validation.history import history
 from ..lattices.results import complete
 
 router = APIRouter(prefix='/api/datasets')
@@ -22,10 +22,9 @@ def dataset_history(identifier: str):
 def dataset_version(identifier: str, version: str):
     from . import routes
     try:
-        snapshot(routes.store, identifier)
-        if not re.fullmatch(r'[a-f0-9]{64}', version):
-            raise FileNotFoundError(version)
-        data = (routes.store.directory / 'versions' / identifier / (version + '.ttl')).read_bytes().decode('utf-8', errors='replace')
+        data = routes.store.read_snapshot(identifier, version).decode('utf-8')
         return {'version': version, 'turtle': data}
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
     except OSError as error:
         raise HTTPException(status_code=404, detail='找不到這個資料版本。') from error
