@@ -1,17 +1,32 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const props = defineProps({
   job: { type: Object, required: true },
   result: { type: Object, required: true },
 })
 const stage = ref('S1')
+const view = ref('domain')
 const page = ref(1)
+const entityFilter = ref('')
+const predicateFilter = ref('')
+const sourceFilter = ref('')
 const pageSize = 25
-const facts = computed(() => props.result.stages[stage.value].facts)
-const visibleFacts = computed(() => facts.value.slice((page.value - 1) * pageSize, page.value * pageSize))
+const rows = computed(() => props.result.stages[stage.value][view.value === 'closure' ? 'triples' : 'facts'])
+const matchingRows = computed(() => {
+  const entity = entityFilter.value.trim().toLocaleLowerCase()
+  const predicate = predicateFilter.value.trim().toLocaleLowerCase()
+  return rows.value.filter(row => {
+    const [subject, property, object] = row.triple.map(term => term.toLocaleLowerCase())
+    return (!entity || subject.includes(entity) || object.includes(entity)) &&
+      (!predicate || property.includes(predicate)) &&
+      (!sourceFilter.value || row.source === sourceFilter.value)
+  })
+})
+const visibleFacts = computed(() => matchingRows.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 const stats = computed(() => props.job.statistics)
-const sources = { raw: '原始 RDF', 'standard-rdfs': '標準 RDFS' }
+const sources = { raw: '原始 RDF', schema: '固定 Schema', 'standard-rdfs': '標準 RDFS' }
+watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.value = 1 })
 </script>
 
 <template>
@@ -19,28 +34,41 @@ const sources = { raw: '原始 RDF', 'standard-rdfs': '標準 RDFS' }
     <h3>推論結果</h3>
     <ul>
       <li>S0 原始 RDF {{ stats.S0.raw_triples }} 筆，領域事實 {{ stats.S0.domain_facts }} 筆</li>
-      <li>S1 領域事實 {{ stats.S1.domain_facts }} 筆（新增 {{ stats.S1.domain_added }} 筆）</li>
-      <li>標準 RDFS 閉包 {{ stats.S1.closure_triples }} 筆（推得 {{ stats.S1.inferred_triples }} 筆）</li>
+      <li>S1 領域事實共 {{ stats.S1.domain_facts }} 筆</li>
+      <li>完整閉包共 {{ stats.S1.closure_triples }} 筆；標準 RDFS 新增三元組 {{ stats.S1.inferred_triples }} 筆</li>
+      <li>標準 RDFS 新增領域事實 {{ stats.S1.domain_added }} 筆（使用此工作的白名單）</li>
     </ul>
     <el-radio-group v-model="stage" aria-label="比較階段" @change="page = 1">
       <el-radio-button value="S0">S0 原始 RDF</el-radio-button>
       <el-radio-button value="S1">S1 標準 RDFS</el-radio-button>
     </el-radio-group>
-    <el-table :data="visibleFacts" aria-label="領域三元組">
+    <el-radio-group v-model="view" aria-label="結果範圍" @change="page = 1">
+      <el-radio-button value="domain">領域事實</el-radio-button>
+      <el-radio-button value="closure">完整閉包</el-radio-button>
+    </el-radio-group>
+    <div class="filters">
+      <el-input v-model="entityFilter" aria-label="實體 URI" placeholder="篩選主詞或受詞 URI" clearable />
+      <el-input v-model="predicateFilter" aria-label="RDF 屬性" placeholder="篩選 RDF 屬性 URI" clearable />
+      <el-select v-model="sourceFilter" aria-label="來源階段" placeholder="所有來源階段" clearable>
+        <el-option v-for="(label, source) in sources" :key="source" :value="source" :label="label" />
+      </el-select>
+    </div>
+    <p v-if="!matchingRows.length">沒有符合的三元組</p>
+    <el-table :data="visibleFacts" aria-label="推論三元組">
       <el-table-column label="主詞" min-width="160">
-        <template #default="{ row }">{{ row.triple[0] }}</template>
+        <template #default="{ row }"><code>{{ row.triple[0] }}</code></template>
       </el-table-column>
       <el-table-column label="述詞" min-width="160">
-        <template #default="{ row }">{{ row.triple[1] }}</template>
+        <template #default="{ row }"><code>{{ row.triple[1] }}</code></template>
       </el-table-column>
       <el-table-column label="受詞" min-width="160">
-        <template #default="{ row }">{{ row.triple[2] }}</template>
+        <template #default="{ row }"><code>{{ row.triple[2] }}</code></template>
       </el-table-column>
       <el-table-column label="來源" width="125">
         <template #default="{ row }">{{ sources[row.source] }}</template>
       </el-table-column>
     </el-table>
-    <el-pagination v-model:current-page="page" :page-size="pageSize" :total="facts.length"
+    <el-pagination v-model:current-page="page" :page-size="pageSize" :total="matchingRows.length"
       layout="prev, pager, next" :pager-count="5" />
 
     <h4>原始 RDF 驗證</h4>
@@ -90,6 +118,8 @@ const sources = { raw: '原始 RDF', 'standard-rdfs': '標準 RDFS' }
 
 <style scoped>
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.filters .el-input, .filters .el-select { flex: 1 1 16rem; }
 dt { font-weight: 600; }
 dd { margin-inline-start: 0; margin-block-end: 8px; }
 details details { margin-block-start: 8px; }

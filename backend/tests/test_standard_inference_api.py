@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.datasets.store import DatasetStore
 from app.http import routes
 from app.main import app
+from app.ontology import inference_jobs, standard_rdfs
 from app.validation.history import snapshot
 
 EX = "https://example.org/national-science/"
@@ -89,6 +90,26 @@ def test_standard_job_pins_inputs_and_preserves_raw_findings(monkeypatch, tmp_pa
     assert job["statistics"]["S1"]["domain_added"] == len(added)
     assert all(row["source"] == "raw" for row in result["stages"]["S0"]["facts"])
 
+    closure = result["stages"]["S1"]["triples"]
+    sources = {tuple(row["triple"]): row["source"] for row in closure}
+    assert len(closure) == job["statistics"]["S1"]["closure_triples"]
+    assert len(sources) == len(closure)
+    assert len(result["stages"]["S0"]["triples"]) == job["statistics"]["S0"]["raw_triples"]
+    inferred = [row for row in closure if row["source"] == "standard-rdfs"]
+    assert len(inferred) == job["statistics"]["S1"]["inferred_triples"]
+    hierarchy = (f"<{EX}biologicalSiblingOf>",
+                 "<http://www.w3.org/2000/01/rdf-schema#subPropertyOf>",
+                 f"<{EX}biologicalKinshipWith>")
+    assert sources[hierarchy] == "standard-rdfs"
+    whitelist = job["whitelist"]
+    domain_added = [row for row in inferred if
+                    (row["triple"][1] == TYPE and row["triple"][2].strip("<>")
+                     in whitelist["rdf_types"]) or
+                    (row["triple"][1] != TYPE and row["triple"][1].strip("<>")
+                     in whitelist["predicates"])]
+    assert len(domain_added) == job["statistics"]["S1"]["domain_added"]
+    assert len(inferred) > len(domain_added)
+
 
 def test_standard_job_requires_exact_versions(monkeypatch, tmp_path):
     client, inputs = prepare(monkeypatch, tmp_path)
@@ -96,6 +117,30 @@ def test_standard_job_requires_exact_versions(monkeypatch, tmp_path):
     assert client.post(url, json={**inputs, "data_version": "0" * 64}).status_code == 404
     assert client.post(url, json={**inputs, "schema_version": "unknown"}).status_code == 404
     assert client.get(url).json() == []
+
+
+def test_job_uses_its_saved_domain_whitelist(monkeypatch, tmp_path):
+    class DeferredExecutor:
+        def submit(self, callback, *args):
+            self.task = callback, args
+
+        def run(self):
+            callback, args = self.task
+            callback(*args)
+
+    client, inputs = prepare(monkeypatch, tmp_path)
+    saved = {"predicates": [EX + "enrolledIn"], "rdf_types": []}
+    executor = DeferredExecutor()
+    monkeypatch.setattr(inference_jobs, "_executor", executor)
+    monkeypatch.setattr(standard_rdfs, "WHITELIST", saved)
+    url = "/api/datasets/study/inference-jobs"
+    job = client.post(url, json=inputs).json()
+    assert job["whitelist"] == saved
+
+    monkeypatch.setattr(standard_rdfs, "WHITELIST", {"predicates": [], "rdf_types": []})
+    executor.run()
+    result = client.get(f'{url}/{job["id"]}/result').json()
+    assert result["statistics"]["S0"]["domain_facts"] == 2
 
 
 def test_interrupted_job_reports_failure_after_restart(monkeypatch, tmp_path):

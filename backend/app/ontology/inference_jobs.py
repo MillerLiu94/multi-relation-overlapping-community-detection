@@ -75,7 +75,7 @@ def _execute(directory, job, raw, schema):
     running = {**job, "status": "running", "started_at": _now()}
     try:
         _write(status_path, running)
-        result = standard_rdfs.infer(raw, schema, job["data_base_iri"])
+        result = standard_rdfs.infer(raw, schema, job["data_base_iri"], job["whitelist"])
         _write(directory / "result.json", result)
         location = f'inference-jobs/{job["dataset_id"]}/{job["id"]}/result.json'
         _write(status_path, {**running, "status": "completed", "finished_at": _now(),

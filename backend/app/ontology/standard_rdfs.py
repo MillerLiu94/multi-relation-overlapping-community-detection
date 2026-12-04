@@ -22,7 +22,7 @@ DOMAIN_TYPES = frozenset((v.FOAF.Person, v.FOAF.Group, v.AIISO.Course, v.STUDENT
 DOMAIN_PREDICATES = frozenset((*ATTRIBUTES, *RELATIONS, v.FOAF.name, v.FOAF.knows,
                                v.EX.sharedParticipationWith, v.EX.socialRelationshipWith,
                                v.EX.biologicalKinshipWith, v.EX.personRelation))
-WHITELIST = {"predicates": sorted(map(str, DOMAIN_PREDICATES | {RDF.type})),
+WHITELIST = {"predicates": sorted(map(str, DOMAIN_PREDICATES)),
              "rdf_types": sorted(map(str, DOMAIN_TYPES))}
 
 
@@ -40,23 +40,39 @@ def schema_for(identifier, version):
     raise FileNotFoundError(version)
 
 
-def _domain_facts(triples, source):
-    return [{"triple": list(triple), "source": source} for triple in sorted(
-        tuple(term.n3() for term in (subject, predicate, value))
-        for subject, predicate, value in triples
-        if predicate in DOMAIN_PREDICATES or (predicate == RDF.type and value in DOMAIN_TYPES)
-    )]
+def _triple_rows(triples, source, whitelist=None):
+    predicates = set(whitelist["predicates"]) if whitelist is not None else None
+    rdf_types = set(whitelist["rdf_types"]) if whitelist is not None else None
+    rows = []
+    for subject, predicate, value in triples:
+        if whitelist is not None:
+            domain_fact = (predicate == RDF.type and str(value) in rdf_types) or (
+                predicate != RDF.type and str(predicate) in predicates)
+            if not domain_fact:
+                continue
+        triple = tuple(term.n3() for term in (subject, predicate, value))
+        rows.append({"triple": list(triple), "source": source})
+    return sorted(rows, key=lambda row: row["triple"])
 
 
-def infer(raw_turtle, schema_turtle, data_base_iri):
+def _closure_rows(raw, schema, added):
+    raw_rows = _triple_rows(raw, "raw")
+    schema_rows = _triple_rows(schema - raw, "schema")
+    inferred_rows = _triple_rows(added, "standard-rdfs")
+    return sorted(raw_rows + schema_rows + inferred_rows, key=lambda row: row["triple"])
+
+
+def infer(raw_turtle, schema_turtle, data_base_iri, whitelist=None):
+    whitelist = WHITELIST if whitelist is None else whitelist
     raw = Graph().parse(data=raw_turtle, format="turtle", publicID=data_base_iri)
     findings = validate(raw)
     schema = Graph().parse(data=schema_turtle, format="turtle")
+    base = raw + schema
     closure = raw + schema
     DeductiveClosure(RDFS_Semantics, **ENGINE_SETTINGS).expand(closure)
-    added = closure - raw - schema
-    s0 = _domain_facts(raw, "raw")
-    new_facts = _domain_facts(added, "standard-rdfs")
+    added = closure - base
+    s0 = _triple_rows(raw, "raw", whitelist)
+    new_facts = _triple_rows(added, "standard-rdfs", whitelist)
     statistics = {
         "S0": {"raw_triples": len(raw), "domain_facts": len(s0)},
         "S1": {"domain_facts": len(s0) + len(new_facts), "domain_added": len(new_facts),
@@ -68,6 +84,10 @@ def infer(raw_turtle, schema_turtle, data_base_iri):
         "validation": {"issues": findings, "passed": not any(
             issue["severity"] == "error" for issue in findings)},
         "statistics": statistics,
-        "stages": {"S0": {"facts": s0}, "S1": {"facts": s0 + new_facts}},
+        "stages": {
+            "S0": {"facts": s0, "triples": _triple_rows(raw, "raw")},
+            "S1": {"facts": s0 + new_facts,
+                   "triples": _closure_rows(raw, schema, added)},
+        },
         "inferred_turtle": added.serialize(format="turtle"),
     }

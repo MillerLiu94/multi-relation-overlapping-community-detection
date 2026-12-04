@@ -15,8 +15,12 @@ test('researcher can submit and reopen a standard RDFS result alongside original
   try {
     await writeFile(rdf, `
       @prefix ex: <${base}> .
+      @prefix alpha: <${base}alpha/> .
+      @prefix beta: <${base}beta/> .
       @prefix foaf: <http://xmlns.com/foaf/0.1/> .
       ex:Alice a foaf:Person ; foaf:name "Alice" ; ex:enrolledIn ex:Course .
+      alpha:Alice ex:enrolledIn alpha:Course ; foaf:name "Alice" .
+      beta:Alice ex:enrolledIn beta:Course ; foaf:name "Alice" .
     `, { flag: 'wx' })
     try {
       const openInference = async () => {
@@ -30,11 +34,23 @@ test('researcher can submit and reopen a standard RDFS result alongside original
       await expect(panel.getByText('university-rdfs / 1', { exact: true }).filter({ visible: true })).toBeVisible()
       await panel.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
       await expect(panel.getByRole('status').filter({ hasText: '已完成' })).toBeVisible()
-      const inferred = panel.getByRole('row').filter({ hasText: base + 'Student' })
+      const inferred = panel.getByRole('row').filter({ hasText: base + 'Alice' })
+        .filter({ hasText: base + 'Student' })
       await expect(inferred).toContainText('標準 RDFS')
-      await expect(panel.getByText('關係起點缺少必要身分')).toBeVisible()
+      await expect(panel.getByText('關係起點缺少必要身分').first()).toBeVisible()
       await panel.getByText('S0 原始 RDF', { exact: true }).click()
       await expect(inferred).toHaveCount(0)
+
+      await panel.getByText('S1 標準 RDFS', { exact: true }).click()
+      await panel.getByText('完整閉包', { exact: true }).click()
+      await panel.getByRole('textbox', { name: '實體 URI' }).fill('Alice')
+      await panel.getByRole('textbox', { name: 'RDF 屬性' }).fill('rdf-syntax-ns#type')
+      await panel.locator('.filters .el-select__wrapper').click()
+      await page.getByRole('option', { name: '標準 RDFS' }).click()
+      const rows = panel.getByRole('row')
+      await expect(rows.filter({ hasText: 'alpha/Alice' }).first()).toBeVisible()
+      await expect(rows.filter({ hasText: 'beta/Alice' }).first()).toBeVisible()
+      await expect(rows.filter({ hasText: 'enrolledIn' })).toHaveCount(0)
 
       await page.reload()
       await openInference()
