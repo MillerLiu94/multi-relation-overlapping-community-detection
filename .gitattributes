@@ -1,4 +1,5 @@
 # Keep source RDF consistent across checkouts.
+/backend/app/ontology/standard-rdfs-v*.ttl text eol=lf
 /.scratch/overlapping-community-detection/formal-runs/**/*.ttl text eol=crlf
 # Version IDs are hashes of the exact archived bytes.
 /.scratch/overlapping-community-detection/formal-runs/store/versions/**/*.ttl -text -diff !eol

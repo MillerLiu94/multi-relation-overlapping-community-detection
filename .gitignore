@@ -3,3 +3,4 @@ frontend/dist/
 backend/**/__pycache__/
 backend/data/datasets/
 data/datasets/relationship-weights/
+data/datasets/inference-jobs/

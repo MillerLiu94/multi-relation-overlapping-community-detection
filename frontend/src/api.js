@@ -23,6 +23,14 @@ export async function readLattices(id) { return (await http.get(`/datasets/${id}
 export async function readHistory(id) { return (await http.get(`/datasets/${id}/history`)).data }
 export async function readVersion(id, version) { return (await http.get(`/datasets/${id}/versions/${version}`)).data }
 
+const inferenceJobsPath = id => `/datasets/${id}/inference-jobs`
+export async function readInferenceSchemas() { return (await http.get('/inference-schemas')).data }
+export async function readInferenceJobs(id) { return (await http.get(inferenceJobsPath(id))).data }
+export async function startInferenceJob(id, input) { return (await http.post(inferenceJobsPath(id), input)).data }
+export async function readInferenceResult(id, jobId) {
+  return (await http.get(`${inferenceJobsPath(id)}/${jobId}/result`)).data
+}
+
 export async function readPersonRelationships(id, ruleVersion, dataVersion) {
   return (await http.get(`/datasets/${id}/person-relationships`, {
     params: { rule_version: ruleVersion, data_version: dataVersion },

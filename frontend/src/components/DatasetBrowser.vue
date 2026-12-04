@@ -9,6 +9,7 @@ import RelationshipAnalysis from './RelationshipAnalysis.vue'
 import ValidationPanel from './ValidationPanel.vue'
 import LatticePanel from './LatticePanel.vue'
 import HistoryPanel from './HistoryPanel.vue'
+import InferencePanel from './InferencePanel.vue'
 
 defineProps({
   dataset: { type: Object, required: true },
@@ -99,6 +100,9 @@ function showTables() {
       <el-tab-pane name="validation" lazy>
         <template #label><el-icon aria-hidden="true"><CircleCheck /></el-icon>資料檢查</template>
         <ValidationPanel :id="dataset.id" />
+      </el-tab-pane>
+      <el-tab-pane label="RDFS 推論" name="inference" lazy>
+        <InferencePanel v-if="section === 'inference'" :id="dataset.id" />
       </el-tab-pane>
       <el-tab-pane name="lattice" lazy>
         <template #label><el-icon aria-hidden="true"><Grid /></el-icon>初始概念格</template>
