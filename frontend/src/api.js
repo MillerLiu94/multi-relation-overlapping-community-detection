@@ -27,6 +27,9 @@ const inferenceJobsPath = id => `/datasets/${id}/inference-jobs`
 export async function readInferenceSchemas() { return (await http.get('/inference-schemas')).data }
 export async function readInferenceJobs(id) { return (await http.get(inferenceJobsPath(id))).data }
 export async function startInferenceJob(id, input) { return (await http.post(inferenceJobsPath(id), input)).data }
+export async function cancelInferenceJob(id, jobId) {
+  return (await http.post(`${inferenceJobsPath(id)}/${jobId}/cancel`)).data
+}
 export async function readInferenceResult(id, jobId) {
   return (await http.get(`${inferenceJobsPath(id)}/${jobId}/result`)).data
 }

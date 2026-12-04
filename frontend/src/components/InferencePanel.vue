@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { errorMessage, readHistory, readInferenceJobs, readInferenceResult,
-  readInferenceSchemas, startInferenceJob } from '../api'
+import { cancelInferenceJob, errorMessage, readHistory, readInferenceJobs,
+  readInferenceResult, readInferenceSchemas, startInferenceJob } from '../api'
 import InferenceResult from './InferenceResult.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
@@ -17,7 +17,8 @@ const result = ref(null)
 const error = ref('')
 const loading = ref(false)
 const submitting = ref(false)
-const statusLabels = { waiting: '等待中', running: '執行中', completed: '已完成', failed: '失敗' }
+const statusLabels = { waiting: '等待中', running: '執行中', completed: '已完成',
+  cancelled: '已取消', failed: '失敗' }
 let timer
 let active = true
 let refreshVersion = 0
@@ -64,6 +65,14 @@ async function submit() {
     await refreshJobs()
   } catch (failure) { error.value = errorMessage(failure) }
   finally { submitting.value = false }
+}
+
+async function cancelSelectedJob() {
+  error.value = ''
+  try {
+    await cancelInferenceJob(props.id, selected.value)
+    await refreshJobs()
+  } catch (failure) { error.value = errorMessage(failure) }
 }
 
 watch(completedId, async (id, _, onCleanup) => {
@@ -116,6 +125,10 @@ onUnmounted(() => {
     <p v-if="selectedJob" role="status">
       {{ statusLabels[selectedJob.status] }} {{ selectedJob.reason }}
     </p>
+    <el-button v-if="['waiting', 'running'].includes(selectedJob?.status)"
+      :disabled="selectedJob.cancellation_requested" @click="cancelSelectedJob">
+      {{ selectedJob.cancellation_requested ? '正在取消…' : '取消工作' }}
+    </el-button>
     <InferenceResult v-if="result" :key="selected" :job="selectedJob" :result="result" />
   </section>
 </template>

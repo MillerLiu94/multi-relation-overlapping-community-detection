@@ -1,45 +1,23 @@
 """Run standard inference off-request and publish completed results atomically."""
-import json
 import logging
-import os
 import re
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
-from threading import Lock
+from threading import Event
 from urllib.parse import quote
 from uuid import uuid4
 
 from . import standard_rdfs
+from .inference_job_state import InferenceJobState
 
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="standard-rdfs")
 _logger = logging.getLogger(__name__)
-_file_lock = Lock()
-_active = set()
-
-
-def _now():
-    return datetime.now(timezone.utc).isoformat()
+_state = InferenceJobState()
 
 
 def _directory(store, dataset_id):
     if not dataset_id.isalnum():
         raise FileNotFoundError(dataset_id)
     return store.directory / "inference-jobs" / dataset_id
-
-
-def _read(path):
-    with _file_lock:
-        return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _write(path, record):
-    temporary = path.with_suffix(".tmp")
-    try:
-        temporary.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
-        with _file_lock:
-            os.replace(temporary, path)
-    finally:
-        temporary.unlink(missing_ok=True)
 
 
 def submit(store, dataset_id, data_version, schema_id, schema_version):
@@ -55,67 +33,104 @@ def submit(store, dataset_id, data_version, schema_id, schema_version):
         "data_base_iri": f"https://example.org/national-science/datasets/{quote(dataset_id)}/",
         "mode": "standard-rdfs", "rule_version": None, "engine": standard_rdfs.ENGINE,
         "whitelist": standard_rdfs.WHITELIST, "status": "waiting",
-        "created_at": _now(), "started_at": None, "finished_at": None,
-        "statistics": None, "result_location": None,
+        "created_at": _state.now(), "started_at": None, "finished_at": None,
+        "statistics": None, "result_location": None, "cancellation_requested": False,
     }
-    with _file_lock:
-        _active.add(job_directory.resolve())
+    key = job_directory.resolve()
+    cancellation = Event()
+    with _state.lock:
+        _state.active.add(key)
+        _state.cancellations[key] = cancellation
     try:
-        _write(job_directory / "job.json", job)
-        _executor.submit(_execute, job_directory, job, raw, turtle)
+        _state.write(job_directory / "job.json", job)
+        future = _executor.submit(_execute, job_directory, job, raw, turtle, cancellation)
+        with _state.lock:
+            if _state.read(job_directory / "job.json")["status"] in ("waiting", "running"):
+                _state.futures[key] = future
     except Exception:
-        with _file_lock:
-            _active.discard(job_directory.resolve())
+        _state.cleanup(key)
         raise
     return job
 
 
-def _execute(directory, job, raw, schema):
+def _execute(directory, job, raw, schema, cancellation):
     status_path = directory / "job.json"
-    running = {**job, "status": "running", "started_at": _now()}
+    key = directory.resolve()
     try:
-        _write(status_path, running)
-        result = standard_rdfs.infer(raw, schema, job["data_base_iri"], job["whitelist"])
-        _write(directory / "result.json", result)
-        location = f'inference-jobs/{job["dataset_id"]}/{job["id"]}/result.json'
-        _write(status_path, {**running, "status": "completed", "finished_at": _now(),
-                             "statistics": result["statistics"], "result_location": location})
+        with _state.lock:
+            current = _state.read(status_path)
+            if cancellation.is_set() or current.get("cancellation_requested"):
+                _state.finish(status_path, "cancelled", "使用者取消推論工作。")
+                return
+            running = {**current, "status": "running", "started_at": _state.now()}
+            _state.write(status_path, running)
+        result = standard_rdfs.infer(raw, schema, job["data_base_iri"], job["whitelist"],
+                                     cancel_event=cancellation)
+        with _state.lock:
+            current = _state.read(status_path)
+            if current["status"] not in ("waiting", "running"):
+                return
+            if cancellation.is_set() or current.get("cancellation_requested"):
+                _state.finish(status_path, "cancelled", "使用者取消推論工作。")
+                return
+            _state.write(directory / "result.json", result)
+            location = f'inference-jobs/{job["dataset_id"]}/{job["id"]}/result.json'
+            _state.write(status_path, {**current, "status": "completed", "finished_at": _state.now(),
+                                 "statistics": result["statistics"], "result_location": location,
+                                 "reason": None, "cancellation_requested": False})
+    except standard_rdfs.InferenceCancelled:
+        with _state.lock:
+            current = _state.read(status_path)
+            if current["status"] in ("waiting", "running"):
+                _state.finish(status_path, "cancelled", "使用者取消推論工作。")
     except Exception:
         _logger.exception("Standard RDFS job %s failed", job["id"])
-        _write(status_path, {**running, "status": "failed", "finished_at": _now(),
-                             "reason": "無法讀取 RDF 或完成標準 RDFS 推論。"})
+        with _state.lock:
+            current = _state.read(status_path)
+            if current["status"] in ("waiting", "running"):
+                status = "cancelled" if cancellation.is_set() else "failed"
+                reason = ("使用者取消推論工作。" if status == "cancelled" else
+                          "無法讀取 RDF 或完成標準 RDFS 推論。")
+                _state.finish(status_path, status, reason)
     finally:
-        with _file_lock:
-            _active.discard(directory.resolve())
+        _state.cleanup(key)
 
 
 def recover_interrupted(store):
     """Close abandoned work when the single-process backend restarts."""
     for path in (store.directory / "inference-jobs").glob("*/*/job.json"):
-        with _file_lock:
-            if path.parent.resolve() in _active:
+        with _state.lock:
+            if path.parent.resolve() in _state.active:
                 continue
-        job = _read(path)
+        job = _state.read(path)
         if job["status"] in ("waiting", "running"):
-            _write(path, {**job, "status": "failed", "finished_at": _now(),
-                          "reason": "後端重新啟動，推論已中斷。"})
+            status = "cancelled" if job.get("cancellation_requested") else "failed"
+            reason = ("使用者取消推論工作。" if status == "cancelled" else
+                      "後端重新啟動，推論已中斷。")
+            with _state.lock:
+                _state.finish(path, status, reason)
 
 
 def list_jobs(store, dataset_id):
-    jobs = map(_read, _directory(store, dataset_id).glob("*/job.json"))
-    return sorted(jobs, key=lambda job: job["created_at"], reverse=True)
+    jobs = map(_state.read, _directory(store, dataset_id).glob("*/job.json"))
+    return [_state.public(job) for job in
+            sorted(jobs, key=lambda job: job["created_at"], reverse=True)]
 
 
 def read_job(store, dataset_id, job_id):
     if not re.fullmatch(r"[a-f0-9]{32}", job_id):
         raise FileNotFoundError(job_id)
-    return _read(_directory(store, dataset_id) / job_id / "job.json")
+    return _state.public(_state.read(_directory(store, dataset_id) / job_id / "job.json"))
+
+
+def cancel(store, dataset_id, job_id):
+    return _state.cancel(_directory(store, dataset_id), job_id)
 
 
 def read_result(store, dataset_id, job_id):
     job = read_job(store, dataset_id, job_id)
     if job["status"] != "completed":
         raise ValueError("工作完成後才能查詢結果。")
-    result = _read(store.directory / job["result_location"])
+    result = _state.read(store.directory / job["result_location"])
     return {key: result[key] for key in
             ("raw_turtle", "schema_turtle", "validation", "statistics", "stages")}
