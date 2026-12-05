@@ -119,6 +119,27 @@ def test_standard_job_requires_exact_versions(monkeypatch, tmp_path):
     assert client.get(url).json() == []
 
 
+def test_custom_mode_pins_rule_version_and_returns_all_stages(monkeypatch, tmp_path):
+    client, inputs = prepare(monkeypatch, tmp_path)
+    url = "/api/datasets/study/inference-jobs"
+    assert client.post(url, json={**inputs, "mode": "unknown"}).status_code == 422
+    response = client.post(url, json={**inputs, "mode": "rdfs-with-custom-rules"})
+    assert response.status_code == 202
+    job_id = response.json()["id"]
+    job_url = f"{url}/{job_id}"
+    for _ in range(200):
+        job = client.get(job_url).json()
+        if job["status"] not in ("waiting", "running"):
+            break
+        time.sleep(0.025)
+    assert job["status"] == "completed", job
+    assert job["mode"] == "rdfs-with-custom-rules"
+    assert job["rule_version"] == "shared-participation-v1"
+    result = client.get(f"{job_url}/result").json()
+    assert set(result["stages"]) == {"S0", "S1", "S2"}
+    assert {row["rule"] for row in result["rule_relationships"]} == {"R1", "R2"}
+
+
 def test_job_uses_its_saved_domain_whitelist(monkeypatch, tmp_path):
     class DeferredExecutor:
         def submit(self, callback, *args):

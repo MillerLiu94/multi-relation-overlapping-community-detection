@@ -7,6 +7,7 @@ import InferenceResult from './InferenceResult.vue'
 const props = defineProps({ id: { type: String, required: true } })
 const versions = ref([])
 const version = ref('')
+const mode = ref('standard-rdfs')
 const schemas = ref([])
 const schemaIndex = ref(null)
 const jobs = ref([])
@@ -19,6 +20,7 @@ const loading = ref(false)
 const submitting = ref(false)
 const statusLabels = { waiting: '等待中', running: '執行中', completed: '已完成',
   cancelled: '已取消', failed: '失敗' }
+const modeLabels = { 'standard-rdfs': '標準 RDFS', 'rdfs-with-custom-rules': 'RDFS 加自訂規則' }
 let timer
 let active = true
 let refreshVersion = 0
@@ -60,6 +62,7 @@ async function submit() {
   try {
     const job = await startInferenceJob(props.id, {
       data_version: version.value, schema_id: schema.id, schema_version: schema.version,
+      mode: mode.value,
     })
     selected.value = job.id
     await refreshJobs()
@@ -97,7 +100,7 @@ onUnmounted(() => {
 
 <template>
   <section aria-label="RDFS 推論" class="inference-panel">
-    <h2>僅標準 RDFS</h2>
+    <h2>RDFS 推論</h2>
     <p>資料集 <code>{{ id }}</code></p>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     <el-form label-position="top" @submit.prevent="submit">
@@ -112,15 +115,23 @@ onUnmounted(() => {
             :value="index" :label="`${schema.id} / ${schema.version}`" />
         </el-select>
       </el-form-item>
+      <el-form-item label="推論模式">
+        <el-select v-model="mode" aria-label="推論模式">
+          <el-option value="standard-rdfs" label="僅標準 RDFS" />
+          <el-option value="rdfs-with-custom-rules" label="RDFS 加自訂規則" />
+        </el-select>
+      </el-form-item>
       <el-button type="primary" native-type="submit" :loading="submitting"
-        :disabled="!version || schemaIndex === null">送出標準 RDFS 工作</el-button>
+        :disabled="!version || schemaIndex === null">
+        {{ mode === 'standard-rdfs' ? '送出標準 RDFS 工作' : '送出 RDFS 加自訂規則工作' }}
+      </el-button>
     </el-form>
 
     <h3>推論工作</h3>
     <el-button @click="refreshJobs">重新整理工作</el-button>
     <el-select v-if="jobs.length" v-model="selected" aria-label="推論工作" class="job-select">
       <el-option v-for="job in jobs" :key="job.id" :value="job.id"
-        :label="`${new Date(job.created_at).toLocaleString()} · ${job.id.slice(0, 8)} · ${statusLabels[job.status]}`" />
+        :label="`${new Date(job.created_at).toLocaleString()} · ${modeLabels[job.mode]} · ${job.id.slice(0, 8)} · ${statusLabels[job.status]}`" />
     </el-select>
     <p v-if="selectedJob" role="status">
       {{ statusLabels[selectedJob.status] }} {{ selectedJob.reason }}

@@ -1,5 +1,7 @@
 """Submit and reopen standard RDFS research jobs."""
 from fastapi import APIRouter, HTTPException
+from typing import Literal
+
 from pydantic import BaseModel
 
 from ..ontology import inference_jobs, standard_rdfs
@@ -13,6 +15,7 @@ class StandardRdfsInput(BaseModel):
     data_version: str
     schema_id: str
     schema_version: str
+    mode: Literal["standard-rdfs", "rdfs-with-custom-rules"] = "standard-rdfs"
 
 
 @router.get("/inference-schemas")

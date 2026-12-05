@@ -30,6 +30,24 @@ class InferenceCancelled(Exception):
     """Raised when a background job is cancelled during closure expansion."""
 
 
+def expand(graph, cancel_event=None):
+    if cancel_event is not None and cancel_event.is_set():
+        raise InferenceCancelled()
+    closure_class = RDFS_Semantics
+    if cancel_event is not None:
+        class CancellableRdfsSemantics(RDFS_Semantics):
+            def rules(self, triple, cycle_num):
+                if cancel_event.is_set():
+                    raise InferenceCancelled()
+                super().rules(triple, cycle_num)
+
+        closure_class = CancellableRdfsSemantics
+    DeductiveClosure(closure_class, **ENGINE_SETTINGS).expand(graph)
+    if cancel_event is not None and cancel_event.is_set():
+        raise InferenceCancelled()
+    return graph
+
+
 def schemas():
     for manifest in sorted(SCHEMA_DIRECTORY.glob("standard-rdfs-v*.json")):
         turtle = manifest.with_suffix(".ttl").read_bytes()
@@ -75,18 +93,7 @@ def infer(raw_turtle, schema_turtle, data_base_iri, whitelist=None, cancel_event
     schema = Graph().parse(data=schema_turtle, format="turtle")
     base = raw + schema
     closure = raw + schema
-    closure_class = RDFS_Semantics
-    if cancel_event is not None:
-        class CancellableRdfsSemantics(RDFS_Semantics):
-            def rules(self, triple, cycle_num):
-                if cancel_event.is_set():
-                    raise InferenceCancelled()
-                super().rules(triple, cycle_num)
-
-        closure_class = CancellableRdfsSemantics
-    DeductiveClosure(closure_class, **ENGINE_SETTINGS).expand(closure)
-    if cancel_event is not None and cancel_event.is_set():
-        raise InferenceCancelled()
+    expand(closure, cancel_event)
     added = closure - base
     s0 = _triple_rows(raw, "raw", whitelist)
     new_facts = _triple_rows(added, "standard-rdfs", whitelist)

@@ -142,3 +142,30 @@ def test_rdfs_closure_stops_when_cancellation_is_requested(monkeypatch):
     with pytest.raises(standard_rdfs.InferenceCancelled):
         standard_rdfs.infer(RAW.encode(), next(standard_rdfs.schemas())[1], EX,
                             cancel_event=cancellation)
+
+
+def test_custom_job_cancellation_during_second_closure_hides_partial_result(monkeypatch, tmp_path):
+    store, raw_path, inputs = prepare(monkeypatch, tmp_path)
+    executor = DeferredExecutor()
+    monkeypatch.setattr(inference_jobs, "_executor", executor)
+    expand, calls = standard_rdfs.expand, 0
+
+    def cancel_second_stage(graph, cancel_event=None):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            cancel_event.set()
+        return expand(graph, cancel_event)
+
+    monkeypatch.setattr(standard_rdfs, "expand", cancel_second_stage)
+    url = "/api/datasets/study/inference-jobs"
+    with TestClient(app) as client:
+        response = client.post(url, json={**inputs, "mode": "rdfs-with-custom-rules"})
+        job_id = response.json()["id"]
+        executor.run()
+        job = client.get(f"{url}/{job_id}").json()
+        assert job["status"] == "cancelled"
+        assert "data_version" not in job
+        assert client.get(f"{url}/{job_id}/result").status_code == 409
+        assert not (store.directory / "inference-jobs/study" / job_id / "result.json").exists()
+        assert raw_path.read_text(encoding="utf-8") == RAW

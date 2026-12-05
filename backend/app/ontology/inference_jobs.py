@@ -7,6 +7,7 @@ from urllib.parse import quote
 from uuid import uuid4
 
 from . import standard_rdfs
+from . import custom_inference, custom_rules_v1
 from .inference_job_state import InferenceJobState
 
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="standard-rdfs")
@@ -20,7 +21,9 @@ def _directory(store, dataset_id):
     return store.directory / "inference-jobs" / dataset_id
 
 
-def submit(store, dataset_id, data_version, schema_id, schema_version):
+def submit(store, dataset_id, data_version, schema_id, schema_version, mode="standard-rdfs"):
+    if mode not in ("standard-rdfs", "rdfs-with-custom-rules"):
+        raise ValueError("不支援的推論模式。")
     directory = _directory(store, dataset_id)
     raw = store.read_snapshot(dataset_id, data_version)
     schema, turtle = standard_rdfs.schema_for(schema_id, schema_version)
@@ -31,7 +34,9 @@ def submit(store, dataset_id, data_version, schema_id, schema_version):
         "id": job_id, "dataset_id": dataset_id, "data_version": data_version,
         "schema_id": schema_id, "schema_version": schema_version, "schema": schema,
         "data_base_iri": f"https://example.org/national-science/datasets/{quote(dataset_id)}/",
-        "mode": "standard-rdfs", "rule_version": None, "engine": standard_rdfs.ENGINE,
+        "mode": mode,
+        "rule_version": custom_rules_v1.RULE_VERSION if mode == "rdfs-with-custom-rules" else None,
+        "engine": standard_rdfs.ENGINE,
         "whitelist": standard_rdfs.WHITELIST, "status": "waiting",
         "created_at": _state.now(), "started_at": None, "finished_at": None,
         "statistics": None, "result_location": None, "cancellation_requested": False,
@@ -64,8 +69,10 @@ def _execute(directory, job, raw, schema, cancellation):
                 return
             running = {**current, "status": "running", "started_at": _state.now()}
             _state.write(status_path, running)
-        result = standard_rdfs.infer(raw, schema, job["data_base_iri"], job["whitelist"],
-                                     cancel_event=cancellation)
+        inference = (custom_inference.infer if job["mode"] == "rdfs-with-custom-rules"
+                     else standard_rdfs.infer)
+        result = inference(raw, schema, job["data_base_iri"], job["whitelist"],
+                           cancel_event=cancellation)
         with _state.lock:
             current = _state.read(status_path)
             if current["status"] not in ("waiting", "running"):
@@ -90,7 +97,7 @@ def _execute(directory, job, raw, schema, cancellation):
             if current["status"] in ("waiting", "running"):
                 status = "cancelled" if cancellation.is_set() else "failed"
                 reason = ("使用者取消推論工作。" if status == "cancelled" else
-                          "無法讀取 RDF 或完成標準 RDFS 推論。")
+                          "無法讀取 RDF 或完成推論工作。")
                 _state.finish(status_path, status, reason)
     finally:
         _state.cleanup(key)
@@ -132,5 +139,7 @@ def read_result(store, dataset_id, job_id):
     if job["status"] != "completed":
         raise ValueError("工作完成後才能查詢結果。")
     result = _state.read(store.directory / job["result_location"])
-    return {key: result[key] for key in
-            ("raw_turtle", "schema_turtle", "validation", "statistics", "stages")}
+    keys = ("raw_turtle", "schema_turtle", "validation", "statistics", "stages")
+    if "rule_relationships" in result:
+        keys += ("rule_relationships",)
+    return {key: result[key] for key in keys}

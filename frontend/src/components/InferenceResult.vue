@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import InferenceEvidence from './InferenceEvidence.vue'
 
 const props = defineProps({
   job: { type: Object, required: true },
@@ -25,7 +26,9 @@ const matchingRows = computed(() => {
 })
 const visibleFacts = computed(() => matchingRows.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 const stats = computed(() => props.job.statistics)
-const sources = { raw: '原始 RDF', schema: '固定 Schema', 'standard-rdfs': '標準 RDFS' }
+const isCustom = computed(() => props.job.mode === 'rdfs-with-custom-rules')
+const sources = { raw: '原始 RDF', schema: '固定 Schema', 'standard-rdfs': '標準 RDFS',
+  'custom-rules': '自訂規則', 'post-rules-rdfs': '規則後 RDFS' }
 watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.value = 1 })
 </script>
 
@@ -37,10 +40,16 @@ watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.v
       <li>S1 領域事實共 {{ stats.S1.domain_facts }} 筆</li>
       <li>完整閉包共 {{ stats.S1.closure_triples }} 筆；標準 RDFS 新增三元組 {{ stats.S1.inferred_triples }} 筆</li>
       <li>標準 RDFS 新增領域事實 {{ stats.S1.domain_added }} 筆（使用此工作的白名單）</li>
+      <template v-if="isCustom">
+        <li>S2 領域事實共 {{ stats.S2.domain_facts }} 筆；相較 S1 新增 {{ stats.S2.domain_added }} 筆</li>
+        <li>自訂規則新增 {{ stats.S2.custom_rule_triples }} 個三元組；規則後 RDFS 新增 {{ stats.S2.post_rules_inferred_triples }} 個</li>
+        <li>共同參與配對：R1 {{ stats.S2.relationship_counts.R1 }} 組、R2 {{ stats.S2.relationship_counts.R2 }} 組</li>
+      </template>
     </ul>
     <el-radio-group v-model="stage" aria-label="比較階段" @change="page = 1">
       <el-radio-button value="S0">S0 原始 RDF</el-radio-button>
       <el-radio-button value="S1">S1 標準 RDFS</el-radio-button>
+      <el-radio-button v-if="isCustom" value="S2">S2 規則後 RDFS</el-radio-button>
     </el-radio-group>
     <el-radio-group v-model="view" aria-label="結果範圍" @change="page = 1">
       <el-radio-button value="domain">領域事實</el-radio-button>
@@ -71,6 +80,8 @@ watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.v
     <el-pagination v-model:current-page="page" :page-size="pageSize" :total="matchingRows.length"
       layout="prev, pager, next" :pager-count="5" />
 
+    <InferenceEvidence v-if="isCustom" :relationships="result.rule_relationships" />
+
     <h4>原始 RDF 驗證</h4>
     <p v-if="!result.validation.issues.length">無驗證發現</p>
     <ul v-else>
@@ -95,7 +106,7 @@ watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.v
           <a :href="dependency.source">{{ dependency.version }}</a>
         </dd>
         <dt>引擎與設定</dt><dd><code>{{ job.engine }}</code></dd>
-        <dt>模式與規則版本</dt><dd>僅標準 RDFS · 未使用自訂規則</dd>
+        <dt>模式與規則版本</dt><dd>{{ isCustom ? `RDFS 加自訂規則 · ${job.rule_version}` : '僅標準 RDFS · 未使用自訂規則' }}</dd>
         <dt>開始與完成時間</dt><dd>{{ job.started_at }} → {{ job.finished_at }}</dd>
         <dt>結果位置</dt><dd><code>{{ job.result_location }}</code></dd>
       </dl>
