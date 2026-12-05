@@ -22,7 +22,10 @@ for (const neutral of [false, true]) {
     const communities = (await reloaded.json()).entities.filter(entity => entity.type === 'community')
     expect(new Set(communities.map(entity => entity.properties['社團類型'][0])).size).toBe(2)
     await expect(page.locator('.dataset-title p')).toContainText(id.slice(0, 8))
-    await page.getByRole('radiogroup', { name: '實體類型' }).getByText(/^社團 \d+$/).click()
+    await expect(page.locator('.el-overlay.is-drawer')).toBeHidden()
+    await expect(page.locator('main .el-loading-mask')).toBeHidden()
+    await page.getByRole('radiogroup', { name: '實體類型' })
+      .getByRole('radio', { name: /^社團 \d+$/ }).locator('xpath=..').click()
     const group = page.locator('.entity-list')
     for (const entity of communities) {
       const kind = entity.properties['社團類型'][0]

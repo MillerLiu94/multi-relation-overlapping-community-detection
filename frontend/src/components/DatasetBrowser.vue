@@ -19,6 +19,7 @@ defineProps({
 
 const section = ref('data')
 const dataTab = ref('entities')
+const tableTab = ref('people')
 const analysisTab = ref('person-relations')
 const graphSelection = ref(null)
 const entityNames = { person: '人物', course: '課程', community: '社團' }
@@ -59,7 +60,7 @@ function showTables() {
             <EntityBrowser :entities="dataset.entities" />
           </el-tab-pane>
           <el-tab-pane label="六張二元表" name="tables" lazy>
-            <el-tabs type="card">
+            <el-tabs v-model="tableTab" type="card">
               <el-tab-pane v-for="(settings, key) in tableSettings" :key="key"
                 :label="settings.title" :name="key" lazy>
                 <BinaryTable :table="tables[key]" :title="settings.title" :row-axis="settings.row"
