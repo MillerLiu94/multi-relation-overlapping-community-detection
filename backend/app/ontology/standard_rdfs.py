@@ -6,7 +6,7 @@ from pathlib import Path
 import owlrl
 import rdflib
 from owlrl import DeductiveClosure, RDFS_Semantics
-from rdflib import Graph
+from rdflib import Graph, URIRef
 from rdflib.namespace import RDF
 
 from ..generation import vocabulary as v
@@ -63,16 +63,31 @@ def schema_for(identifier, version):
     raise FileNotFoundError(version)
 
 
+def _domain_triples(triples, whitelist):
+    predicates = set(map(URIRef, whitelist["predicates"]))
+    rdf_types = set(map(URIRef, whitelist["rdf_types"]))
+    for triple in triples:
+        _, predicate, value = triple
+        if (value in rdf_types if predicate == RDF.type else predicate in predicates):
+            yield triple
+
+
+def compare_domain_contexts(whitelist, **stage_deltas):
+    stages = {}
+    previous = Graph()
+    for name, delta in stage_deltas.items():
+        domain = Graph()
+        domain += previous
+        domain += _domain_triples(delta, whitelist)
+        stages[name] = previous = domain
+    return fixed_context_comparison(stages)
+
+
 def _triple_rows(triples, source, whitelist=None):
-    predicates = set(whitelist["predicates"]) if whitelist is not None else None
-    rdf_types = set(whitelist["rdf_types"]) if whitelist is not None else None
+    if whitelist is not None:
+        triples = _domain_triples(triples, whitelist)
     rows = []
     for subject, predicate, value in triples:
-        if whitelist is not None:
-            domain_fact = (predicate == RDF.type and str(value) in rdf_types) or (
-                predicate != RDF.type and str(predicate) in predicates)
-            if not domain_fact:
-                continue
         triple = tuple(term.n3() for term in (subject, predicate, value))
         rows.append({"triple": list(triple), "source": source})
     return sorted(rows, key=lambda row: row["triple"])
@@ -109,7 +124,7 @@ def infer(raw_turtle, schema_turtle, data_base_iri, whitelist=None, cancel_event
         "validation": {"issues": findings, "passed": not any(
             issue["severity"] == "error" for issue in findings)},
         "statistics": statistics,
-        "comparison": fixed_context_comparison({"S0": raw, "S1": closure}),
+        "comparison": compare_domain_contexts(whitelist, S0=raw, S1=added),
         "stages": {
             "S0": {"facts": s0, "triples": _triple_rows(raw, "raw")},
             "S1": {"facts": s0 + new_facts,

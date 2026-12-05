@@ -33,8 +33,12 @@ def _participation(graph, evidence_by_resource, rule, predicate):
 
 def derive(graph: Graph):
     """Return symmetric RDF additions and aggregated evidence from a closed graph."""
-    people = set(graph.subjects(RDF.type, FOAF.Person))
-    courses = set(graph.subjects(RDF.type, AIISO.Course))
+    return _derive(graph, set)
+
+
+def _derive(graph, resources):
+    people = resources(graph.subjects(RDF.type, FOAF.Person))
+    courses = resources(graph.subjects(RDF.type, AIISO.Course))
     enrollments = defaultdict(set)
     for person, course in graph.subject_objects(EX.enrolledIn):
         if person in people and course in courses:
@@ -42,7 +46,7 @@ def derive(graph: Graph):
     course_triples, course_rows = _participation(
         graph, enrollments, "R1", EX.sharedCourseWith)
 
-    groups = set(graph.subjects(RDF.type, FOAF.Group))
+    groups = resources(graph.subjects(RDF.type, FOAF.Group))
     members = defaultdict(set)
     for group, person in graph.subject_objects(FOAF.member):
         if group in groups and person in people:

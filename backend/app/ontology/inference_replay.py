@@ -1,5 +1,5 @@
 """Recreate a completed inference job from its pinned versions and settings."""
-from . import custom_rules_v1, standard_rdfs
+from . import custom_inference, standard_rdfs
 
 
 def replay_completed(store, dataset_id, job_id):
@@ -31,7 +31,7 @@ def replay_completed(store, dataset_id, job_id):
         engine = source.get("engine") or {}
         raise ValueError(f"缺少引擎版本 {engine.get('name')} {engine.get('version')} 及其設定。")
     if source["mode"] == "rdfs-with-custom-rules" and (
-            source.get("rule_version") != custom_rules_v1.RULE_VERSION):
+            source.get("rule_version") not in custom_inference.RULES):
         raise ValueError(f"缺少自訂規則版本 {source.get('rule_version')}。")
     required = ("data_base_iri", "whitelist")
     missing = [key for key in required if key not in source]

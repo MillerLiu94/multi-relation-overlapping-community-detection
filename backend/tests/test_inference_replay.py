@@ -2,7 +2,7 @@ import time
 
 import pytest
 
-from app.ontology import custom_rules_v1, standard_rdfs
+from app.ontology import custom_inference, standard_rdfs
 from app.ontology.rdf_equivalence import compare_results
 from tests.test_standard_inference_api import prepare
 
@@ -16,15 +16,18 @@ def wait_for_job(client, url):
     raise AssertionError("推論工作未在期限內完成")
 
 
-@pytest.mark.parametrize("mode,stages", [
-    ("standard-rdfs", {"S0", "S1"}),
-    ("rdfs-with-custom-rules", {"S0", "S1", "S2"}),
+@pytest.mark.parametrize("mode,stages,rule_version", [
+    ("standard-rdfs", {"S0", "S1"}, None),
+    ("rdfs-with-custom-rules", {"S0", "S1", "S2"}, "shared-participation-v2"),
+    ("rdfs-with-custom-rules", {"S0", "S1", "S2"}, "shared-participation-v1"),
 ])
 def test_completed_job_replays_saved_inputs_and_compares_each_stage(
-        monkeypatch, tmp_path, mode, stages):
+        monkeypatch, tmp_path, mode, stages, rule_version):
     client, inputs = prepare(monkeypatch, tmp_path)
     path = "/api/datasets/study/inference-jobs"
-    original = client.post(path, json={**inputs, "mode": mode}).json()
+    with monkeypatch.context() as saved_defaults:
+        saved_defaults.setattr(custom_inference, "LATEST_RULE_VERSION", rule_version)
+        original = client.post(path, json={**inputs, "mode": mode}).json()
     original_url = f'{path}/{original["id"]}'
     original = wait_for_job(client, original_url)
     original_result = client.get(f"{original_url}/result").json()
@@ -34,6 +37,7 @@ def test_completed_job_replays_saved_inputs_and_compares_each_stage(
     response = client.post(f"{original_url}/replay")
 
     assert response.status_code == 202, response.text
+    assert {"schema", "engine", "rule_version", "whitelist"}.isdisjoint(response.json())
     replay = wait_for_job(client, f'{path}/{response.json()["id"]}')
     replay_result = client.get(f'{path}/{replay["id"]}/result').json()
     assert replay["replay_of"] == original["id"]
@@ -42,7 +46,7 @@ def test_completed_job_replays_saved_inputs_and_compares_each_stage(
     assert replay["engine"] == original["engine"]
     assert replay["whitelist"] == original["whitelist"]
     assert replay["mode"] == original["mode"]
-    assert replay["rule_version"] == original["rule_version"]
+    assert replay["rule_version"] == original["rule_version"] == rule_version
     assert replay["replay_comparison"] == {
         "source_job_id": original["id"], "equivalent": True,
         "stages": {stage: True for stage in sorted(stages)},
@@ -56,7 +60,7 @@ def test_replay_reports_unavailable_saved_schema(monkeypatch, tmp_path):
     client, inputs = prepare(monkeypatch, tmp_path)
     path = "/api/datasets/study/inference-jobs"
     job = client.post(path, json=inputs).json()
-    wait_for_job(client, f'{path}/{job["id"]}')
+    job = wait_for_job(client, f'{path}/{job["id"]}')
     monkeypatch.setattr(standard_rdfs, "schemas", lambda: iter(()))
 
     response = client.post(f'{path}/{job["id"]}/replay')
@@ -84,8 +88,8 @@ def test_replay_reports_unavailable_saved_rule_version(monkeypatch, tmp_path):
     client, inputs = prepare(monkeypatch, tmp_path)
     path = "/api/datasets/study/inference-jobs"
     job = client.post(path, json={**inputs, "mode": "rdfs-with-custom-rules"}).json()
-    wait_for_job(client, f'{path}/{job["id"]}')
-    monkeypatch.setattr(custom_rules_v1, "RULE_VERSION", "shared-participation-v0")
+    job = wait_for_job(client, f'{path}/{job["id"]}')
+    monkeypatch.delitem(custom_inference.RULES, job["rule_version"])
 
     response = client.post(f'{path}/{job["id"]}/replay')
 

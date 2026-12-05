@@ -2,6 +2,7 @@ import json
 import time
 
 from fastapi.testclient import TestClient
+import pytest
 
 from app.datasets.store import DatasetStore
 from app.http import routes
@@ -134,13 +135,14 @@ def test_custom_mode_pins_rule_version_and_returns_all_stages(monkeypatch, tmp_p
         time.sleep(0.025)
     assert job["status"] == "completed", job
     assert job["mode"] == "rdfs-with-custom-rules"
-    assert job["rule_version"] == "shared-participation-v1"
+    assert job["rule_version"] == "shared-participation-v2"
     result = client.get(f"{job_url}/result").json()
     assert set(result["stages"]) == {"S0", "S1", "S2"}
     assert {row["rule"] for row in result["rule_relationships"]} == {"R1", "R2"}
 
 
-def test_job_uses_its_saved_domain_whitelist(monkeypatch, tmp_path):
+@pytest.mark.parametrize("mode", ["standard-rdfs", "rdfs-with-custom-rules"])
+def test_job_uses_its_saved_domain_whitelist(monkeypatch, tmp_path, mode):
     class DeferredExecutor:
         def submit(self, callback, *args):
             self.task = callback, args
@@ -155,13 +157,21 @@ def test_job_uses_its_saved_domain_whitelist(monkeypatch, tmp_path):
     monkeypatch.setattr(inference_jobs, "_executor", executor)
     monkeypatch.setattr(standard_rdfs, "WHITELIST", saved)
     url = "/api/datasets/study/inference-jobs"
-    job = client.post(url, json=inputs).json()
-    assert job["whitelist"] == saved
+    job = client.post(url, json={**inputs, "mode": mode}).json()
+    assert "whitelist" not in job
 
     monkeypatch.setattr(standard_rdfs, "WHITELIST", {"predicates": [], "rdf_types": []})
     executor.run()
-    result = client.get(f'{url}/{job["id"]}/result').json()
+    job_url = f'{url}/{job["id"]}'
+    assert client.get(job_url).json()["whitelist"] == saved
+    result = client.get(f"{job_url}/result").json()
     assert result["statistics"]["S0"]["domain_facts"] == 2
+    for stage in result["comparison"]["stages"].values():
+        tables = stage["tables"]
+        assert tables["enrollment"]["values"] == [[1], [1]]
+        assert not any(any(row) for row in tables["people"]["values"])
+        assert tables["person_pairs"]["values"] == []
+    assert len(result["stages"]["S1"]["triples"]) > 2
 
 
 def test_interrupted_job_reports_failure_after_restart(monkeypatch, tmp_path):

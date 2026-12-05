@@ -3,7 +3,7 @@ from rdflib import Graph, Literal
 from rdflib.namespace import RDF
 
 from ..generation.vocabulary import (ACTIVITY, AIISO, BIOLOGICAL_PARENT_OF,
-    BIOLOGICAL_SIBLING_OF, COMMUNITY, COMMUNITY_TYPE, DIFFICULTY,
+    BIOLOGICAL_SIBLING_OF, BLOOD_RELATED_TO, COMMUNITY, COMMUNITY_TYPE, DIFFICULTY,
     ENROLLED_IN, EX, EXPERTISE, FIELD, FOAF, INTEREST, TEACHES_COURSE,
     TEACHING_METHOD, THEME)
 from ..ontology.relationship_rules_v1 import FRIEND_OF
@@ -11,9 +11,9 @@ from .tables import _context, _label, _relation
 
 RELATION_TYPES = (
     ("R1", EX.sharedCourseWith), ("R2", EX.sharedCommunityWith),
-    ("R3", FRIEND_OF), ("R4", EX.biologicalKinshipWith),
+    ("R3", FRIEND_OF), ("R4", BLOOD_RELATED_TO),
 )
-R4_EVIDENCE = (EX.biologicalKinshipWith, EX.bloodRelatedTo,
+R4_EVIDENCE = (EX.biologicalKinshipWith, BLOOD_RELATED_TO,
                BIOLOGICAL_SIBLING_OF, BIOLOGICAL_PARENT_OF)
 R4_DIRECTIONAL_EVIDENCE = (BIOLOGICAL_SIBLING_OF, BIOLOGICAL_PARENT_OF)
 

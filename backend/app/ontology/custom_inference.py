@@ -2,8 +2,10 @@
 from rdflib import Graph
 
 from ..validation.checks import validate
-from ..formal_contexts.comparison import fixed_context_comparison
-from . import custom_rules_v1, standard_rdfs
+from . import custom_rules_v1, custom_rules_v2, standard_rdfs
+
+RULES = {rule.RULE_VERSION: rule for rule in (custom_rules_v1, custom_rules_v2)}
+LATEST_RULE_VERSION = custom_rules_v2.RULE_VERSION
 
 
 def _copy(graph):
@@ -23,7 +25,8 @@ def _check_cancel(cancel_event):
         raise standard_rdfs.InferenceCancelled()
 
 
-def infer(raw_turtle, schema_turtle, data_base_iri, whitelist=None, cancel_event=None):
+def infer(raw_turtle, schema_turtle, data_base_iri, whitelist=None, cancel_event=None,
+          rule_version=LATEST_RULE_VERSION):
     """Run S0 → standard RDFS S1 → custom rules → standard RDFS S2."""
     _check_cancel(cancel_event)
     whitelist = standard_rdfs.WHITELIST if whitelist is None else whitelist
@@ -36,7 +39,7 @@ def infer(raw_turtle, schema_turtle, data_base_iri, whitelist=None, cancel_event
     standard_added = first - first_base
 
     _check_cancel(cancel_event)
-    rule_triples, relationships = custom_rules_v1.derive(first)
+    rule_triples, relationships = RULES[rule_version].derive(first)
     after_rules = _copy(first)
     for triple in rule_triples:
         after_rules.add(triple)
@@ -76,7 +79,8 @@ def infer(raw_turtle, schema_turtle, data_base_iri, whitelist=None, cancel_event
         "validation": {"issues": findings, "passed": not any(
             issue["severity"] == "error" for issue in findings)},
         "statistics": statistics,
-        "comparison": fixed_context_comparison({"S0": raw, "S1": first, "S2": second}),
+        "comparison": standard_rdfs.compare_domain_contexts(
+            whitelist, S0=raw, S1=standard_added, S2=custom_added + post_added),
         "stages": {
             "S0": {"facts": s0_facts, "triples": standard_rdfs._triple_rows(raw, "raw")},
             "S1": {"facts": s1_facts,

@@ -8,7 +8,8 @@ from threading import RLock
 
 class InferenceJobState:
     private_fields = {"data_version", "schema_id", "schema_version", "schema",
-                      "data_base_iri", "engine", "whitelist", "statistics", "result_location"}
+                      "data_base_iri", "engine", "rule_version", "whitelist", "statistics",
+                      "result_location"}
 
     def __init__(self):
         self.lock = RLock()

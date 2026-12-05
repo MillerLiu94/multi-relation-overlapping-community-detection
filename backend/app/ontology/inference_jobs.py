@@ -8,7 +8,7 @@ from urllib.parse import quote
 from uuid import uuid4
 
 from . import standard_rdfs
-from . import custom_inference, custom_rules_v1, rdf_equivalence
+from . import custom_inference, rdf_equivalence
 from .inference_job_state import InferenceJobState
 
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="standard-rdfs")
@@ -41,7 +41,7 @@ def submit(store, dataset_id, data_version, schema_id, schema_version, mode="sta
         "data_base_iri": replay.get(
             "data_base_iri", f"https://example.org/national-science/datasets/{quote(dataset_id)}/"),
         "mode": mode,
-        "rule_version": replay.get("rule_version", custom_rules_v1.RULE_VERSION
+        "rule_version": replay.get("rule_version", custom_inference.LATEST_RULE_VERSION
                                     if mode == "rdfs-with-custom-rules" else None),
         "engine": deepcopy(replay.get("engine", standard_rdfs.ENGINE)),
         "whitelist": deepcopy(replay.get("whitelist", standard_rdfs.WHITELIST)),
@@ -65,7 +65,7 @@ def submit(store, dataset_id, data_version, schema_id, schema_version, mode="sta
     except Exception:
         _state.cleanup(key)
         raise
-    return job
+    return _state.public(job)
 
 
 def _execute(directory, job, raw, schema, cancellation, source_result=None):
@@ -79,10 +79,12 @@ def _execute(directory, job, raw, schema, cancellation, source_result=None):
                 return
             running = {**current, "status": "running", "started_at": _state.now()}
             _state.write(status_path, running)
-        inference = (custom_inference.infer if job["mode"] == "rdfs-with-custom-rules"
-                     else standard_rdfs.infer)
-        result = inference(raw, schema, job["data_base_iri"], job["whitelist"],
-                           cancel_event=cancellation)
+        inputs = (raw, schema, job["data_base_iri"], job["whitelist"])
+        if job["mode"] == "rdfs-with-custom-rules":
+            result = custom_inference.infer(*inputs, cancel_event=cancellation,
+                                            rule_version=job["rule_version"])
+        else:
+            result = standard_rdfs.infer(*inputs, cancel_event=cancellation)
         if source_result is not None:
             result["replay_comparison"] = rdf_equivalence.compare_results(
                 source_result, result, job["replay_of"])

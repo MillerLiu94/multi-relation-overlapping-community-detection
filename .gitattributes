@@ -2,4 +2,8 @@
 /backend/app/ontology/standard-rdfs-v*.ttl text eol=lf
 /.scratch/overlapping-community-detection/formal-runs/**/*.ttl text eol=crlf
 # Version IDs are hashes of the exact archived bytes.
+/data/datasets/rdfsV05acceptance.ttl -text -diff !eol
+/data/datasets/fe069e7e4b46414b84ce98d72e293aa8.ttl -text -diff !eol
+/data/datasets/versions/rdfsV05acceptance/*.ttl -text -diff !eol
+/data/datasets/versions/fe069e7e4b46414b84ce98d72e293aa8/*.ttl -text -diff !eol
 /.scratch/overlapping-community-detection/formal-runs/store/versions/**/*.ttl -text -diff !eol

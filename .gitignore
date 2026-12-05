@@ -3,4 +3,15 @@ frontend/dist/
 backend/**/__pycache__/
 backend/data/datasets/
 data/datasets/relationship-weights/
-data/datasets/inference-jobs/
+# Publish only the completed jobs cited in the Section 2 acceptance record.
+/data/datasets/inference-jobs/**/*
+!/data/datasets/inference-jobs/*/
+!/data/datasets/inference-jobs/*/*/
+!/data/datasets/inference-jobs/rdfsV05acceptance/b0a8a99cc96546b786d5c8c36ba5495a/*.json
+!/data/datasets/inference-jobs/rdfsV05acceptance/02c74831407f463a8dbf1c3bdc2142f5/*.json
+!/data/datasets/inference-jobs/rdfsV05acceptance/bcb533be9d5440ba8fbc432e90705c23/*.json
+!/data/datasets/inference-jobs/rdfsV05acceptance/b983233e7cb04e23809ab8608d4ba1e9/*.json
+!/data/datasets/inference-jobs/fe069e7e4b46414b84ce98d72e293aa8/ffa12993a23542dfa3f56a7016125315/*.json
+!/data/datasets/inference-jobs/fe069e7e4b46414b84ce98d72e293aa8/05144c2587da465495a849e577841ae4/*.json
+!/data/datasets/inference-jobs/fe069e7e4b46414b84ce98d72e293aa8/236b0fa8be794ebb9c7974bb80351af5/*.json
+!/data/datasets/inference-jobs/fe069e7e4b46414b84ce98d72e293aa8/1be5b762af734eaf9ba17ae79266e704/*.json
