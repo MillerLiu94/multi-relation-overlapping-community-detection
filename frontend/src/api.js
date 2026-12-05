@@ -36,6 +36,9 @@ export async function cancelInferenceJob(id, jobId) {
 export async function readInferenceResult(id, jobId) {
   return (await http.get(`${inferenceJobsPath(id)}/${jobId}/result`)).data
 }
+export async function readStageWeights(id, jobId, stage) {
+  return (await http.get(`${inferenceJobsPath(id)}/${jobId}/stage-weights/${stage}`)).data
+}
 
 export async function readPersonRelationships(id, ruleVersion, dataVersion) {
   return (await http.get(`/datasets/${id}/person-relationships`, {

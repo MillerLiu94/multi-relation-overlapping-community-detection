@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import InferenceEvidence from './InferenceEvidence.vue'
 import InferenceComparison from './InferenceComparison.vue'
+import { inferenceSourceLabels as sources, stageLabels } from '../inferenceLabels'
 
 const props = defineProps({
   job: { type: Object, required: true },
@@ -28,8 +29,6 @@ const matchingRows = computed(() => {
 const visibleFacts = computed(() => matchingRows.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 const stats = computed(() => props.job.statistics)
 const isCustom = computed(() => props.job.mode === 'rdfs-with-custom-rules')
-const sources = { raw: '原始 RDF', schema: '固定 Schema', 'standard-rdfs': '標準 RDFS',
-  'custom-rules': '自訂規則', 'post-rules-rdfs': '規則後 RDFS' }
 watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.value = 1 })
 </script>
 
@@ -57,9 +56,9 @@ watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.v
       </template>
     </ul>
     <el-radio-group v-model="stage" aria-label="比較階段" @change="page = 1">
-      <el-radio-button value="S0">S0 原始 RDF</el-radio-button>
-      <el-radio-button value="S1">S1 標準 RDFS</el-radio-button>
-      <el-radio-button v-if="isCustom" value="S2">S2 規則後 RDFS</el-radio-button>
+      <el-radio-button value="S0">{{ stageLabels.S0 }}</el-radio-button>
+      <el-radio-button value="S1">{{ stageLabels.S1 }}</el-radio-button>
+      <el-radio-button v-if="isCustom" value="S2">{{ stageLabels.S2 }}</el-radio-button>
     </el-radio-group>
     <el-radio-group v-model="view" aria-label="結果範圍" @change="page = 1">
       <el-radio-button value="domain">領域事實</el-radio-button>

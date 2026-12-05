@@ -5,7 +5,7 @@ from ..ontology.relationship_history import relationship_source
 from ..ontology.shared_participation import RULE_VERSION
 from ..ontology.rule_history import analysis_types_for, schema_for
 from .catalog import ANALYSIS_STRATEGIES, RELATION_TYPES, STRATEGY_VERSION
-from .sources import collect_sources
+from .sources import collect_sources, relationship_coverage
 from .weights import load_weights
 
 
@@ -28,17 +28,7 @@ def analyze(store, dataset_id, data_version, weight_version, coverage_export=Non
     weights = load_weights(store, weight_version)
     graph, metadata, versions = relationship_source(store, dataset_id, data_version)
     people, sources, generation, issues = collect_sources(graph, metadata, selected_rule)
-    coverage = {
-        "R1": "complete",
-        "R2": "complete",
-        "R3": generation["friends"],
-        "R4": generation["blood"],
-    }
-    for kind in ("R3", "R4"):
-        if coverage[kind] == "generated":
-            coverage[kind] = "complete"
-        elif coverage[kind] != "not_generated":
-            coverage[kind] = "unknown"
+    coverage = relationship_coverage(generation)
     if coverage_export is not None:
         _replay_export(coverage_export, dataset_id, versions["data_version"])
         coverage = coverage_export["coverage"]

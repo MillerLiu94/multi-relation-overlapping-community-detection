@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 from datetime import datetime, timezone
 from uuid import uuid4
 from rdflib import Graph
@@ -44,6 +45,21 @@ def _save_snapshot_metadata(path, version, metadata):
         pass
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def read_snapshot_metadata(store, identifier, version):
+    if not identifier.isalnum() or not re.fullmatch(r"[a-f0-9]{64}", version):
+        return None
+    path = store.directory / "versions" / identifier / f"{version}.json"
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if isinstance(record, dict) and record.get("version") == version:
+        metadata = record.get("dataset_metadata")
+        if isinstance(metadata, dict):
+            return metadata
+    return None
 
 
 def run(store, identifier):
