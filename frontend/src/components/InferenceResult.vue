@@ -36,6 +36,15 @@ watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.v
 <template>
   <section aria-label="推論結果">
     <h3>推論結果</h3>
+    <el-alert v-if="result.replay_comparison"
+      :type="result.replay_comparison.equivalent ? 'success' : 'warning'"
+      :title="result.replay_comparison.equivalent ? '重跑結果與原工作 RDF 圖等價' : '重跑結果與原工作 RDF 圖不等價'"
+      :closable="false">
+      <span>原工作 <code>{{ result.replay_comparison.source_job_id }}</code>；</span>
+      <span v-for="(equivalent, name) in result.replay_comparison.stages" :key="name">
+        {{ name }} {{ equivalent ? '等價' : '不等價' }}；
+      </span>
+    </el-alert>
     <ul>
       <li>S0 原始 RDF {{ stats.S0.raw_triples }} 筆，領域事實 {{ stats.S0.domain_facts }} 筆</li>
       <li>S1 領域事實共 {{ stats.S1.domain_facts }} 筆</li>
@@ -98,6 +107,7 @@ watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.v
       <summary>工作紀錄與確切輸入</summary>
       <dl>
         <dt>工作 ID</dt><dd><code>{{ job.id }}</code></dd>
+        <template v-if="job.replay_of"><dt>重跑來源工作 ID</dt><dd><code>{{ job.replay_of }}</code></dd></template>
         <dt>資料集 ID／版本</dt><dd><code>{{ job.dataset_id }} / {{ job.data_version }}</code></dd>
         <dt>資料集基底 IRI</dt><dd><code>{{ job.data_base_iri }}</code></dd>
         <dt>Schema ID／版本</dt><dd><code>{{ job.schema_id }} / {{ job.schema_version }}</code></dd>

@@ -2,12 +2,13 @@
 import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from threading import Event
 from urllib.parse import quote
 from uuid import uuid4
 
 from . import standard_rdfs
-from . import custom_inference, custom_rules_v1
+from . import custom_inference, custom_rules_v1, rdf_equivalence
 from .inference_job_state import InferenceJobState
 
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="standard-rdfs")
@@ -21,23 +22,31 @@ def _directory(store, dataset_id):
     return store.directory / "inference-jobs" / dataset_id
 
 
-def submit(store, dataset_id, data_version, schema_id, schema_version, mode="standard-rdfs"):
+def submit(store, dataset_id, data_version, schema_id, schema_version, mode="standard-rdfs",
+           replay=None, source_result=None):
     if mode not in ("standard-rdfs", "rdfs-with-custom-rules"):
         raise ValueError("不支援的推論模式。")
     directory = _directory(store, dataset_id)
     raw = store.read_snapshot(dataset_id, data_version)
     schema, turtle = standard_rdfs.schema_for(schema_id, schema_version)
+    if replay and schema != replay.get("schema"):
+        raise ValueError(f"缺少相符的 Schema 版本 {schema_id}/{schema_version}。")
     job_id = uuid4().hex
     job_directory = directory / job_id
     job_directory.mkdir(parents=True)
+    replay = replay or {}
     job = {
         "id": job_id, "dataset_id": dataset_id, "data_version": data_version,
         "schema_id": schema_id, "schema_version": schema_version, "schema": schema,
-        "data_base_iri": f"https://example.org/national-science/datasets/{quote(dataset_id)}/",
+        "data_base_iri": replay.get(
+            "data_base_iri", f"https://example.org/national-science/datasets/{quote(dataset_id)}/"),
         "mode": mode,
-        "rule_version": custom_rules_v1.RULE_VERSION if mode == "rdfs-with-custom-rules" else None,
-        "engine": standard_rdfs.ENGINE,
-        "whitelist": standard_rdfs.WHITELIST, "status": "waiting",
+        "rule_version": replay.get("rule_version", custom_rules_v1.RULE_VERSION
+                                    if mode == "rdfs-with-custom-rules" else None),
+        "engine": deepcopy(replay.get("engine", standard_rdfs.ENGINE)),
+        "whitelist": deepcopy(replay.get("whitelist", standard_rdfs.WHITELIST)),
+        "replay_of": replay.get("replay_of"), "replay_comparison": None,
+        "status": "waiting",
         "created_at": _state.now(), "started_at": None, "finished_at": None,
         "statistics": None, "result_location": None, "cancellation_requested": False,
     }
@@ -48,7 +57,8 @@ def submit(store, dataset_id, data_version, schema_id, schema_version, mode="sta
         _state.cancellations[key] = cancellation
     try:
         _state.write(job_directory / "job.json", job)
-        future = _executor.submit(_execute, job_directory, job, raw, turtle, cancellation)
+        future = _executor.submit(_execute, job_directory, job, raw, turtle, cancellation,
+                                  source_result)
         with _state.lock:
             if _state.read(job_directory / "job.json")["status"] in ("waiting", "running"):
                 _state.futures[key] = future
@@ -58,7 +68,7 @@ def submit(store, dataset_id, data_version, schema_id, schema_version, mode="sta
     return job
 
 
-def _execute(directory, job, raw, schema, cancellation):
+def _execute(directory, job, raw, schema, cancellation, source_result=None):
     status_path = directory / "job.json"
     key = directory.resolve()
     try:
@@ -73,6 +83,9 @@ def _execute(directory, job, raw, schema, cancellation):
                      else standard_rdfs.infer)
         result = inference(raw, schema, job["data_base_iri"], job["whitelist"],
                            cancel_event=cancellation)
+        if source_result is not None:
+            result["replay_comparison"] = rdf_equivalence.compare_results(
+                source_result, result, job["replay_of"])
         with _state.lock:
             current = _state.read(status_path)
             if current["status"] not in ("waiting", "running"):
@@ -84,6 +97,7 @@ def _execute(directory, job, raw, schema, cancellation):
             location = f'inference-jobs/{job["dataset_id"]}/{job["id"]}/result.json'
             _state.write(status_path, {**current, "status": "completed", "finished_at": _state.now(),
                                  "statistics": result["statistics"], "result_location": location,
+                                 "replay_comparison": result.get("replay_comparison"),
                                  "reason": None, "cancellation_requested": False})
     except standard_rdfs.InferenceCancelled:
         with _state.lock:
@@ -145,4 +159,11 @@ def read_result(store, dataset_id, job_id):
     response = {key: result[key] for key in keys}
     if "comparison" in result:
         response["comparison"] = result["comparison"]
+    if "replay_comparison" in result:
+        response["replay_comparison"] = result["replay_comparison"]
     return response
+
+
+def replay(store, dataset_id, job_id):
+    from .inference_replay import replay_completed
+    return replay_completed(store, dataset_id, job_id)

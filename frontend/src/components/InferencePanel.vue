@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { cancelInferenceJob, errorMessage, readHistory, readInferenceJobs,
-  readInferenceResult, readInferenceSchemas, startInferenceJob } from '../api'
+  readInferenceResult, readInferenceSchemas, replayInferenceJob, startInferenceJob } from '../api'
 import InferenceResult from './InferenceResult.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
@@ -18,6 +18,7 @@ const result = ref(null)
 const error = ref('')
 const loading = ref(false)
 const submitting = ref(false)
+const replaying = ref(false)
 const statusLabels = { waiting: '等待中', running: '執行中', completed: '已完成',
   cancelled: '已取消', failed: '失敗' }
 const modeLabels = { 'standard-rdfs': '標準 RDFS', 'rdfs-with-custom-rules': 'RDFS 加自訂規則' }
@@ -76,6 +77,17 @@ async function cancelSelectedJob() {
     await cancelInferenceJob(props.id, selected.value)
     await refreshJobs()
   } catch (failure) { error.value = errorMessage(failure) }
+}
+
+async function replaySelectedJob() {
+  replaying.value = true
+  error.value = ''
+  try {
+    const job = await replayInferenceJob(props.id, selected.value)
+    selected.value = job.id
+    await refreshJobs()
+  } catch (failure) { error.value = errorMessage(failure) }
+  finally { replaying.value = false }
 }
 
 watch(completedId, async (id, _, onCleanup) => {
@@ -140,6 +152,8 @@ onUnmounted(() => {
       :disabled="selectedJob.cancellation_requested" @click="cancelSelectedJob">
       {{ selectedJob.cancellation_requested ? '正在取消…' : '取消工作' }}
     </el-button>
+    <el-button v-if="selectedJob?.status === 'completed'" :loading="replaying"
+      @click="replaySelectedJob">重跑此工作</el-button>
     <InferenceResult v-if="result" :key="selected" :job="selectedJob" :result="result" />
   </section>
 </template>

@@ -49,6 +49,16 @@ def read_job(dataset_id: str, job_id: str):
         raise HTTPException(404, "找不到指定的推論工作。") from error
 
 
+@router.post(jobs_path + "/{job_id}/replay", status_code=202)
+def replay_job(dataset_id: str, job_id: str):
+    try:
+        return inference_jobs.replay(routes.store, dataset_id, job_id)
+    except FileNotFoundError as error:
+        raise HTTPException(404, "找不到指定的推論工作。") from error
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
+
 @router.post(jobs_path + "/{job_id}/cancel")
 def cancel_job(dataset_id: str, job_id: str):
     try:
