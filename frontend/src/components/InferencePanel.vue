@@ -3,6 +3,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { cancelInferenceJob, errorMessage, readHistory, readInferenceJobs,
   readInferenceResult, readInferenceSchemas, replayInferenceJob, startInferenceJob } from '../api'
 import InferenceResult from './InferenceResult.vue'
+import InferenceStageWeights from './InferenceStageWeights.vue'
+import InferenceStageWeightComparison from './InferenceStageWeightComparison.vue'
 
 const props = defineProps({ id: { type: String, required: true } })
 const versions = ref([])
@@ -15,6 +17,8 @@ const selected = ref('')
 const selectedJob = computed(() => jobs.value.find(job => job.id === selected.value))
 const completedId = computed(() => selectedJob.value?.status === 'completed' ? selected.value : '')
 const result = ref(null)
+const weightsOpen = ref(false)
+const comparisonOpen = ref(false)
 const error = ref('')
 const loading = ref(false)
 const submitting = ref(false)
@@ -92,6 +96,8 @@ async function replaySelectedJob() {
 
 watch(completedId, async (id, _, onCleanup) => {
   result.value = null
+  weightsOpen.value = false
+  comparisonOpen.value = false
   if (!id) return
   let current = true
   onCleanup(() => { current = false })
@@ -154,6 +160,17 @@ onUnmounted(() => {
     </el-button>
     <el-button v-if="selectedJob?.status === 'completed'" :loading="replaying"
       @click="replaySelectedJob">重跑此工作</el-button>
+    <el-button v-if="result" :aria-expanded="weightsOpen" @click="weightsOpen = !weightsOpen">
+      {{ weightsOpen ? '收合正式權重' : '查看正式權重' }}
+    </el-button>
+    <el-button v-if="result" :aria-expanded="comparisonOpen"
+      @click="comparisonOpen = !comparisonOpen; weightsOpen = false">
+      {{ comparisonOpen ? '收合並排比較' : '並排比較正式權重' }}
+    </el-button>
+    <InferenceStageWeights v-if="weightsOpen && result"
+      :job="selectedJob" :stages="Object.keys(result.stages)" />
+    <InferenceStageWeightComparison v-if="comparisonOpen && result"
+      :job="selectedJob" :stages="Object.keys(result.stages)" />
     <InferenceResult v-if="result" :key="selected" :job="selectedJob" :result="result" />
   </section>
 </template>

@@ -5,7 +5,7 @@ import re
 
 from rdflib import Graph
 
-from ..validation.history import snapshot
+from ..validation.history import read_snapshot_metadata, snapshot
 from .rule_history import available_rule_versions, project
 
 VERSION_PATTERN = re.compile(r"[a-f0-9]{64}")
@@ -47,27 +47,17 @@ def relationship_source(store, identifier: str, data_version: str | None):
     except Exception as error:
         reason = read_problem or str(error)
         raise ValueError(f"無法使用資料版本 {selected_version[:12]} 重新計算：{reason}") from error
-    snapshot_metadata_path = version_dir / f"{selected_version}.json"
-    snapshot_metadata_available = False
-    if selected_version == current_version:
-        selected_metadata = metadata
-    elif snapshot_metadata_path.is_file():
-        try:
-            record = json.loads(snapshot_metadata_path.read_text(encoding="utf-8"))
-            selected_metadata = record.get("dataset_metadata") if record.get("version") == selected_version else None
-            snapshot_metadata_available = isinstance(selected_metadata, dict)
-        except (OSError, json.JSONDecodeError):
-            selected_metadata = None
-    else:
-        selected_metadata = None
-    if not isinstance(selected_metadata, dict):
+    selected_metadata = (metadata if selected_version == current_version
+                         else read_snapshot_metadata(store, identifier, selected_version))
+    snapshot_metadata_available = selected_metadata is not None
+    if selected_metadata is None:
         selected_metadata = {"generation_status": {"friends": "unknown", "blood": "unknown"}}
     return graph, selected_metadata, {
         "dataset_id": identifier,
         "data_version": selected_version,
         "current_data_version": current_version,
         "available_data_versions": versions,
-        "snapshot_metadata_available": snapshot_metadata_available or selected_version == current_version,
+        "snapshot_metadata_available": snapshot_metadata_available,
     }
 
 
