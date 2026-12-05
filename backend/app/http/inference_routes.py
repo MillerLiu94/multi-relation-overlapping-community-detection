@@ -1,4 +1,4 @@
-"""Submit and reopen standard RDFS research jobs."""
+"""Submit and reopen version-pinned RDFS inference jobs."""
 from fastapi import APIRouter, HTTPException
 from typing import Literal
 
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api")
 jobs_path = "/datasets/{dataset_id}/inference-jobs"
 
 
-class StandardRdfsInput(BaseModel):
+class InferenceJobInput(BaseModel):
     data_version: str
     schema_id: str
     schema_version: str
@@ -24,7 +24,7 @@ def list_schemas():
 
 
 @router.post(jobs_path, status_code=202)
-def submit_job(dataset_id: str, payload: StandardRdfsInput):
+def submit_job(dataset_id: str, payload: InferenceJobInput):
     try:
         return inference_jobs.submit(routes.store, dataset_id, **payload.model_dump())
     except FileNotFoundError as error:

@@ -20,6 +20,9 @@ def run_custom():
 
 def test_custom_stages_preserve_sources_and_aggregate_evidence():
     result = run_custom()
+    repeated = run_custom()
+    assert result["stages"] == repeated["stages"]
+    assert result["rule_relationships"] == repeated["rule_relationships"]
     stages = result["stages"]
     rules = result["rule_relationships"]
     assert set(stages) == {"S0", "S1", "S2"}
