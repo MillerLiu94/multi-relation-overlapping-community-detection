@@ -39,6 +39,12 @@ export async function readInferenceResult(id, jobId) {
 export async function readStageWeights(id, jobId, stage) {
   return (await http.get(`${inferenceJobsPath(id)}/${jobId}/stage-weights/${stage}`)).data
 }
+export async function readStageWeightComparison(id, jobId, stages, people = []) {
+  const params = new URLSearchParams()
+  stages.forEach(stage => params.append('stage', stage))
+  people.forEach(person => params.append('person', person))
+  return (await http.get(`${inferenceJobsPath(id)}/${jobId}/stage-weight-comparison`, { params })).data
+}
 
 export async function readPersonRelationships(id, ruleVersion, dataVersion) {
   return (await http.get(`/datasets/${id}/person-relationships`, {

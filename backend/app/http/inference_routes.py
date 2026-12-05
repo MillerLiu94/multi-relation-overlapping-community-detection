@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel
 
 from ..ontology import inference_jobs, standard_rdfs
+from ..relationship_analysis.stage_weight_comparison import stage_weight_comparison
 from ..relationship_analysis.stage_weights import stage_weights
 from . import routes
 
@@ -83,6 +84,18 @@ def read_stage_weights(dataset_id: str, job_id: str, stage: Literal["S0", "S1", 
                        person: Annotated[list[str] | None, Query()] = None):
     try:
         return stage_weights(routes.store, dataset_id, job_id, stage, person)
+    except FileNotFoundError as error:
+        raise HTTPException(404, "找不到指定的推論結果。") from error
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
+
+@router.get(jobs_path + "/{job_id}/stage-weight-comparison")
+def read_stage_weight_comparison(dataset_id: str, job_id: str,
+                                 stage: Annotated[list[str], Query()],
+                                 person: Annotated[list[str] | None, Query()] = None):
+    try:
+        return stage_weight_comparison(routes.store, dataset_id, job_id, stage, person)
     except FileNotFoundError as error:
         raise HTTPException(404, "找不到指定的推論結果。") from error
     except ValueError as error:

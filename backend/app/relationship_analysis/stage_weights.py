@@ -71,7 +71,7 @@ def _pair_weights(pair, relations, stage_people, participation, evidence, issues
             "total_weight": sum(row["weight"] for row in relationships.values())}
 
 
-def stage_weights(store, dataset_id, job_id, stage, person_ids=None):
+def stage_weights(store, dataset_id, job_id, stage, person_ids=None, include_all_pairs=False):
     job = inference_jobs.read_job(store, dataset_id, job_id)
     result = inference_jobs.read_result(store, dataset_id, job_id)
     stages = {name: result["stages"][name] for name in STAGES if name in result["stages"]
@@ -103,13 +103,14 @@ def stage_weights(store, dataset_id, job_id, stage, person_ids=None):
         pair_facts.setdefault(requested_pair, {})
     pairs = [_pair_weights(pair, relations, stage_people, participation, evidence, issues)
              for pair, relations in sorted(pair_facts.items())]
+    all_pairs = pairs
     if requested_pair is not None:
         requested_uris = list(map(str, requested_pair))
         pairs = [row for row in pairs if row["people"] == requested_uris]
     metadata = read_snapshot_metadata(store, dataset_id, job["data_version"])
     coverage = recorded_coverage(metadata or {})
 
-    return {
+    response = {
         "dataset_id": dataset_id, "job_id": job_id, "data_version": job["data_version"],
         "stage": stage, "available_stages": list(stages),
         "people": list(people.values()),
@@ -120,3 +121,6 @@ def stage_weights(store, dataset_id, job_id, stage, person_ids=None):
         "issues": sorted(issues, key=lambda issue: (issue["predicate"], issue["subject"], issue["object"])),
         "pairs": pairs,
     }
+    if include_all_pairs:
+        response["_all_pairs"] = all_pairs
+    return response

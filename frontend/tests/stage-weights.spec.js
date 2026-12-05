@@ -14,14 +14,17 @@ test('researcher opens completed stage weights and traces the first-round pair',
     id, created_at: '2000-01-01T00:00:00Z', config: { students: 2, teachers: 1 },
   }))
 
-  const base = `http://127.0.0.1:8000/api/datasets/${id}`
-  const history = await (await request.get(`${base}/history`)).json()
+  const apiRoot = process.env.E2E_API_BASE || 'http://127.0.0.1:8000'
+  const base = `${apiRoot}/api/datasets/${id}`
+  const historyResponse = await request.get(`${base}/history`)
+  expect(historyResponse.status(), await historyResponse.text()).toBe(200)
+  const history = await historyResponse.json()
   const start = async mode => {
     const response = await request.post(`${base}/inference-jobs`, {
       data: { data_version: history.current_version, schema_id: 'university-rdfs',
         schema_version: '1', mode },
     })
-    expect(response.status()).toBe(202)
+    expect(response.status(), await response.text()).toBe(202)
     const { id: job } = await response.json()
     await expect.poll(async () =>
       (await (await request.get(`${base}/inference-jobs/${job}`)).json()).status).toBe('completed')
@@ -65,6 +68,23 @@ test('researcher opens completed stage weights and traces the first-round pair',
   await page.getByRole('button', { name: '查看正式權重' }).click()
   await expect(panel.getByText('S1 標準 RDFS', { exact: true })).toBeVisible()
   await expect(panel.getByText('S2 規則後 RDFS', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: '並排比較正式權重' }).click()
+  const comparison = page.getByRole('region', { name: '並排比較推理階段權重' })
+  await expect(comparison.getByText('S0 原始 RDF → S1 標準 RDFS')).toBeVisible()
+  await expect(comparison.getByText('R4 血緣：新增 2、減少 0')).toBeVisible()
+  const stageCards = comparison.locator('.stage-result')
+  const s0Position = await stageCards.nth(0).boundingBox()
+  const s1Position = await stageCards.nth(1).boundingBox()
+  expect(s1Position.x).toBeGreaterThan(s0Position.x)
+  for (const [field, label] of [['第一位人物', 'A'], ['第二位人物', 'B']]) {
+    await comparison.getByRole('combobox', { name: field }).click()
+    await page.getByRole('listbox', { name: field })
+      .getByRole('option', { name: new RegExp(`^${label} ·`) }).click()
+  }
+  await expect(comparison.getByRole('article', { name: 'A ↔ B' }).first()
+    .getByText('權重合計 0')).toBeVisible()
+  await expect(comparison.getByRole('article', { name: 'A ↔ B' }).last()
+    .getByText('權重合計 5')).toBeVisible()
   await expect(page.getByRole('region', { name: '推論結果' })).toBeVisible()
 
   await page.getByRole('tab', { name: '關係分析' }).click()
