@@ -142,4 +142,7 @@ def read_result(store, dataset_id, job_id):
     keys = ("raw_turtle", "schema_turtle", "validation", "statistics", "stages")
     if "rule_relationships" in result:
         keys += ("rule_relationships",)
-    return {key: result[key] for key in keys}
+    response = {key: result[key] for key in keys}
+    if "comparison" in result:
+        response["comparison"] = result["comparison"]
+    return response

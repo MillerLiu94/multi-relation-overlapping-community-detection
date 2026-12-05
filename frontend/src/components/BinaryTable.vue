@@ -5,6 +5,7 @@ const props = defineProps({
   table: { type: Object, required: true }, title: { type: String, required: true },
   rowAxis: { type: String, required: true }, columnAxis: { type: String, required: true },
   relation: { type: Boolean, default: false },
+  previousTable: { type: Object, default: null },
 })
 const reversed = ref(false)
 const rowSearch = ref('')
@@ -18,6 +19,13 @@ const indexedColumns = computed(() => columns.value.map((item, index) => ({ ...i
 const visibleRows = computed(() => indexedRows.value.filter(item => matches(item, rowSearch.value)))
 const visibleColumns = computed(() => indexedColumns.value.filter(item => matches(item, columnSearch.value)))
 const cell = (row, column) => reversed.value ? props.table.values[column][row] : props.table.values[row][column]
+const changeClass = (row, column) => {
+  if (!props.previousTable) return ''
+  const before = reversed.value ? props.previousTable.values[column][row] :
+    props.previousTable.values[row][column]
+  const after = cell(row, column)
+  return before === after ? '' : after ? 'cell-added' : 'cell-removed'
+}
 </script>
 
 <template>
@@ -37,7 +45,7 @@ const cell = (row, column) => reversed.value ? props.table.values[column][row] :
         </el-table-column>
         <el-table-column v-for="column in visibleColumns" :key="column.uri || column.label" min-width="160" align="center">
           <template #header><EntityLabel :item="column" /></template>
-          <template #default="scope"><span :class="cell(scope.row.index, column.index) ? 'cell-one' : 'cell-zero'">{{ cell(scope.row.index, column.index) }}</span></template>
+          <template #default="scope"><span :class="[cell(scope.row.index, column.index) ? 'cell-one' : 'cell-zero', changeClass(scope.row.index, column.index)]">{{ cell(scope.row.index, column.index) }}</span></template>
         </el-table-column>
       </el-table>
     </div>
@@ -52,4 +60,6 @@ import EntityLabel from './EntityLabel.vue'
 .matrix-axes { margin: 4px 0 0; color: var(--muted); font-size: var(--text-sm); }
 .table-controls { display: flex; gap: 12px; margin: 12px 0; }
 .table-controls .el-input { max-width: 320px; }
+.cell-added { color: #166534; background: #dcfce7; font-weight: 700; }
+.cell-removed { color: #991b1b; background: #fee2e2; font-weight: 700; }
 </style>

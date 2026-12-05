@@ -2,6 +2,7 @@
 from rdflib import Graph
 
 from ..validation.checks import validate
+from ..formal_contexts.comparison import fixed_context_comparison
 from . import custom_rules_v1, standard_rdfs
 
 
@@ -75,6 +76,7 @@ def infer(raw_turtle, schema_turtle, data_base_iri, whitelist=None, cancel_event
         "validation": {"issues": findings, "passed": not any(
             issue["severity"] == "error" for issue in findings)},
         "statistics": statistics,
+        "comparison": fixed_context_comparison({"S0": raw, "S1": first, "S2": second}),
         "stages": {
             "S0": {"facts": s0_facts, "triples": standard_rdfs._triple_rows(raw, "raw")},
             "S1": {"facts": s1_facts,

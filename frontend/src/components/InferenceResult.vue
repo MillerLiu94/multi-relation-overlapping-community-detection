@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import InferenceEvidence from './InferenceEvidence.vue'
+import InferenceComparison from './InferenceComparison.vue'
 
 const props = defineProps({
   job: { type: Object, required: true },
@@ -81,6 +82,7 @@ watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.v
       layout="prev, pager, next" :pager-count="5" />
 
     <InferenceEvidence v-if="isCustom" :relationships="result.rule_relationships" />
+    <InferenceComparison v-if="result.comparison" :comparison="result.comparison" />
 
     <h4>原始 RDF 驗證</h4>
     <p v-if="!result.validation.issues.length">無驗證發現</p>

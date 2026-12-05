@@ -10,6 +10,7 @@ from rdflib import Graph
 from rdflib.namespace import RDF
 
 from ..generation import vocabulary as v
+from ..formal_contexts.comparison import fixed_context_comparison
 from ..validation.checks import ATTRIBUTES, RELATIONS, validate
 
 SCHEMA_DIRECTORY = Path(__file__).parent
@@ -108,6 +109,7 @@ def infer(raw_turtle, schema_turtle, data_base_iri, whitelist=None, cancel_event
         "validation": {"issues": findings, "passed": not any(
             issue["severity"] == "error" for issue in findings)},
         "statistics": statistics,
+        "comparison": fixed_context_comparison({"S0": raw, "S1": closure}),
         "stages": {
             "S0": {"facts": s0, "triples": _triple_rows(raw, "raw")},
             "S1": {"facts": s0 + new_facts,

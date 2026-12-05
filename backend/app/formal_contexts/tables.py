@@ -28,24 +28,28 @@ def _entities(graph: Graph, rdf_type: URIRef) -> list[URIRef]:
     return sorted(graph.subjects(RDF.type, rdf_type), key=str)
 
 
-def _label(graph: Graph, entity: URIRef) -> str:
-    value = graph.value(entity, FOAF.name)
+def _label(graph: Graph, entity: URIRef, label_graph: Graph | None = None) -> str:
+    source = label_graph if label_graph is not None else graph
+    value = source.value(entity, FOAF.name)
     return str(value) if value is not None else str(entity)
 
 
-def _identities(graph: Graph, entities: list[URIRef]) -> list[dict]:
-    return [{"uri": str(entity), "label": _label(graph, entity)} for entity in entities]
+def _identities(graph: Graph, entities: list[URIRef],
+                label_graph: Graph | None = None) -> list[dict]:
+    return [{"uri": str(entity), "label": _label(graph, entity, label_graph)}
+            for entity in entities]
 
 
 def _attribute_table(graph: Graph, entities: list[URIRef],
-                     specs: list[tuple[str, URIRef, list[URIRef]]]) -> BinaryTable:
+                     specs: list[tuple[str, URIRef, list[URIRef]]],
+                     label_graph: Graph | None = None) -> BinaryTable:
     # Keep the full vocabulary, including absent attributes, for stable schemas.
     columns = [name for name, _, values in specs for value in values]
     matrix = [[int((entity, predicate, value) in graph)
                for _, predicate, values in specs for value in values]
               for entity in entities]
-    return BinaryTable([_label(graph, entity) for entity in entities], columns, matrix,
-                       _identities(graph, entities))
+    return BinaryTable([_label(graph, entity, label_graph) for entity in entities],
+                       columns, matrix, _identities(graph, entities, label_graph))
 
 
 def attribute_values(field: str) -> list[URIRef]:
@@ -61,7 +65,8 @@ def attribute_values(field: str) -> list[URIRef]:
     return [EX[f"value/{value}"] for value in OPTIONS[option_key]]
 
 
-def _context(graph: Graph, kind: str, entities: list[URIRef]) -> BinaryTable:
+def _context(graph: Graph, kind: str, entities: list[URIRef],
+             label_graph: Graph | None = None) -> BinaryTable:
     if kind == "person":
         specs = [("role", RDF.type, attribute_values("person_roles")),
                  ("interest", INTEREST, attribute_values("interests")),
@@ -76,18 +81,19 @@ def _context(graph: Graph, kind: str, entities: list[URIRef]) -> BinaryTable:
                  ("activity", ACTIVITY, attribute_values("activities"))]
     named_specs = [(f"{prefix}:{value.rsplit('/', 1)[-1]}", predicate, [value])
                    for prefix, predicate, values in specs for value in values]
-    return _attribute_table(graph, entities, named_specs)
+    return _attribute_table(graph, entities, named_specs, label_graph)
 
 
 def _relation(graph: Graph, sources: list[URIRef], targets: list[URIRef],
-              predicate: URIRef, reverse: bool = False) -> BinaryTable:
-    rows = [_label(graph, item) for item in sources]
-    columns = [_label(graph, item) for item in targets]
+              predicate: URIRef, reverse: bool = False,
+              label_graph: Graph | None = None) -> BinaryTable:
+    rows = [_label(graph, item, label_graph) for item in sources]
+    columns = [_label(graph, item, label_graph) for item in targets]
     pairs = set(graph.subject_objects(predicate))
     values = [[int(((target, source) if reverse else (source, target)) in pairs)
                for target in targets] for source in sources]
-    return BinaryTable(rows, columns, values, _identities(graph, sources),
-                       _identities(graph, targets))
+    return BinaryTable(rows, columns, values, _identities(graph, sources, label_graph),
+                       _identities(graph, targets, label_graph))
 
 
 def convert_dataset(graph: Graph) -> dict[str, BinaryTable]:
