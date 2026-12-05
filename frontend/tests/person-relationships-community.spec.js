@@ -50,6 +50,7 @@ test('legacy dataset shows shared community evidence alongside shared courses', 
       await expect(community).toContainText('Club One')
       await expect(community).not.toContainText('Club Two')
       await expect(course).toContainText('Course')
+      await page.getByRole('tab', { name: '資料瀏覽', exact: true }).click()
       await page.getByRole('tab', { name: '六張二元表' }).click()
       await page.getByRole('tab', { name: '社團參與關係', exact: true }).click()
       await expect(page.locator('.table-panel:visible .matrix-axes')).toContainText('列：人物')

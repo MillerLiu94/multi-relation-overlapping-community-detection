@@ -6,6 +6,7 @@ import logo from './assets/research-logo.webp'
 import GenerationForm from './components/GenerationForm.vue'
 import DatasetLibrary from './components/DatasetLibrary.vue'
 import DatasetBrowser from './components/DatasetBrowser.vue'
+import InferencePanel from './components/InferencePanel.vue'
 import { errorMessage } from './api'
 import { useDatasets } from './stores/datasets'
 import './workspace.css'
@@ -105,6 +106,7 @@ onMounted(refresh)
         <div v-if="loadError" class="workspace-error">
           <el-alert :title="loadError" type="error" :closable="false" show-icon />
           <el-button :icon="Refresh" @click="refresh">重新載入</el-button>
+          <InferencePanel v-if="datasets.selected" :key="datasets.selected" :id="datasets.selected" />
         </div>
         <DatasetBrowser v-if="datasets.detail && datasets.tables && datasets.graph"
           :key="datasets.detail.id" :dataset="datasets.detail" :tables="datasets.tables" :graph="datasets.graph" />

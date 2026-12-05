@@ -1,0 +1,9 @@
+@prefix ex: <https://example.org/national-science/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rel: <http://purl.org/vocab/relationship/> .
+@prefix test: <https://example.org/national-science/test/rdfs-v05/> .
+
+test:A ex:enrolledIn test:Course1 ; ex:biologicalSiblingOf test:B ; rel:friendOf test:T .
+test:B a ex:Student ; ex:enrolledIn test:Course1 .
+test:T ex:teachesCourse test:Course1 ; ex:biologicalParentOf test:B .
+test:Group1 a foaf:Group ; foaf:member test:A, test:B .
