@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { errorMessage, readStageWeightComparison } from '../api'
 import { personLabel, stageLabels } from '../inferenceLabels'
 import StageWeightPair from './StageWeightPair.vue'
+import FormalWeightExperimentHistory from './FormalWeightExperimentHistory.vue'
 
 const props = defineProps({ job: { type: Object, required: true }, stages: { type: Array, required: true } })
 const available = computed(() => Object.keys(stageLabels).filter(stage =>
@@ -106,6 +107,8 @@ watch(() => [selectedStages.value.join(','), selectedPair.value.join(','), props
             :people="stage.pair.people.map(uri => peopleById.get(uri))" :types="result.relation_types" />
         </section>
       </div>
+      <FormalWeightExperimentHistory :job="job" :stages="selectedStages"
+        :people="selectedPair.every(Boolean) ? selectedPair : []" :current-result="result" />
     </template>
   </section>
 </template>

@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { errorMessage, readStageWeights } from '../api'
 import { stageLabels } from '../inferenceLabels'
 import StageWeightPairs from './StageWeightPairs.vue'
+import FormalWeightExperimentHistory from './FormalWeightExperimentHistory.vue'
 
 const props = defineProps({
   job: { type: Object, required: true },
@@ -70,6 +71,7 @@ watch(stage, async (name, _, onCleanup) => {
       <p v-else class="notice">無資料問題</p>
       <p v-if="!hasWeight" class="notice">本階段無可計權重的事實</p>
       <StageWeightPairs :result="result" />
+      <FormalWeightExperimentHistory :job="job" :stages="[stage]" :current-result="result" />
     </div>
   </section>
 </template>

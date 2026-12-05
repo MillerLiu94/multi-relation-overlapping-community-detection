@@ -46,6 +46,25 @@ export async function readStageWeightComparison(id, jobId, stages, people = []) 
   return (await http.get(`${inferenceJobsPath(id)}/${jobId}/stage-weight-comparison`, { params })).data
 }
 
+const formalWeightExperimentsPath = (id, jobId) =>
+  `${inferenceJobsPath(id)}/${jobId}/formal-weight-experiments`
+export async function createFormalWeightExperiment(id, jobId, stages, people = []) {
+  const input = { stages }
+  if (people.length === 2) input.people = people
+  return (await http.post(formalWeightExperimentsPath(id, jobId), input)).data
+}
+export async function listFormalWeightExperiments(id, jobId) {
+  return (await http.get(formalWeightExperimentsPath(id, jobId))).data
+}
+export async function readFormalWeightExperiment(id, jobId, experimentId) {
+  return (await http.get(`${formalWeightExperimentsPath(id, jobId)}/${experimentId}`)).data
+}
+export async function downloadFormalWeightExperiment(id, jobId, experimentId) {
+  return (await http.get(`${formalWeightExperimentsPath(id, jobId)}/${experimentId}/download`, {
+    responseType: 'blob',
+  })).data
+}
+
 export async function readPersonRelationships(id, ruleVersion, dataVersion) {
   return (await http.get(`/datasets/${id}/person-relationships`, {
     params: { rule_version: ruleVersion, data_version: dataVersion },

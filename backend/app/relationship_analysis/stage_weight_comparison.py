@@ -14,16 +14,18 @@ def _valid_pairs(rows):
     return pairs
 
 
-def _stage_summary(result, selected_pair):
+def _stage_summary(result, selected_pair, include_pairs=False):
     rows = result.pop("_all_pairs")
     pair = result["pairs"][0] if selected_pair and result["pairs"] else None
     result.pop("pairs")
     result["pair"] = pair
+    if include_pairs:
+        result["pairs"] = rows
     result["fact_state"] = "available"
     return result, _valid_pairs(rows)
 
 
-def stage_weight_comparison(store, dataset_id, job_id, stages, person_ids=None):
+def stage_weight_comparison(store, dataset_id, job_id, stages, person_ids=None, include_pairs=False):
     if len(set(stages)) != len(stages) or len(stages) < 2:
         raise ValueError("請選擇至少兩個不同的推理階段。")
     if any(stage not in STAGES for stage in stages):
@@ -35,7 +37,8 @@ def stage_weight_comparison(store, dataset_id, job_id, stages, person_ids=None):
     summaries, valid_by_stage = [], {}
     for stage in ordered:
         result = stage_weights(store, dataset_id, job_id, stage, person_ids, include_all_pairs=True)
-        summary, valid_by_stage[stage] = _stage_summary(result, person_ids is not None)
+        summary, valid_by_stage[stage] = _stage_summary(
+            result, person_ids is not None, include_pairs)
         summaries.append(summary)
 
     changes = []
