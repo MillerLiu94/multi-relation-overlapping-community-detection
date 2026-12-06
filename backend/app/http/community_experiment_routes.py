@@ -26,6 +26,7 @@ class ExperimentRequest(BaseModel):
     start_date: str | None = None
     end_date: str | None = None
     observation_coverage: str | None = None
+    interaction_data_version: str | None = None
 
 
 class EvaluationRequest(BaseModel):
@@ -44,13 +45,18 @@ def create(identifier: str, payload: ExperimentRequest):
             return create_candidate_experiment(
                 routes.store, identifier, payload.data_version, payload.weight_version,
                 values, payload.minimum_size, payload.events, payload.start_date,
-                payload.end_date, payload.observation_coverage, payload.selected_types)
+                payload.end_date, payload.observation_coverage, payload.selected_types,
+                payload.interaction_data_version)
         return create_experiment(routes.store, identifier, payload.data_version,
                                  payload.weight_version, values, payload.minimum_size,
                                  payload.mode, payload.selected_types, payload.events,
                                  payload.start_date, payload.end_date,
-                                 payload.observation_coverage)
+                                 payload.observation_coverage,
+                                 payload.interaction_data_version)
     except FileNotFoundError as error:
+        if str(error).startswith("interaction-v1-"):
+            raise HTTPException(status_code=404,
+                                detail="找不到指定的互動事件資料版本。") from error
         raise HTTPException(status_code=404, detail="找不到資料集、資料版本或權重版本。") from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
@@ -61,6 +67,9 @@ def get(identifier: str, run_id: str):
     try:
         return load_run(routes.store, identifier, run_id)
     except FileNotFoundError as error:
+        if str(error).startswith("interaction-v1-"):
+            raise HTTPException(status_code=404,
+                                detail="保存的互動事件資料版本已不存在，無法重跑。") from error
         raise HTTPException(status_code=404, detail="找不到指定的實驗紀錄。") from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error

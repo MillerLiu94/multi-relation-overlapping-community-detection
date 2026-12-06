@@ -59,6 +59,39 @@ def query_versioned_distance(store, dataset_id, payload):
     }
 
 
+def load_experiment_observation(store, dataset_id, analysis, version_id, period, kinds):
+    """Load the exact event version and its pair-specific coverage for E4/E5."""
+    record = load_version(store, dataset_id, version_id)
+    if record.get("dataset_id") != dataset_id:
+        raise ValueError("互動事件資料版本不屬於指定資料集。")
+    if record.get("data_version") != analysis.get("data_version"):
+        raise ValueError("互動事件資料版本與頻率實驗的 RDF 快照不相符。")
+    if not isinstance(period, dict):
+        raise ValueError("頻率實驗缺少保存的觀察起訖，無法重跑。")
+    observation = normalize_frequency_config(
+        [], period.get("start_date"), period.get("end_date"), "unknown")
+    start, end = (date.fromisoformat(observation["observation_period"][key])
+                  for key in ("start_date", "end_date"))
+    event_start = date.fromisoformat(record["event_period"]["start_date"])
+    event_end = date.fromisoformat(record["event_period"]["end_date"])
+    if start < event_start or end > event_end:
+        raise ValueError("選定的觀察起訖必須位於互動事件資料期間內。")
+    handoff = prepare_binary_rca_input(analysis, list(RELATION_TYPES))
+    binary = handoff["binary_relations"]
+    kinds = list(dict.fromkeys(kinds))
+    established = {kind: {tuple(sorted(pair)) for pair in binary["pairs"][kind]}
+                   for kind in kinds}
+    frequencies = _count(record["events"], kinds, start, end)
+    coverage = _coverage(record, binary["people"], kinds, start, end)
+    issues = _event_relationship_issues(record, kinds, start, end, established, binary)
+    return {"interaction_data_version": record["id"],
+            "period": observation["observation_period"],
+            "event_period": record["event_period"],
+            "observation_coverage": record["observation_coverage"],
+            "frequencies": frequencies, "pair_coverage": coverage,
+            "event_relationship_issues": issues}
+
+
 def _selected_types(value):
     if (not isinstance(value, list) or not value
             or any(not isinstance(kind, str) or kind not in RELATION_TYPES for kind in value)):
@@ -95,4 +128,5 @@ def _event_relationship_issues(record, kinds, start, end, established, binary):
             "event_ids": [], "relationship_interpretation":
                 binary["absence_interpretation"][kind]})
         issue["event_ids"].append(event["event_id"])
+        issue.setdefault("events", []).append(event)
     return list(issues.values())

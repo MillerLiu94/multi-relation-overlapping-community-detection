@@ -13,11 +13,13 @@ CANDIDATE_RULE = "新增關係屬性且非全體人物概念"
 
 def create_candidate_experiment(store, dataset_id, data_version, weight_version,
                                 thresholds, minimum_size, events, start_date,
-                                end_date, observation_coverage, selected_types=None):
+                                end_date, observation_coverage, selected_types=None,
+                                interaction_data_version=None):
     baseline = create_experiment(
         store, dataset_id, data_version, weight_version, thresholds, minimum_size,
         "E4", selected_types=selected_types, events=events, start_date=start_date, end_date=end_date,
-        observation_coverage=observation_coverage)
+        observation_coverage=observation_coverage,
+        interaction_data_version=interaction_data_version)
     return _save(store, dataset_id, baseline, None)
 
 
