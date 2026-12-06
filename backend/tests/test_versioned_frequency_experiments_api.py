@@ -22,7 +22,7 @@ def study(monkeypatch, tmp_path):
         copyfile(fixtures / name, tmp_path / name)
     metadata = tmp_path / "aecommunity.json"
     content = json.loads(metadata.read_text(encoding="utf-8"))
-    content.setdefault("generation_status", {})["friends"] = "unknown"
+    content.setdefault("generation_status", {})["blood"] = "unknown"
     metadata.write_text(json.dumps(content), encoding="utf-8")
     monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
     client = TestClient(app)
@@ -49,24 +49,40 @@ def test_versioned_e4_e5_replay_and_pair_scoped_event_issues(study):
     related_pair = tuple(analysis["binary_relations"]["pairs"]["R2"][0])
     known_absent = next(pair for pair in combinations(people, 2)
                         if list(pair) not in analysis["binary_relations"]["pairs"]["R1"])
+    cross_group_pair = tuple(analysis["binary_relations"]["pairs"]["R3"][0])
+    assert list(cross_group_pair) not in analysis["binary_relations"]["pairs"]["R2"]
     unknown_absent = next(pair for pair in combinations(people, 2)
-                          if list(pair) not in analysis["binary_relations"]["pairs"]["R3"])
-    events = [
-        {"event_id": f"r2-{day}", "date": f"2026-01-0{day}",
-         "people": list(related_pair), "primary_type": "R2"}
-        for day in (3, 4, 5)
-    ]
-    events += [
+                          if list(pair) not in analysis["binary_relations"]["pairs"]["R4"])
+    conflict_events = [
         {"event_id": "known-in-range", "date": "2026-01-03",
          "people": list(known_absent), "primary_type": "R1"},
         {"event_id": "unknown-in-range", "date": "2026-01-04",
-         "people": list(unknown_absent), "primary_type": "R3"},
+         "people": list(unknown_absent), "primary_type": "R4"},
         {"event_id": "outside-range", "date": "2026-01-25",
          "people": list(known_absent), "primary_type": "R1"},
     ]
-    first_version = publish(client, data_version, events).json()["id"]
+    high_within_events = [
+        {"event_id": f"r2-{day}", "date": f"2026-01-0{day}",
+         "people": list(related_pair), "primary_type": "R2"}
+        for day in (3, 4, 5, 6, 7)
+    ]
+    high_within_events += [{"event_id": "r3-cross-1", "date": "2026-01-08",
+                            "people": list(cross_group_pair), "primary_type": "R3"}]
+    high_within_events += conflict_events
+    similar_frequency_events = [
+        {"event_id": f"r2-balanced-{day}", "date": f"2026-01-0{day}",
+         "people": list(related_pair), "primary_type": "R2"}
+        for day in (3, 4, 5)
+    ]
+    similar_frequency_events += [
+        {"event_id": f"r3-balanced-{day}", "date": f"2026-01-0{day}",
+         "people": list(cross_group_pair), "primary_type": "R3"}
+        for day in (6, 7, 8)
+    ] + conflict_events
+    first_version = publish(client, data_version, high_within_events).json()["id"]
+    balanced_version = publish(client, data_version, similar_frequency_events).json()["id"]
     base = {"data_version": data_version, "mode": "E4", "thresholds": [0.5],
-            "minimum_size": 3, "selected_types": ["R2"],
+            "minimum_size": 3, "selected_types": ["R2", "R3"],
             "interaction_data_version": first_version,
             "start_date": "2026-01-01", "end_date": "2026-01-31"}
     original_response = client.post(EXPERIMENTS, json=base)
@@ -78,7 +94,18 @@ def test_versioned_e4_e5_replay_and_pair_scoped_event_issues(study):
     assert original["input_basis"]["frequency_observation"]["observation_coverage"]
     pair_row = next(row for row in original["results"][0]["results"]
                     if row["people"] == list(related_pair))
-    assert pair_row["types"][0]["frequency"] == 3
+    assert pair_row["types"][0]["frequency"] == 5
+    balanced = client.post(EXPERIMENTS, json={**base,
+        "interaction_data_version": balanced_version}).json()
+    cross_row = next(row for row in original["results"][0]["results"]
+                     if row["people"] == list(cross_group_pair))
+    balanced_within = next(row for row in balanced["results"][0]["results"]
+                           if row["people"] == list(related_pair))
+    balanced_cross = next(row for row in balanced["results"][0]["results"]
+                          if row["people"] == list(cross_group_pair))
+    assert cross_row["types"][1]["frequency"] == 1
+    assert balanced_within["types"][0]["frequency"] == 3
+    assert balanced_cross["types"][1]["frequency"] == 3
 
     changed = client.post("/api/relationship-weights", json={
         "weights": {"R1": 1, "R2": 4, "R3": 3, "R4": 5}}).json()
@@ -95,10 +122,10 @@ def test_versioned_e4_e5_replay_and_pair_scoped_event_issues(study):
     assert paired_e4["config"]["interaction_data_version"] == first_version
     assert paired_e4["results"] == e5["e4_results"]
 
-    corrected_events = events + [{"event_id": "r2-corrected", "date": "2026-01-06",
-                                  "people": list(related_pair), "primary_type": "R2"}]
-    second_version = publish(client, data_version, corrected_events).json()["id"]
-    assert second_version != first_version
+    corrected_events = high_within_events + [{"event_id": "r2-corrected", "date": "2026-01-09",
+                                              "people": list(related_pair), "primary_type": "R2"}]
+    corrected_version = publish(client, data_version, corrected_events).json()["id"]
+    assert corrected_version != first_version
     replay_e4 = client.post(f"{EXPERIMENTS}/{original['id']}/replay").json()
     replay_e5_response = client.post(f"{EXPERIMENTS}/{e5['id']}/replay")
     assert replay_e5_response.status_code == 201, replay_e5_response.text
@@ -118,7 +145,7 @@ def test_versioned_e4_e5_replay_and_pair_scoped_event_issues(study):
     assert mismatch.status_code == 422
     assert "快照不相符" in mismatch.json()["detail"]
 
-    issue_run = client.post(EXPERIMENTS, json={**base, "selected_types": ["R1", "R3"],
+    issue_run = client.post(EXPERIMENTS, json={**base, "selected_types": ["R1", "R4"],
         "start_date": "2026-01-01", "end_date": "2026-01-15"}).json()
     issues = issue_run["results"][0]["event_relationship_issues"]
     assert {item["event_ids"][0] for item in issues} == {"known-in-range", "unknown-in-range"}

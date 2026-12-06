@@ -29,9 +29,10 @@ def analysis(monkeypatch, tmp_path):
     graph.serialize(destination=tmp_path / "study.ttl", format="turtle")
     (tmp_path / "study.json").write_text(json.dumps({"generation_status": {
         "friends": "unknown", "blood": "unknown"}}), encoding="utf-8")
-    response = TestClient(app).get("/api/datasets/study/relationship-analysis")
+    client = TestClient(app)
+    response = client.get("/api/datasets/study/relationship-analysis")
     assert response.status_code == 200, response.text
-    return TestClient(app), response.json()
+    return client, response.json()
 
 
 def test_four_symmetric_matrices_follow_analysis_rca_and_distance_interpretation(analysis):
