@@ -111,5 +111,6 @@ class DatasetStore:
             raise FileNotFoundError(identifier)
         metadata.unlink()
         rdf.unlink()
-        for collection in ("versions", "validations", "lattices", "handoffs"):
+        for collection in ("versions", "validations", "lattices", "handoffs",
+                           "interaction-data-versions"):
             shutil.rmtree(self.directory / collection / identifier, ignore_errors=True)

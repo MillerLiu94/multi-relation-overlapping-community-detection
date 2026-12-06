@@ -9,6 +9,7 @@ from .http.community_experiment_routes import router as experiment_router
 from .http.handoff_routes import router as handoff_router
 from .http.inference_routes import router as inference_router
 from .http.formal_weight_experiment_routes import router as formal_weight_experiment_router
+from .http.interaction_data_routes import router as interaction_data_router
 
 app = FastAPI(title="大學知識結構研究資料工具")
 app.add_middleware(
@@ -24,6 +25,7 @@ app.include_router(experiment_router)
 app.include_router(handoff_router)
 app.include_router(inference_router)
 app.include_router(formal_weight_experiment_router)
+app.include_router(interaction_data_router)
 
 
 @app.on_event("startup")

@@ -10,6 +10,7 @@ from .distance import normalize_frequency_config
 from .experiment_store import load_run, save_run
 from .service import analyze
 from .frequency_communities import detect_frequency_communities
+from .versioned_distance import load_experiment_observation
 
 ALGORITHM_VERSION = "maximal-cliques-v1"
 E3_TYPES = ["R1", "R2", "R3", "R4"]
@@ -25,7 +26,7 @@ def _analysis(store, dataset_id, config, basis=None):
     return result
 
 
-def _results(analysis, config):
+def _results(analysis, config, observation=None):
     mode = config.get("mode", "E3")
     distance_mode = config.get(
         "distance_mode", "reciprocal_sum_of_established_type_weights")
@@ -35,7 +36,8 @@ def _results(analysis, config):
     type_sets = [[kind] for kind in selected] if mode == "E1" else [selected]
     detect = detect_frequency_communities if mode == "E4" else detect_communities
     return [
-        {**(detect(analysis, kinds, threshold, config["minimum_size"], config)
+        {**(detect(analysis, kinds, threshold, config["minimum_size"], config,
+                   observation)
             if mode == "E4" else detect(analysis, kinds, threshold,
                                         config["minimum_size"], distance_mode)),
          **({"experiment_type": kinds[0]} if mode == "E1" else {})}
@@ -43,7 +45,7 @@ def _results(analysis, config):
     ]
 
 
-def _record(dataset_id, analysis, config, results, parent_run_id=None):
+def _record(dataset_id, analysis, config, results, parent_run_id=None, observation=None):
     record = {
         "format_version": 1, "dataset_id": dataset_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -61,11 +63,8 @@ def _record(dataset_id, analysis, config, results, parent_run_id=None):
             "selected_types": config["selected_types"],
             "distance_mode": config["distance_mode"],
             "algorithm_version": ALGORITHM_VERSION,
-            **({"frequency_observation": {
-                "period": config["observation_period"],
-                "coverage": config["observation_coverage"],
-                "counting_rule": "每筆事件依其單一 primary_type，在共同觀察期間內計一次。",
-            }} if config.get("mode") == "E4" else {}),
+            **({"frequency_observation": _frequency_basis(config, observation)}
+               if config.get("mode") == "E4" else {}),
         },
     }
     if config.get("mode") == "E4":
@@ -77,9 +76,12 @@ def _record(dataset_id, analysis, config, results, parent_run_id=None):
 
 def create_experiment(store, dataset_id, data_version, weight_version, thresholds,
                       minimum_size, mode="E3", selected_types=None, events=None,
-                      start_date=None, end_date=None, observation_coverage=None):
+                      start_date=None, end_date=None, observation_coverage=None,
+                      interaction_data_version=None):
     if mode not in {"E1", "E2", "E3", "E4"}:
         raise ValueError("experiment 必須為 E1、E2、E3 或 E4。")
+    if interaction_data_version is not None and mode != "E4":
+        raise ValueError("互動事件資料版本只適用於 E4、E5 頻率實驗。")
     selected = E3_TYPES if selected_types is None else selected_types
     if not selected or any(kind not in RELATION_TYPES for kind in selected):
         raise ValueError("selected_types 必須包含有效的關係類型（R1–R4）。")
@@ -102,9 +104,18 @@ def create_experiment(store, dataset_id, data_version, weight_version, threshold
         "algorithm_version": ALGORITHM_VERSION,
     }
     if mode == "E4":
-        config.update(normalize_frequency_config(events, start_date, end_date,
-                                                observation_coverage))
+        if interaction_data_version is not None:
+            if events:
+                raise ValueError("指定互動事件資料版本時，請勿同時提交內嵌 events。")
+            normalized = normalize_frequency_config([], start_date, end_date, "unknown")
+            config["observation_period"] = normalized["observation_period"]
+            config["interaction_data_version"] = interaction_data_version
+        else:
+            config.update(normalize_frequency_config(events, start_date, end_date,
+                                                    observation_coverage))
     analysis = _analysis(store, dataset_id, config)
+    observation = (_versioned_observation(store, dataset_id, analysis, config)
+                   if interaction_data_version is not None else None)
     config["data_version"] = analysis["data_version"]
     config["weight_version"] = analysis["weight_profile"]["id"]
     config["coverage_basis"] = analysis["coverage_basis"]
@@ -116,7 +127,8 @@ def create_experiment(store, dataset_id, data_version, weight_version, threshold
         "issues": analysis["issues"],
     }
     return save_run(store, dataset_id, _record(
-        dataset_id, analysis, config, _results(analysis, config)))
+        dataset_id, analysis, config, _results(analysis, config, observation),
+        observation=observation))
 
 
 def replay_experiment(store, dataset_id, run_id):
@@ -128,5 +140,34 @@ def replay_experiment(store, dataset_id, run_id):
     analysis = _analysis(store, dataset_id, config, basis)
     if analysis["weight_profile"] != original["input_basis"].get("weight_profile"):
         raise ValueError("保存的權重版本內容不符，無法重跑。")
+    observation = (_versioned_observation(store, dataset_id, analysis, config, original)
+                   if config.get("interaction_data_version") else None)
     return save_run(store, dataset_id, _record(
-        dataset_id, analysis, config, _results(analysis, config), run_id))
+        dataset_id, analysis, config, _results(analysis, config, observation), run_id,
+        observation))
+
+
+def _versioned_observation(store, dataset_id, analysis, config, original=None):
+    observation = load_experiment_observation(
+        store, dataset_id, analysis, config["interaction_data_version"],
+        config.get("observation_period", {}), config["selected_types"])
+    saved = (original or {}).get("input_basis", {}).get("frequency_observation", {})
+    if saved and (saved.get("interaction_data_version") != observation["interaction_data_version"]
+                  or saved.get("observation_coverage") != observation["observation_coverage"]
+                  or saved.get("period") != observation["period"]):
+        raise ValueError("保存的互動事件涵蓋判讀依據已變更，無法重跑。")
+    return observation
+
+
+def _frequency_basis(config, observation):
+    if observation:
+        return {"period": observation["period"],
+                "coverage_basis": "interaction_data_version_pair_period",
+                "interaction_data_version": observation["interaction_data_version"],
+                "event_period": observation["event_period"],
+                "observation_coverage": observation["observation_coverage"],
+                "event_relationship_issues": observation["event_relationship_issues"],
+                "counting_rule": "每筆事件依其單一 primary_type，在共同觀察期間內計一次。"}
+    return {"period": config["observation_period"],
+            "coverage": config["observation_coverage"],
+            "counting_rule": "每筆事件依其單一 primary_type，在共同觀察期間內計一次。"}

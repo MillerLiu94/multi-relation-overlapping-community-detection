@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from ..relationship_analysis.communities import detect_communities
 from ..relationship_analysis.service import analyze
 from ..relationship_analysis.rca_input import prepare_binary_rca_input
+from ..relationship_analysis.person_context_matrices import build_person_context_matrices
 from ..relationship_analysis.weights import list_weights, save_weights
 from ..relationship_analysis.distance import query_frequency_weighted_distance
 from ..relationship_analysis.rca import run_rca
@@ -31,6 +32,10 @@ class CoverageReplayInput(BaseModel):
 class RcaInputRequest(BaseModel):
     analysis_export: dict[str, Any]
     selected_types: list[str]
+
+
+class ContextMatricesRequest(BaseModel):
+    analysis_export: dict[str, Any]
 
 
 class RcaRoundRequest(BaseModel):
@@ -119,6 +124,14 @@ def get_communities(identifier: str, payload: CommunityRequest):
 def prepare_rca_input(payload: RcaInputRequest):
     try:
         return prepare_binary_rca_input(payload.analysis_export, payload.selected_types)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@router.post("/relationship-analysis/person-context-matrices")
+def person_context_matrices(payload: ContextMatricesRequest):
+    try:
+        return build_person_context_matrices(payload.analysis_export)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
