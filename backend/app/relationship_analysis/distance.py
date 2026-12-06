@@ -97,6 +97,16 @@ def reciprocal_weighted_distance(weight_and_distance):
     return result
 
 
+def symmetric_distance_matrix(people, pair_results):
+    positions = {person: index for index, person in enumerate(people)}
+    matrix = [[None] * len(people) for _ in people]
+    for row in pair_results:
+        first, second = row["people"]
+        i, j = positions[first], positions[second]
+        matrix[i][j] = matrix[j][i] = row["distance"]
+    return matrix
+
+
 def _distance(pair, kinds, established, binary, coverage, frequencies, weights):
     if pair[0] == pair[1]:
         return _row(pair, "self", 0, "自身距離為 0。")

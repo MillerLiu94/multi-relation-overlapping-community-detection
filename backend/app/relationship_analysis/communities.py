@@ -1,7 +1,7 @@
 """Find overlapping person communities from non-frequency-weighted distances."""
 from itertools import combinations_with_replacement
 
-from .distance import reciprocal_weighted_distance
+from .distance import reciprocal_weighted_distance, symmetric_distance_matrix
 from .maximal_cliques import cluster_distances
 from .rca_input import prepare_binary_rca_input
 
@@ -29,16 +29,12 @@ def detect_communities(analysis, selected_types, threshold, minimum_size,
             established[key].extend(row["evidence"])
 
     results, missing = [], []
-    positions = {person: index for index, person in enumerate(people)}
-    matrix = [[None for _ in people] for _ in people]
     for first, second in combinations_with_replacement(people, 2):
         row = _pair_distance((first, second), kinds, established, reasons, weights,
                              distance_mode)
         results.append(row)
         missing.extend({"people": row["people"], **detail} for detail in row["missing"])
-        i, j = positions[first], positions[second]
-        matrix[i][j] = matrix[j][i] = row["distance"]
-
+    matrix = symmetric_distance_matrix(people, results)
     edge_count, communities, overlapping = cluster_distances(
         people, matrix, threshold, minimum_size, missing)
     return {

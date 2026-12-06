@@ -1,0 +1,11 @@
+{
+  "run_id": "bb14db62cc914e0381639a5f160945fb",
+  "checks": {
+    "config": true,
+    "results": true,
+    "rca_candidates": true,
+    "initial_concepts": true,
+    "e4_results": true
+  },
+  "passed": true
+}
