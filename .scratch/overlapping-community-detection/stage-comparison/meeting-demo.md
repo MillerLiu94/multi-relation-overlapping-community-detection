@@ -5,7 +5,7 @@
 使用本交付保存的原案資料集 `aecommunity`：
 
 ```powershell
-$env:DATASET_DIR = (Resolve-Path '.scratch/overlapping-community-detection/stage-comparison/runs/20261206T120256Z-9c99900f/records').Path
+$env:DATASET_DIR = (Resolve-Path 'data/experiments/overlapping-community-detection/stage-comparison/runs/20261206T120256Z-9c99900f/records').Path
 python -m uvicorn app.main:app --app-dir backend --reload --port 8000
 ```
 
@@ -55,4 +55,4 @@ npm run dev
 
 六條保留連線形成兩個至少三人的極大團：`{A,B,C}` 和 `{C,D,E}`。C 同時連到兩側社群，且同時屬於兩個群；A、B 只在第一群，D、E 只在第二群，因此 C 是唯一重疊成員。
 
-本次的逐階段分群、配對證據、S0 初始概念格及 RCA 候選來源保存在[原案對照結果](runs/20261206T120256Z-9c99900f/cases/aecommunity/comparison.json)；相同推理工作的原始輸入與 S0–S2 結果可從[執行清單](runs/20261206T120256Z-9c99900f/manifest.json)取回。
+本次的逐階段分群、配對證據、S0 初始概念格及 RCA 候選來源保存在[原案對照結果](../../../data/experiments/overlapping-community-detection/stage-comparison/runs/20261206T120256Z-9c99900f/cases/aecommunity/comparison.json)；相同推理工作的原始輸入與 S0–S2 結果可從[執行清單](../../../data/experiments/overlapping-community-detection/stage-comparison/runs/20261206T120256Z-9c99900f/manifest.json)取回。

@@ -1,23 +1,18 @@
 """Create and save reproducible A–E inference-stage community comparisons."""
 import json
-import sys
 import time
 from datetime import datetime, timezone
-from pathlib import Path
 from shutil import copyfile
 from uuid import uuid4
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "backend"))
-
+from _locations import FIXTURES, STAGE_COMPARISON_RUNS
 from fastapi.testclient import TestClient
 
 from app.datasets.store import DatasetStore
 from app.http import routes
 from app.main import app
 
-FIXTURES = ROOT / "backend" / "tests" / "fixtures"
-OUTPUT = Path(__file__).resolve().parent / "runs"
+OUTPUT = STAGE_COMPARISON_RUNS
 CASES = (("aecommunity", "aecommunity.ttl", "aecommunity.json"),
          ("aecommunitySibling", "aecommunity-sibling.ttl", "aecommunity-sibling.json"))
 

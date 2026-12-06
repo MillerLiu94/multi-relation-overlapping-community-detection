@@ -1,6 +1,6 @@
 # E5 空結果與人物屬性診斷
 
-重跑：python .scratch/overlapping-community-detection/run_e5_attribute_diagnostic.py
+重跑：python backend/experiments/run_e5_attribute_diagnostic.py
 
 原正式 E5 六筆原始執行紀錄仍保存在 formal-runs/store/community-experiments/。
 

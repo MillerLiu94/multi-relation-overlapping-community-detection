@@ -16,5 +16,5 @@
 
 2026-12-06 驗收複核：
 
-- API 測試以 `aecommunity` 自建兩種情境，已核對發布及切換權重時的頻率重用。待用先前正式實驗登錄的兩份既有情境資料完成同一快照的驗收。 [新版 API 測試](../../../backend/tests/test_versioned_frequency_experiments_api.py) · [既有實驗清單](../../overlapping-community-detection/formal-runs/manifest.json)
-- 取一筆封存的內嵌事件 E4 及一筆 E5 透過 HTTP 重跑，兩筆均回傳 `201`。新版在 E4 的 `results` 及 E5 的 `e4_results` 新增 `event_relationship_issues: []`，因此未通過既有驗收工具的完整 JSON 比對。待複驗舊紀錄與重跑輸出一致。 [重跑驗收工具](../../overlapping-community-detection/run_formal_experiments.py)
+- API 測試以 `aecommunity` 自建兩種情境，已核對發布及切換權重時的頻率重用。待用先前正式實驗登錄的兩份既有情境資料完成同一快照的驗收。 [新版 API 測試](../../../backend/tests/test_versioned_frequency_experiments_api.py) · [既有實驗清單](../../../data/experiments/overlapping-community-detection/formal-runs/manifest.json)
+- 取一筆封存的內嵌事件 E4 及一筆 E5 透過 HTTP 重跑，兩筆均回傳 `201`。新版在 E4 的 `results` 及 E5 的 `e4_results` 新增 `event_relationship_issues: []`，因此未通過既有驗收工具的完整 JSON 比對。待複驗舊紀錄與重跑輸出一致。 [重跑驗收工具](../../../backend/experiments/run_formal_experiments.py)

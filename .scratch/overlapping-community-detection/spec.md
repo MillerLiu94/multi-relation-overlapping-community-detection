@@ -14,7 +14,7 @@ Status: ready-for-agent
 
 正式實驗沿用同一套距離分群規則比較 E1–E5。E1–E4 在全體人物上比較單一關係、多重關係、關係權重與互動頻率。E5 沿用其對照 E4 的距離及分群條件，在 RCA 候選範圍內分群。各次執行保存確切輸入、設定和結果。整體分群以 ONMI 評估，另外逐人核對重疊成員。
 
-已保存第一批正式 E1–E5 結果。會前交付聚焦 E5 空結果的 RCA 診斷對照、獨立的 S0–S2 下游對照，以及用既有 2D 關係圖呈現五人驗收案例。 [正式結果報表](formal-runs/formal-report.json)
+已保存第一批正式 E1–E5 結果。會前交付聚焦 E5 空結果的 RCA 診斷對照、獨立的 S0–S2 下游對照，以及用既有 2D 關係圖呈現五人驗收案例。 [正式結果報表](../../data/experiments/overlapping-community-detection/formal-runs/formal-report.json)
 
 ## User Stories
 
@@ -82,7 +82,7 @@ Status: ready-for-agent
 
 ### E1–E5 正式比較
 
-各組固定同一 RDF 快照、人物集合、Schema、推導規則與分析策略。E3–E5 共用權重版本，會議呈現 R1–R4 為 `1／2／3／5` 的結果。已執行的 E2–E4 共用預先固定的門檻 `[0.2, 0.4, 0.5, 1.0]`，每個門檻各自分群並記錄保留連線數。正式資料的預期成員歸屬只在評分時使用。 [門檻與一輪 RCA 定案](formal-runs/calibration/threshold-decision.md)
+各組固定同一 RDF 快照、人物集合、Schema、推導規則與分析策略。E3–E5 共用權重版本，會議呈現 R1–R4 為 `1／2／3／5` 的結果。已執行的 E2–E4 共用預先固定的門檻 `[0.2, 0.4, 0.5, 1.0]`，每個門檻各自分群並記錄保留連線數。正式資料的預期成員歸屬只在評分時使用。 [門檻與一輪 RCA 定案](../../data/experiments/overlapping-community-detection/formal-runs/calibration/threshold-decision.md)
 
 | 組別 | 輸入與分群方式 |
 | --- | --- |
@@ -97,9 +97,9 @@ Status: ready-for-agent
 
 ### E5 空結果與人物屬性診斷
 
-- 保留首批六筆正式 E5 結果。三種資料規模各有兩種頻率情境。保存的初始與重算概念均只涵蓋空集合或全體人物。空集合低於三人門檻，全體人物依候選規則排除，因此套用距離門檻前已無候選。 [首批正式執行清單](formal-runs/manifest-initial.json) · [查核紀錄](discussion.md#e5-空結果查核)
+- 保留首批六筆正式 E5 結果。三種資料規模各有兩種頻率情境。保存的初始與重算概念均只涵蓋空集合或全體人物。空集合低於三人門檻，全體人物依候選規則排除，因此套用距離門檻前已無候選。 [首批正式執行清單](../../data/experiments/overlapping-community-detection/formal-runs/manifest-initial.json) · [查核紀錄](discussion.md#e5-空結果查核)
 - 以獨立診斷對照只改變人物形式脈絡中的屬性，固定人物 URI、R1–R4 配對、E4 距離矩陣、分群設定及候選規則。保留各組的初始概念、重算概念、候選及排除原因，按人物 URI 的成員集合逐一比對候選是否已出現在初始概念，並保留支持該候選的關係屬性。
-- 18 人案例的正式診斷對照已保存且可重跑。六人新增共同興趣後已形成一個初始概念，該集合亦通過 RCA 候選規則，其附帶的關係屬性均由全體人物滿足。候選規則是否調整留待與教授討論。 [正式診斷對照](formal-runs/attribute-diagnostic/README.md)
+- 18 人案例的正式診斷對照已保存且可重跑。六人新增共同興趣後已形成一個初始概念，該集合亦通過 RCA 候選規則，其附帶的關係屬性均由全體人物滿足。候選規則是否調整留待與教授討論。 [正式診斷對照](../../data/experiments/overlapping-community-detection/formal-runs/attribute-diagnostic/README.md)
 
 ### S0–S2 獨立下游對照
 
@@ -112,7 +112,7 @@ Status: ready-for-agent
 
 - 正式執行依 ADR-0004 保存結果及可取回原始內容的版本或快照。記錄 RDF、Schema、推導規則、分析策略、配對判讀依據、權重版本、實際選用類型、距離模式、互動事件內容、觀察期間與涵蓋狀態、門檻、最小群規模及演算法版本。E5 另保存所用人物初始概念格、縮放與候選規則、候選及社群的來源對應。重跑依保存紀錄載入，缺少或不相容的輸入明確回報。
 - 正式資料用多組有預期人物社群的合成資料，涵蓋不同規模和重疊程度。每個 RDF 快照與共同觀察期間有兩份帶日期的事件資料，分別營造同群通常互動較多，以及同群與跨群互動頻率接近的情境。沿用互動事件的日期、兩位人物與單一主要類型，E4 和其對照的 E5 使用同一份事件資料。
-- 平衡情境按 E4 實際計入的配對驗收。每個在 RDF 中成立的 R3 配對安排兩次互動，因此同群和跨群有效 R3 配對的次數一致。 [修正後的正式執行清單](formal-runs/manifest.json)
+- 平衡情境按 E4 實際計入的配對驗收。每個在 RDF 中成立的 R3 配對安排兩次互動，因此同群和跨群有效 R3 配對的次數一致。 [修正後的正式執行清單](../../data/experiments/overlapping-community-detection/formal-runs/manifest.json)
 - 使用 McDaid、Greene 與 Hurley 的 ONMI `NMI_max`，依論文式（2）至（5）及（10），以該 RDF 快照的全體人物作為共同評分範圍。空輸出對非空預期記 0，兩方社群集合完全相同時記 1，包括兩方皆空。未完成的執行無分群分數。另以人物 URI 列出重疊成員的正確辨識、漏標與誤標。 [ONMI 原論文](https://arxiv.org/abs/1110.2515v2)
 
 ## Testing Decisions

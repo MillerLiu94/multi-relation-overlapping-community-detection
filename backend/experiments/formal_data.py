@@ -1,14 +1,14 @@
 """Build deterministic RDF cases and paired dated interaction scenarios."""
 import json
 from itertools import combinations
-from pathlib import Path
 
 from rdflib import Graph, Literal, RDF, URIRef
 
+from _locations import FIXTURES
 from app.generation.vocabulary import AIISO, BLOOD_RELATED_TO, EX, FOAF, STUDENT
 from app.ontology.friends import FRIEND_OF
 
-FIXTURE = Path(__file__).resolve().parents[2] / "backend" / "tests" / "fixtures"
+FIXTURE = FIXTURES
 PEOPLE = "https://example.org/formal/"
 
 

@@ -1,9 +1,11 @@
 """Regenerate compact threshold and formal comparison reports from saved runs."""
 import json
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-RUNS = ROOT / "formal-runs"
+from _locations import ARTIFACT_ROOT, FORMAL_RUNS
+
+# 正式成果根目錄：manifest 內儲存的相對路徑（formal-runs/...）以此為基準。
+ROOT = ARTIFACT_ROOT
+RUNS = FORMAL_RUNS
 
 
 def _load(path):

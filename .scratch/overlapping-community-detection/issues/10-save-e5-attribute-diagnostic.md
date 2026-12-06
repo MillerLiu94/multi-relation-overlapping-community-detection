@@ -11,4 +11,4 @@
 - [x] 保存兩組初始概念、未剪枝的一輪 RCA 重算概念、候選及排除原因。按人物 URI 的成員集合逐一比對候選是否已出現在初始概念，並列出支持候選的關係屬性及其涵蓋範圍。
 - [x] 重跑可核對新增共同興趣的六人集合在縮放前已形成，縮放後符合候選規則，且該候選附帶的關係屬性均由全體人物滿足。
 
-診斷報告：[閱讀結果](../formal-runs/attribute-diagnostic/README.md)、[完整 JSON 對照](../formal-runs/attribute-diagnostic/comparison.json)。以 python .scratch/overlapping-community-detection/run_e5_attribute_diagnostic.py 重跑。
+診斷報告：[閱讀結果](../../data/experiments/overlapping-community-detection/formal-runs/attribute-diagnostic/README.md)、[完整 JSON 對照](../../data/experiments/overlapping-community-detection/formal-runs/attribute-diagnostic/comparison.json)。以 python backend/experiments/run_e5_attribute_diagnostic.py 重跑。

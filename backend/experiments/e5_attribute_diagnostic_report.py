@@ -1,13 +1,10 @@
 """Summarize saved formal E5 runs and the person-attribute RCA comparison."""
 import json
-from pathlib import Path
 
+from _locations import ARTIFACT_ROOT, FORMAL_RUNS
 from summarize_experiment_runs import frequency_input
 
-ROOT = Path(__file__).resolve().parents[2]
-ISSUE = ROOT / ".scratch" / "overlapping-community-detection"
-FORMAL = ISSUE / "formal-runs"
-ARTIFACTS = FORMAL / "attribute-diagnostic"
+FORMAL = FORMAL_RUNS
 
 
 def read(path):
@@ -34,10 +31,10 @@ def formal_e5():
     manifest = read(FORMAL / "manifest-initial.json")
     summaries = []
     for case in manifest["cases"]:
-        event_inputs = [(name, path, read(ISSUE / path)) for name, path in
+        event_inputs = [(name, path, read(ARTIFACT_ROOT / path)) for name, path in
                         zip(case["frequency_scenarios"], case["event_files"], strict=True)]
         for relative in case["records"]:
-            record = read(ISSUE / relative)
+            record = read(ARTIFACT_ROOT / relative)
             if record["config"]["mode"] != "E5":
                 continue
             scenario, _ = frequency_input(record["config"], event_inputs)
@@ -138,7 +135,7 @@ def case_summary(record, result_path, replay):
 def markdown(formal, baseline, music, invariants, selected):
     lines = [
         "# E5 空結果與人物屬性診斷", "",
-        "重跑：python .scratch/overlapping-community-detection/run_e5_attribute_diagnostic.py",
+        "重跑：python backend/experiments/run_e5_attribute_diagnostic.py",
         "", "原正式 E5 六筆原始執行紀錄仍保存在 formal-runs/store/community-experiments/。",
         "", "## 正式 E5 空結果", "",
         "| 案例 | 頻率 | 人數 | 原始紀錄 | 初始／重算範圍 | 排除原因 | 門檻前候選 |",

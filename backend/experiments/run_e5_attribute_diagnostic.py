@@ -2,20 +2,10 @@
 import hashlib
 import json
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-ISSUE = ROOT / ".scratch" / "overlapping-community-detection"
-FORMAL = ISSUE / "formal-runs"
-ARTIFACTS = FORMAL / "attribute-diagnostic"
-INPUTS = ARTIFACTS / "inputs"
-THRESHOLDS = [0.2, 0.4, 0.5, 1.0]
-SELECTED_TYPES = ["R1", "R2", "R3", "R4"]
-sys.dont_write_bytecode = True
-sys.path[:0] = [str(ROOT / "backend"), str(ISSUE)]
-
+from _locations import FORMAL_RUNS
 from fastapi.testclient import TestClient
 from rdflib import Graph, RDF, URIRef
 from rdflib.namespace import FOAF
@@ -26,6 +16,11 @@ from app.lattices.service import create as create_lattices
 from app.main import app
 import e5_attribute_diagnostic_report as report
 
+FORMAL = FORMAL_RUNS
+ARTIFACTS = FORMAL / "attribute-diagnostic"
+INPUTS = ARTIFACTS / "inputs"
+THRESHOLDS = [0.2, 0.4, 0.5, 1.0]
+SELECTED_TYPES = ["R1", "R2", "R3", "R4"]
 MUSIC = URIRef("https://example.org/national-science/value/音樂")
 
 

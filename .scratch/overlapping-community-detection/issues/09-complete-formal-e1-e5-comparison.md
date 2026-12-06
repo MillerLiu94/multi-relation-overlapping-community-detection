@@ -12,6 +12,6 @@
 - [x] 正式資料的預期人物社群只交給評分。交付並保存各組的執行紀錄、保留連線數、人物社群、重疊成員、ONMI 及逐人辨識結果，可對照 E1–E4 的關係與頻率差異及 E4／E5 的候選範圍差異。
 - [x] 用保存的紀錄重跑正式案例，核對各組設定、配對距離、人物社群及 E5 候選來源。未剪枝的 RCA 與分群結果皆可查閱。
 
-正式比較總覽：[正式結果報表](../formal-runs/formal-report.json)、[可重跑案例與原始輸入](../formal-runs/manifest.json)、[門檻及 E5 停止條件](../formal-runs/calibration/threshold-decision.md)、[執行器](../run_formal_experiments.py)。每筆執行、評分與重跑核對均保存於 `../formal-runs/`。
+正式比較總覽：[正式結果報表](../../data/experiments/overlapping-community-detection/formal-runs/formal-report.json)、[可重跑案例與原始輸入](../../data/experiments/overlapping-community-detection/formal-runs/manifest.json)、[門檻及 E5 停止條件](../../data/experiments/overlapping-community-detection/formal-runs/calibration/threshold-decision.md)、[執行器](../../../backend/experiments/run_formal_experiments.py)。每筆執行、評分與重跑核對均保存於 `../../data/experiments/overlapping-community-detection/formal-runs/`。
 
-平衡情境為每個在 RDF 中成立的 R3 配對安排兩次互動。三個案例在 E4 實際使用的同群和跨群 R3 配對中，平均均為 2 次。正式報表採用修正後重跑的 E4／E5 結果。修正前的事件及執行紀錄可從[首批執行清單](../formal-runs/manifest-initial.json)取回。
+平衡情境為每個在 RDF 中成立的 R3 配對安排兩次互動。三個案例在 E4 實際使用的同群和跨群 R3 配對中，平均均為 2 次。正式報表採用修正後重跑的 E4／E5 結果。修正前的事件及執行紀錄可從[首批執行清單](../../data/experiments/overlapping-community-detection/formal-runs/manifest-initial.json)取回。

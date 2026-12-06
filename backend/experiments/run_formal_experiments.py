@@ -1,14 +1,10 @@
 """Create reproducible calibration and formal E1–E5 experiment records."""
 import json
 import shutil
-import sys
 from pathlib import Path
 
-sys.dont_write_bytecode = True
+from _locations import ARTIFACT_ROOT, FIXTURES, FORMAL_RUNS
 from fastapi.testclient import TestClient
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "backend"))
 
 from app.datasets.store import DatasetStore
 from app.http import routes
@@ -16,8 +12,7 @@ from app.lattices.service import create as create_lattices
 from app.main import app
 from formal_data import build_balanced_events, build_dataset, build_events
 
-FIXTURE = ROOT / "backend" / "tests" / "fixtures"
-ISSUES = ROOT / ".scratch" / "overlapping-community-detection"
+FIXTURE = FIXTURES
 THRESHOLDS = [0.2, 0.4, 0.5, 1.0]
 CALIBRATION_THRESHOLDS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0]
 PERIOD = ("2026-01-01", "2026-01-31")
@@ -66,7 +61,7 @@ def _write_event_input(destination, case, scenario, events):
     path.write_text(json.dumps({"observation_period": {"start_date": PERIOD[0], "end_date": PERIOD[1]},
                                 "coverage": "complete", "events": events},
                                ensure_ascii=False, indent=2), encoding="utf-8")
-    return path.relative_to(ISSUES).as_posix()
+    return path.relative_to(ARTIFACT_ROOT).as_posix()
 
 
 def _run_and_evaluate(client, base, payload, expected, destination, case):
@@ -118,7 +113,7 @@ def _run_case(client, identifier, expected, destination, case, scenarios=None):
 def _write_threshold_decision(record_paths, destination):
     rows = []
     for index, relative in enumerate(record_paths):
-        record = json.loads((ISSUES / relative).read_text(encoding="utf-8"))
+        record = json.loads((ARTIFACT_ROOT / relative).read_text(encoding="utf-8"))
         scenario = "none" if index < 2 else ("assortative" if index == 2 else "balanced")
         for result in record["results"]:
             rows.append(f"| {record['config']['mode']} | {scenario} | {result['threshold']:.1f} | "
@@ -132,7 +127,7 @@ def _write_threshold_decision(record_paths, destination):
 
 
 def main():
-    artifact_root = ISSUES / "formal-runs"
+    artifact_root = FORMAL_RUNS
     temp_root = artifact_root / "store"
     original_store = routes.store
     store = DatasetStore(temp_root)

@@ -124,7 +124,7 @@
 | 重疊社群發現及品質評估 | 已保存內部 E1–E5 報表與重跑紀錄。外部比較方法待確認 |
 | 概念格剪枝及知識圖譜整合 | 待確認方法與用途 |
 
-三個 FCA 初始概念格各自從對應的形式脈絡建立。一輪 RCA 以人物初始概念格為起點，加上人物間關係屬性後重算。 [推理驗收紀錄](../.scratch/ontology-semantic-modeling/acceptance/issue-15-first-round-records.md) · [E1–E5 正式結果](../.scratch/overlapping-community-detection/formal-runs/formal-report.json)
+三個 FCA 初始概念格各自從對應的形式脈絡建立。一輪 RCA 以人物初始概念格為起點，加上人物間關係屬性後重算。 [推理驗收紀錄](../.scratch/ontology-semantic-modeling/acceptance/issue-15-first-round-records.md) · [E1–E5 正式結果](../data/experiments/overlapping-community-detection/formal-runs/formal-report.json)
 
 <a id="sec-2-3"></a>
 
@@ -813,7 +813,7 @@ flowchart TD
 
 各組先固定 Ontology 版本、推導規則及分析層級，避免語意定義變動造成混淆。若欲評估 Ontology 層級策略的貢獻，可另設對照實驗，而非同時調整權重及語意規則。
 
-內部比較已保存正式跑次。E1 至 E4 在全體人物上使用相同的距離分群規則。E5 與其對照 E4 共用事件、觀察期間、距離矩陣、門檻及最小群規模，改在一輪 RCA 所得的候選內分群。 [E1–E5 正式報表](../.scratch/overlapping-community-detection/formal-runs/formal-report.json)
+內部比較已保存正式跑次。E1 至 E4 在全體人物上使用相同的距離分群規則。E5 與其對照 E4 共用事件、觀察期間、距離矩陣、門檻及最小群規模，改在一輪 RCA 所得的候選內分群。 [E1–E5 正式報表](../data/experiments/overlapping-community-detection/formal-runs/formal-report.json)
 
 外部比較以保留多重關係、權重、互動頻率與 RCA 的完整方法為主。會議優先請教授選擇能處理多重關係的既有重疊社群發現方法，各方法使用同一份資料及相同指標評估。若另採同一張加權圖供不同方法分群，該組用於觀察分群步驟的差異。
 

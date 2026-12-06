@@ -7,7 +7,7 @@
 在專案根目錄執行：
 
 ```powershell
-python .scratch/overlapping-community-detection/stage-comparison/run_comparison.py
+python backend/experiments/run_stage_comparison.py
 ```
 
 每次執行會建立新的 `runs/<run-id>/`，不會覆寫舊紀錄。輸出的 `manifest.json` 指向保存的資料版本、驗證、推理工作、原始推論結果與比較 JSON。工作結果可用下列 API 取回：
@@ -22,9 +22,9 @@ GET /api/datasets/{dataset_id}/inference-jobs/{job_id}/stage-community-compariso
 
 ## 本次保存結果
 
-- [本次執行清單](runs/20261206T120256Z-9c99900f/manifest.json)
-- [原 A–E 對照](runs/20261206T120256Z-9c99900f/cases/aecommunity/comparison.json)
-- [手足變體對照](runs/20261206T120256Z-9c99900f/cases/aecommunitySibling/comparison.json)
+- [本次執行清單](../../../data/experiments/overlapping-community-detection/stage-comparison/runs/20261206T120256Z-9c99900f/manifest.json)
+- [原 A–E 對照](../../../data/experiments/overlapping-community-detection/stage-comparison/runs/20261206T120256Z-9c99900f/cases/aecommunity/comparison.json)
+- [手足變體對照](../../../data/experiments/overlapping-community-detection/stage-comparison/runs/20261206T120256Z-9c99900f/cases/aecommunitySibling/comparison.json)
 - [A–E 會議展示稿](meeting-demo.md)
 
 本次 S0/S1/S2 皆來自各自單一完成的推理工作。原案 S0 與 S1 各保留 3 條連線；手足變體的 D–E 從 S0 的 `∞` 於 S1 變為 `1/5`。兩案 S2 都得到 `{A,B,C}`、`{C,D,E}`，只有 C 重疊。
