@@ -67,9 +67,6 @@ def get(identifier: str, run_id: str):
     try:
         return load_run(routes.store, identifier, run_id)
     except FileNotFoundError as error:
-        if str(error).startswith("interaction-v1-"):
-            raise HTTPException(status_code=404,
-                                detail="保存的互動事件資料版本已不存在，無法重跑。") from error
         raise HTTPException(status_code=404, detail="找不到指定的實驗紀錄。") from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
@@ -83,6 +80,9 @@ def replay(identifier: str, run_id: str):
             return replay_candidate_experiment(routes.store, identifier, run_id)
         return replay_experiment(routes.store, identifier, run_id)
     except FileNotFoundError as error:
+        if str(error).startswith("interaction-v1-"):
+            raise HTTPException(status_code=404,
+                                detail="保存的互動事件資料版本已不存在，無法重跑。") from error
         raise HTTPException(status_code=404, detail="找不到實驗紀錄或其輸入版本。") from error
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
