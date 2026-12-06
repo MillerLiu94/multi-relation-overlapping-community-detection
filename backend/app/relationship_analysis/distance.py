@@ -108,7 +108,9 @@ def _distance(pair, kinds, established, binary, coverage, frequencies, weights):
                 missing.append({"type": kind, "information": "pair_interpretation"})
             continue
         established_count += 1
-        frequency = frequencies[kind].get(pair, 0) if coverage == "complete" else None
+        complete = (coverage == "complete" if isinstance(coverage, str)
+                    else coverage.get(kind, {}).get(pair, False))
+        frequency = frequencies[kind].get(pair, 0) if complete else None
         distance = 1 / (1 + frequency) if frequency is not None else None
         absent = None if distance is not None else "complete_observation"
         types.append({"type": kind, "frequency": frequency, "distance": distance,
