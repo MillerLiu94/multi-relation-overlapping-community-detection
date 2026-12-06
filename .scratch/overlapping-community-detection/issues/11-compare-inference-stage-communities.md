@@ -6,7 +6,7 @@
 
 **Status:** ready-for-human
 
-**Delivered:** [S0–S2 comparison and rerun records](../stage-comparison/README.md)
+**Delivered:** [S0–S2 comparison and rerun records](../../../data/experiments/overlapping-community-detection/stage-comparison/runs/20261206T120256Z-9c99900f/manifest.json)
 
 - [x] 原 A–E 案例與獨立保存的 D–E 生物學手足變體皆具完整關係涵蓋及預期人物社群。變體以原始生物學手足事實取代原案的 D–E 血緣事實。每案的三個階段來自同一項已完成的推理工作，保留可取回當時輸入、階段結果及設定的紀錄。
 - [x] 同一案例的各階段共用人物 URI、R1–R4 欄位、權重版本（R1–R4 為 1、2、3、5）、門檻 0.5 及最小群規模三人。各階段只以自身有效的 R1–R4 事實計算無頻率加權距離，並在全體人物上套用相同的極大團規則。
