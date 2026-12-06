@@ -43,6 +43,29 @@ def _pair(stage, first, second):
     return next(row for row in stage["pair_results"] if set(row["people"]) == names)
 
 
+def _assert_scaled_from_initial(result, stage):
+    rca = stage["rca"]
+    concepts = {row["id"]: row for row in result["initial_concepts"]}
+    attributes = {(row["initial_concept_id"], row["type"]): row
+                  for row in rca["relation_attributes"]}
+    assert set(attributes) == {(key, kind) for key in concepts for kind in result["selected_types"]}
+    scaled = {tuple(row["objects"]): row for row in rca["scaled_concepts"]}
+    for (concept_id, kind), attribute in attributes.items():
+        extent = set(concepts[concept_id]["objects"])
+        supporting_pairs = sorted(
+            [first, second] for row in stage["pair_results"]
+            if row["relationships"][kind]["status"] == "established" and row["status"] != "self"
+            for first, second in (row["people"], row["people"][::-1]) if second in extent
+        )
+        assert attribute["supporting_pairs"] == supporting_pairs
+        assert attribute["objects"] == sorted({first for first, _ in supporting_pairs})
+        assert attribute["id"] in scaled[tuple(attribute["objects"])]["attributes"]
+    for candidate in rca["candidates"]:
+        assert candidate["concept_id"] == scaled[tuple(candidate["people"])]["id"]
+        assert candidate["initial_concepts"]
+        assert set(candidate["initial_concepts"]) <= concepts.keys()
+
+
 @pytest.mark.parametrize(("dataset_id", "ttl", "metadata"), [
     ("aecommunity", "aecommunity.ttl", "aecommunity.json"),
     ("aecommunitySibling", "aecommunity-sibling.ttl", "aecommunity-sibling.json"),
@@ -66,9 +89,10 @@ def test_five_person_stage_communities_and_rca_share_one_job(
     assert all(stage["analysis_status"] == "complete" for stage in result["stages"])
     assert all(stage["rca"]["binary_relations"]["people"] == result["people"]
                for stage in result["stages"])
-    assert all(stage["rca"]["relation_attributes"] for stage in result["stages"])
     assert _pair(result["stages"][0], "A", "B")["relationships"]["R1"]["status"] == "not_established"
     assert result["initial_concepts"]
+    for stage in result["stages"]:
+        _assert_scaled_from_initial(result, stage)
     if dataset_id == "aecommunity":
         assert {"R1", "R2"} <= set(result["stages"][0]["empty_valid_types"])
 
@@ -106,5 +130,11 @@ def test_sibling_variant_infers_r4_and_incomplete_coverage_stays_unknown(monkeyp
     assert {kind for kind, item in _pair(s0, "A", "D")["relationships"].items()
             if item["status"] == "unknown"} == {"R4"}
     assert _pair(s1, "D", "E")["distance"] == pytest.approx(1 / 5)
+    assert s1["analysis_status"] == "insufficient_data"
+    assert {row["type"] for row in s1["rca"]["insufficient_types"]} == {"R4"}
+    assert s1["rca"]["binary_relations"]["absence_interpretation"]["R4"] == "unknown"
+    assert {tuple(pair) for row in s1["rca"]["relation_attributes"] if row["type"] == "R4"
+            for pair in row["supporting_pairs"]} == {(EX + "D", EX + "E"), (EX + "E", EX + "D")}
+    assert all(row["type"] != "R4" for row in s0["rca"]["relation_attributes"])
     assert any(item["people"] == [EX + "A", EX + "D"] and item["type"] == "R4"
                for item in s0["missing"])

@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from summarize_experiment_runs import frequency_input
+
 ROOT = Path(__file__).resolve().parents[2]
 ISSUE = ROOT / ".scratch" / "overlapping-community-detection"
 FORMAL = ISSUE / "formal-runs"
@@ -29,16 +31,16 @@ def concepts(record, key, exclusions):
 
 
 def formal_e5():
-    manifest = read(FORMAL / "manifest.json")
+    manifest = read(FORMAL / "manifest-initial.json")
     summaries = []
     for case in manifest["cases"]:
-        scenario_index = 0
+        event_inputs = [(name, path, read(ISSUE / path)) for name, path in
+                        zip(case["frequency_scenarios"], case["event_files"], strict=True)]
         for relative in case["records"]:
             record = read(ISSUE / relative)
             if record["config"]["mode"] != "E5":
                 continue
-            scenario = case["frequency_scenarios"][scenario_index]
-            scenario_index += 1
+            scenario, _ = frequency_input(record["config"], event_inputs)
             rca = record["rca"]
             people = sorted(rca["binary_relations"]["people"])
             expected = {(), tuple(people)}

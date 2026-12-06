@@ -38,7 +38,7 @@ def _formal():
             record = _load(ROOT / relative)
             config = record["config"]
             mode, run_id = config["mode"], record["id"]
-            scenario, event_file = _frequency_input(config, event_inputs)
+            scenario, event_file = frequency_input(config, event_inputs)
             evaluation = RUNS / f"{case['name']}-{mode}-{run_id}-evaluation.json"
             if not evaluation.is_file():
                 raise FileNotFoundError(evaluation)
@@ -62,7 +62,7 @@ def _formal():
                                    for c in manifest["cases"]), "cases": cases}
 
 
-def _frequency_input(config, event_inputs):
+def frequency_input(config, event_inputs):
     if config["mode"] not in {"E4", "E5"}:
         return "none", None
     matches = [(name, path) for name, path, data in event_inputs

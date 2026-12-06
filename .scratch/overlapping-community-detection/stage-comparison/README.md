@@ -18,7 +18,7 @@ GET /api/datasets/{dataset_id}/inference-jobs/{job_id}/result
 GET /api/datasets/{dataset_id}/inference-jobs/{job_id}/stage-community-comparison?stage=S0&stage=S1&stage=S2
 ```
 
-對照固定採用 R1–R4 權重 `1、2、3、5`、門檻 `0.5`、最小群規模 `3`。距離只由各階段有效的 R1–R4 事實計算，不使用互動頻率。RCA 各階段共用 S0 人物脈絡與初始概念格，各自採用該階段通過驗證的配對。
+對照固定採用 R1–R4 權重 `1、2、3、5`、門檻 `0.5`、最小群規模 `3`。距離只由各階段有效的 R1–R4 事實計算，不使用互動頻率。RCA 各階段共用 S0 人物脈絡與初始概念格，各自採用該階段通過驗證的配對。某類關係涵蓋不足時，RCA 仍使用已有證據的配對，並在 `insufficient_types` 標記該類型。其餘未知配對仍保持未知，該階段的社群結果標示為資料不足。
 
 ## 本次保存結果
 

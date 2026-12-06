@@ -14,4 +14,4 @@
 
 正式比較總覽：[正式結果報表](../formal-runs/formal-report.json)、[可重跑案例與原始輸入](../formal-runs/manifest.json)、[門檻及 E5 停止條件](../formal-runs/calibration/threshold-decision.md)、[執行器](../run_formal_experiments.py)。每筆執行、評分與重跑核對均保存於 `../formal-runs/`。
 
-修正後的平衡情境對全體人物配對依固定順序循環配置 0 至 4 次互動。以所有配對計算，三組同群／跨群平均次數分別為 2.00／1.94、2.10／1.81、1.95／2.10。正式報表以目前清單所列的執行為準。
+平衡情境為每個在 RDF 中成立的 R3 配對安排兩次互動。三個案例在 E4 實際使用的同群和跨群 R3 配對中，平均均為 2 次。正式報表採用修正後重跑的 E4／E5 結果。修正前的事件及執行紀錄可從[首批執行清單](../formal-runs/manifest-initial.json)取回。

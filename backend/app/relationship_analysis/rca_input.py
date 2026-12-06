@@ -5,8 +5,8 @@ from urllib.parse import urlsplit
 from .catalog import RELATION_TYPES
 
 
-def prepare_binary_rca_input(export, selected_types):
-    """Return selected binary pairs, separating usable types from incomplete ones."""
+def prepare_binary_rca_input(export, selected_types, *, include_partial_types=False):
+    """Keep coverage diagnostics even when scaling from confirmed partial data."""
     kinds = tuple(RELATION_TYPES)
     selected = list(dict.fromkeys(selected_types))
     if not selected or any(kind not in kinds for kind in selected):
@@ -22,13 +22,13 @@ def prepare_binary_rca_input(export, selected_types):
         raise ValueError("分析匯出缺少資料集或資料版本識別。")
 
     absence = _absence_interpretation(export, kinds)
-    used = [kind for kind in selected if absence[kind] == 0]
     insufficient = [
         {"type": kind, "reason": _reason(export, kind)}
         for kind in selected if absence[kind] == "unknown"
     ]
     pairs = {kind: _valid_pairs(binary["pairs"].get(kind, []), people, kind)
              for kind in selected}
+    used = [kind for kind in selected if absence[kind] == 0 or (include_partial_types and pairs[kind])]
     return {
         "format_version": 1,
         "dataset_id": export["dataset_id"],
@@ -63,13 +63,12 @@ def _absence_interpretation(export, kinds):
 
 
 def _affected(issues, kind):
-    for issue in issues:
-        if not isinstance(issue, dict) or "affects" not in issue:
-            return True
-        affected = issue["affects"]
-        if affected is None or not isinstance(affected, list) or kind in affected:
-            return True
-    return False
+    return any(issue_affects_type(issue, kind) for issue in issues)
+
+
+def issue_affects_type(issue, kind):
+    affected = issue.get("affects") if isinstance(issue, dict) else None
+    return not isinstance(affected, list) or kind in affected
 
 
 def _reason(export, kind):

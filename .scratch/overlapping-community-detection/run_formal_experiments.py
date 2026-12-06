@@ -59,6 +59,26 @@ def _replay_audit(client, base, record, destination, case):
     return audit
 
 
+def _write_event_input(destination, case, scenario, events):
+    label = "balanced-r3" if scenario == "balanced" else scenario
+    path = destination / "inputs" / f"{case}-{label}-events.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"observation_period": {"start_date": PERIOD[0], "end_date": PERIOD[1]},
+                                "coverage": "complete", "events": events},
+                               ensure_ascii=False, indent=2), encoding="utf-8")
+    return path.relative_to(ISSUES).as_posix()
+
+
+def _run_and_evaluate(client, base, payload, expected, destination, case):
+    record = _request(client, base + "/relationship-analysis/experiments", payload)
+    _replay_audit(client, base, record, destination, case)
+    evaluation = _request(client, f"{base}/relationship-analysis/experiments/{record['id']}/evaluation",
+                          {"expected_communities": expected}, 200)
+    (destination / f"{case}-{payload['mode']}-{record['id']}-evaluation.json").write_text(
+        json.dumps(evaluation, ensure_ascii=False, indent=2), encoding="utf-8")
+    return _save_record(record)
+
+
 def _run_case(client, identifier, expected, destination, case, scenarios=None):
     base = f"/api/datasets/{identifier}"
     validation = _request(client, base + "/validations", {})
@@ -83,28 +103,15 @@ def _run_case(client, identifier, expected, destination, case, scenarios=None):
     profiles = [("E1", [1.0], []), ("E2", THRESHOLDS, []), ("E3", THRESHOLDS, [])]
     profiles.extend((mode, THRESHOLDS, events)
                     for mode in ("E4", "E5") for events in scenarios.values())
-    event_files = []
-    for label, events in scenarios.items():
-        path = destination / "inputs" / f"{case}-{label}-events.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"observation_period": {"start_date": PERIOD[0], "end_date": PERIOD[1]},
-                                    "coverage": "complete", "events": events},
-                                   ensure_ascii=False, indent=2), encoding="utf-8")
-        event_files.append(str(path.relative_to(ISSUES)).replace("\\", "/"))
+    event_files = [_write_event_input(destination, case, label, events)
+                   for label, events in scenarios.items()]
     for mode, thresholds, events in profiles:
         payload = {"mode": mode, "data_version": version, "thresholds": thresholds,
                    "minimum_size": 3}
         if mode in {"E4", "E5"}:
             payload.update(events=events, start_date=PERIOD[0], end_date=PERIOD[1],
                            observation_coverage="complete")
-        record = _request(client, base + "/relationship-analysis/experiments", payload)
-        result_paths.append(_save_record(record))
-        _replay_audit(client, base, record, destination, case)
-        evaluation = _request(client, f"{base}/relationship-analysis/experiments/{record['id']}/evaluation",
-                              {"expected_communities": expected}, 200)
-        if mode in {"E1", "E2", "E3", "E4", "E5"}:
-            (destination / f"{case}-{mode}-{record['id']}-evaluation.json").write_text(
-                json.dumps(evaluation, ensure_ascii=False, indent=2), encoding="utf-8")
+        result_paths.append(_run_and_evaluate(client, base, payload, expected, destination, case))
     return {"records": result_paths, "event_files": event_files}
 
 
@@ -154,12 +161,13 @@ def main():
             manifest = {"thresholds": THRESHOLDS, "minimum_size": 3, "cases": []}
             for name, first_size, second_size, overlap, seed in cases:
                 identifier = f"formal{seed}"
-                expected, bridges, people = build_dataset(
+                expected, bridges = build_dataset(
                     store, identifier, [first_size, second_size], overlap, seed)
+                turtle = store.directory / f"{identifier}.ttl"
                 scenarios = {"assortative": build_events(expected, bridges, False),
-                             "balanced": build_balanced_events(people)}
+                             "balanced": build_balanced_events(turtle)}
                 (artifact_root / "inputs").mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(store.directory / f"{identifier}.ttl", artifact_root / "inputs" / f"{name}.ttl")
+                shutil.copyfile(turtle, artifact_root / "inputs" / f"{name}.ttl")
                 shutil.copyfile(store.directory / f"{identifier}.json", artifact_root / "inputs" / f"{name}.json")
                 paths = _run_case(client, identifier, expected, artifact_root, name, scenarios)
                 manifest["cases"].append({"name": name, "people": first_size + second_size - overlap,

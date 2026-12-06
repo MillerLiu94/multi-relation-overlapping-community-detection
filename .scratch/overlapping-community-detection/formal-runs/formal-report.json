@@ -410,13 +410,13 @@
         },
         {
           "mode": "E4",
-          "run_id": "a1ac88fbed694daf84a24bcddc758307",
+          "run_id": "06d3e727309e4b5697a1c0e337af595a",
           "status": "complete",
           "frequency_scenario": "balanced",
           "thresholds": [
             {
               "threshold": 0.2,
-              "retained_edge_count": 31,
+              "retained_edge_count": 32,
               "communities": [
                 [
                   "https://example.org/formal/812/person/000",
@@ -503,10 +503,10 @@
               ]
             }
           ],
-          "evaluation_file": "formal-runs/small-E4-a1ac88fbed694daf84a24bcddc758307-evaluation.json",
-          "replay_audit": "small-E4-a1ac88fbed694daf84a24bcddc758307-replay.json",
+          "evaluation_file": "formal-runs/small-E4-06d3e727309e4b5697a1c0e337af595a-evaluation.json",
+          "replay_audit": "small-E4-06d3e727309e4b5697a1c0e337af595a-replay.json",
           "event_files": [
-            "formal-runs/inputs/small-balanced-events.json"
+            "formal-runs/inputs/small-balanced-r3-events.json"
           ],
           "rca_candidate_count": 0
         },
@@ -546,13 +546,13 @@
         },
         {
           "mode": "E5",
-          "run_id": "c88bcc5862ca4684a8aadfcc71a7877d",
+          "run_id": "198126b78736473b8fe9dffdbfcb9792",
           "status": "complete",
           "frequency_scenario": "balanced",
           "thresholds": [
             {
               "threshold": 0.2,
-              "retained_edge_count": 31,
+              "retained_edge_count": 32,
               "communities": []
             },
             {
@@ -571,17 +571,17 @@
               "communities": []
             }
           ],
-          "evaluation_file": "formal-runs/small-E5-c88bcc5862ca4684a8aadfcc71a7877d-evaluation.json",
-          "replay_audit": "small-E5-c88bcc5862ca4684a8aadfcc71a7877d-replay.json",
+          "evaluation_file": "formal-runs/small-E5-198126b78736473b8fe9dffdbfcb9792-evaluation.json",
+          "replay_audit": "small-E5-198126b78736473b8fe9dffdbfcb9792-replay.json",
           "event_files": [
-            "formal-runs/inputs/small-balanced-events.json"
+            "formal-runs/inputs/small-balanced-r3-events.json"
           ],
           "rca_candidate_count": 0
         }
       ],
       "event_files": [
         "formal-runs/inputs/small-assortative-events.json",
-        "formal-runs/inputs/small-balanced-events.json"
+        "formal-runs/inputs/small-balanced-r3-events.json"
       ]
     },
     {
@@ -1214,7 +1214,7 @@
         },
         {
           "mode": "E4",
-          "run_id": "570687e5e89a49409105b460982d2837",
+          "run_id": "b7f46e3d58c6498ea970068463b2f522",
           "status": "complete",
           "frequency_scenario": "balanced",
           "thresholds": [
@@ -1387,10 +1387,10 @@
               ]
             }
           ],
-          "evaluation_file": "formal-runs/medium-E4-570687e5e89a49409105b460982d2837-evaluation.json",
-          "replay_audit": "medium-E4-570687e5e89a49409105b460982d2837-replay.json",
+          "evaluation_file": "formal-runs/medium-E4-b7f46e3d58c6498ea970068463b2f522-evaluation.json",
+          "replay_audit": "medium-E4-b7f46e3d58c6498ea970068463b2f522-replay.json",
           "event_files": [
-            "formal-runs/inputs/medium-balanced-events.json"
+            "formal-runs/inputs/medium-balanced-r3-events.json"
           ],
           "rca_candidate_count": 0
         },
@@ -1430,7 +1430,7 @@
         },
         {
           "mode": "E5",
-          "run_id": "0e50ba1fb78f4ed4ae066c28110bcfd0",
+          "run_id": "633ddbe4d11e4adcba6a899e02384d9f",
           "status": "complete",
           "frequency_scenario": "balanced",
           "thresholds": [
@@ -1455,17 +1455,17 @@
               "communities": []
             }
           ],
-          "evaluation_file": "formal-runs/medium-E5-0e50ba1fb78f4ed4ae066c28110bcfd0-evaluation.json",
-          "replay_audit": "medium-E5-0e50ba1fb78f4ed4ae066c28110bcfd0-replay.json",
+          "evaluation_file": "formal-runs/medium-E5-633ddbe4d11e4adcba6a899e02384d9f-evaluation.json",
+          "replay_audit": "medium-E5-633ddbe4d11e4adcba6a899e02384d9f-replay.json",
           "event_files": [
-            "formal-runs/inputs/medium-balanced-events.json"
+            "formal-runs/inputs/medium-balanced-r3-events.json"
           ],
           "rca_candidate_count": 0
         }
       ],
       "event_files": [
         "formal-runs/inputs/medium-assortative-events.json",
-        "formal-runs/inputs/medium-balanced-events.json"
+        "formal-runs/inputs/medium-balanced-r3-events.json"
       ]
     },
     {
@@ -2320,7 +2320,7 @@
         },
         {
           "mode": "E4",
-          "run_id": "e94249d398e04a739cace9c1506bd3ce",
+          "run_id": "5978e781c49e4d8488bff67c36285853",
           "status": "complete",
           "frequency_scenario": "balanced",
           "thresholds": [
@@ -2565,10 +2565,10 @@
               ]
             }
           ],
-          "evaluation_file": "formal-runs/large-E4-e94249d398e04a739cace9c1506bd3ce-evaluation.json",
-          "replay_audit": "large-E4-e94249d398e04a739cace9c1506bd3ce-replay.json",
+          "evaluation_file": "formal-runs/large-E4-5978e781c49e4d8488bff67c36285853-evaluation.json",
+          "replay_audit": "large-E4-5978e781c49e4d8488bff67c36285853-replay.json",
           "event_files": [
-            "formal-runs/inputs/large-balanced-events.json"
+            "formal-runs/inputs/large-balanced-r3-events.json"
           ],
           "rca_candidate_count": 0
         },
@@ -2608,7 +2608,7 @@
         },
         {
           "mode": "E5",
-          "run_id": "a7f8131eb0924bd0844987993c826bea",
+          "run_id": "ae7c2d03211a431ab2d1760ff4852477",
           "status": "complete",
           "frequency_scenario": "balanced",
           "thresholds": [
@@ -2633,17 +2633,17 @@
               "communities": []
             }
           ],
-          "evaluation_file": "formal-runs/large-E5-a7f8131eb0924bd0844987993c826bea-evaluation.json",
-          "replay_audit": "large-E5-a7f8131eb0924bd0844987993c826bea-replay.json",
+          "evaluation_file": "formal-runs/large-E5-ae7c2d03211a431ab2d1760ff4852477-evaluation.json",
+          "replay_audit": "large-E5-ae7c2d03211a431ab2d1760ff4852477-replay.json",
           "event_files": [
-            "formal-runs/inputs/large-balanced-events.json"
+            "formal-runs/inputs/large-balanced-r3-events.json"
           ],
           "rca_candidate_count": 0
         }
       ],
       "event_files": [
         "formal-runs/inputs/large-assortative-events.json",
-        "formal-runs/inputs/large-balanced-events.json"
+        "formal-runs/inputs/large-balanced-r3-events.json"
       ]
     }
   ]

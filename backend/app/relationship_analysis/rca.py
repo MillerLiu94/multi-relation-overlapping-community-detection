@@ -38,21 +38,27 @@ def run_rca(store, dataset_id, selected_types, minimum_size, data_version=None,
     if set(handoff["binary_relations"]["people"]) != set(identities) or initial_people != set(identities):
         raise ValueError("人物形式脈絡、初始概念格與配對交接的人物 URI 不一致。")
 
-    relation_attributes = _relation_attributes(initial_concepts, handoff)
-    augmented = _augment(people, relation_attributes)
-    scaled = build(augmented)
-    candidate_concepts = _candidates(
-        scaled["concepts"], relation_attributes, len(identities), minimum_size)
     return {
         "dataset_id": dataset_id, "data_version": version,
         "initial_lattice_id": initial_id,
-        "selected_types": handoff["selected_types"], "used_types": handoff["used_types"],
-        "insufficient_types": handoff["insufficient_types"],
-        "binary_relations": handoff["binary_relations"],
+        "selected_types": handoff["selected_types"],
         "minimum_size": minimum_size,
         "initial_concepts": initial_concepts,
+        **scale_rca(people, initial_concepts, handoff, minimum_size),
+    }
+
+
+def scale_rca(table, initial_concepts, handoff, minimum_size):
+    relation_attributes = _relation_attributes(initial_concepts, handoff)
+    scaled_concepts = build(_augment(table, relation_attributes))["concepts"]
+    candidate_concepts = _candidates(
+        scaled_concepts, relation_attributes, len(table.row_entities), minimum_size)
+    return {
+        "used_types": handoff["used_types"],
+        "insufficient_types": handoff["insufficient_types"],
+        "binary_relations": handoff["binary_relations"],
         "relation_attributes": relation_attributes,
-        "scaled_concepts": scaled["concepts"],
+        "scaled_concepts": scaled_concepts,
         "candidates": [item for item in candidate_concepts if item["eligible"]],
         "excluded_concepts": [item for item in candidate_concepts if not item["eligible"]],
     }

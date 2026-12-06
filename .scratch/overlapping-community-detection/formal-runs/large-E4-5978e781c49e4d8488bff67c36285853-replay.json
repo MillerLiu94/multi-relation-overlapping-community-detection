@@ -1,0 +1,10 @@
+{
+  "run_id": "5978e781c49e4d8488bff67c36285853",
+  "replay_id": "b85a3aa7d67f4f6aa8e275e1becbb306",
+  "mode": "E4",
+  "checks": {
+    "config": true,
+    "results": true
+  },
+  "passed": true
+}

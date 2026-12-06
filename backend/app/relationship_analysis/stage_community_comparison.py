@@ -7,9 +7,10 @@ from ..formal_contexts.tables import convert_dataset
 from ..lattices.service import build
 from ..ontology import inference_jobs
 from .catalog import RELATION_TYPES
+from .distance import reciprocal_weighted_distance, symmetric_distance_matrix
 from .maximal_cliques import cluster_distances
-from .rca import _augment, _candidates, _relation_attributes
-from .rca_input import prepare_binary_rca_input
+from .rca import scale_rca
+from .rca_input import issue_affects_type, prepare_binary_rca_input
 from .stage_evidence import STAGES, StageEvidence, job_people
 from .stage_weights import stage_weights
 from .weights import EXAMPLE
@@ -26,13 +27,7 @@ def _context_rows(table):
     ]}
 
 
-def _affected(issue, kind):
-    affects = issue.get("affects")
-    return affects is None or not isinstance(affects, list) or kind in affects
-
-
-def _relation_state(relation, coverage, issues, kind):
-    relevant = [item for item in issues if _affected(item, kind)]
+def _relation_state(relation, coverage, issue):
     fact_state = relation["fact_status"]
     if relation["counted"]:
         status, reason = "established", None
@@ -40,8 +35,8 @@ def _relation_state(relation, coverage, issues, kind):
         status, reason = "unknown", "已有關係事實未通過證據驗證。"
     elif coverage != "complete":
         status, reason = "unknown", f"關係涵蓋狀態為 {coverage}；未列配對不可判為不成立。"
-    elif relevant:
-        status, reason = "unknown", relevant[0]["message"]
+    elif issue is not None:
+        status, reason = "unknown", issue["message"]
     else:
         status, reason = "not_established", None
     evidence = {"facts": relation["facts"], "supporting_facts": relation["supporting_facts"]}
@@ -51,8 +46,9 @@ def _relation_state(relation, coverage, issues, kind):
 
 def _stage_pairs(people, rows, coverage, issues, weights):
     by_pair = {tuple(row["people"]): row for row in rows}
-    results, matrix, missing = [], [[None] * len(people) for _ in people], []
-    positions = {person: index for index, person in enumerate(people)}
+    first_issue = {kind: next((item for item in issues if issue_affects_type(item, kind)), None)
+                   for kind in RELATION_TYPES}
+    results, missing = [], []
     binary_pairs = {kind: [] for kind in RELATION_TYPES}
     for pair in combinations_with_replacement(people, 2):
         facts = by_pair.get(pair, {})
@@ -60,7 +56,7 @@ def _stage_pairs(people, rows, coverage, issues, weights):
             facts.get("relationships", {}).get(kind, {
                 "fact_status": "not_acquired", "counted": False, "weight": 0,
                 "facts": [], "supporting_facts": [],
-            }), coverage[kind], issues, kind) for kind in RELATION_TYPES}
+            }), coverage[kind], first_issue[kind]) for kind in RELATION_TYPES}
         if pair[0] == pair[1]:
             status, distance = "self", 0
         else:
@@ -76,32 +72,10 @@ def _stage_pairs(people, rows, coverage, issues, weights):
                 status, distance = "no_direct_relationship", "infinity"
             else:
                 status = "calculated"
-                distance = 1 / sum(weights[kind] for kind in established)
+                distance = reciprocal_weighted_distance([(weights[kind], 1) for kind in established])
         results.append({"people": list(pair), "status": status, "distance": distance,
                         "relationships": relations})
-        i, j = positions[pair[0]], positions[pair[1]]
-        matrix[i][j] = matrix[j][i] = distance
-    return results, matrix, missing, binary_pairs
-
-
-def _rca(initial_table, initial_concepts, people, dataset_id, data_version,
-         coverage, issues, pairs):
-    absence = {kind: (0 if coverage[kind] == "complete"
-                      and not any(_affected(issue, kind) for issue in issues)
-                      else "unknown") for kind in RELATION_TYPES}
-    export = {"dataset_id": dataset_id, "data_version": data_version,
-              "coverage": coverage, "issues": issues, "absence_interpretation": absence,
-              "binary_relations": {"people": people, "pairs": pairs}}
-    handoff = prepare_binary_rca_input(export, SELECTED_TYPES)
-    attributes = _relation_attributes(initial_concepts, handoff)
-    scaled = build(_augment(initial_table, attributes))["concepts"]
-    candidates = _candidates(scaled, attributes, len(people), MINIMUM_SIZE)
-    return {"used_types": handoff["used_types"],
-            "insufficient_types": handoff["insufficient_types"],
-            "binary_relations": handoff["binary_relations"],
-            "relation_attributes": attributes, "scaled_concepts": scaled,
-            "candidates": [item for item in candidates if item["eligible"]],
-            "excluded_concepts": [item for item in candidates if not item["eligible"]]}
+    return results, missing, binary_pairs
 
 
 def stage_community_comparison(store, dataset_id, job_id, stages=None):
@@ -139,22 +113,27 @@ def stage_community_comparison(store, dataset_id, job_id, stages=None):
     stages_out = []
     for stage in ordered:
         summary = summaries[stage]
-        rows, matrix, missing, pairs = _stage_pairs(
+        rows, missing, pairs = _stage_pairs(
             people, summary["_all_pairs"], summary["coverage"], summary["issues"],
             summary["weight_profile"]["weights"])
+        matrix = symmetric_distance_matrix(people, rows)
         edges, communities, overlapping = cluster_distances(
             people, matrix, THRESHOLD, MINIMUM_SIZE, missing)
-        rca = _rca(base_table, initial_concepts, people, dataset_id, job["data_version"],
-                   summary["coverage"], summary["issues"], pairs)
+        handoff = prepare_binary_rca_input({
+            "dataset_id": dataset_id, "data_version": job["data_version"],
+            "coverage": summary["coverage"], "issues": summary["issues"],
+            "binary_relations": {"people": people, "pairs": pairs},
+        }, SELECTED_TYPES, include_partial_types=True)
+        rca = scale_rca(base_table, initial_concepts, handoff, MINIMUM_SIZE)
         stages_out.append({
             "stage": stage, "fact_state": "available", "coverage": summary["coverage"],
             "coverage_complete": all(value == "complete" for value in summary["coverage"].values()),
             "analysis_status": "insufficient_data" if missing else "complete",
             "issues": summary["issues"], "person_context": _context_rows(tables[stage]),
             "fact_counts": {kind: len(pairs[kind]) for kind in RELATION_TYPES},
-            "empty_valid_types": [kind for kind in RELATION_TYPES
-                                  if not pairs[kind] and summary["coverage"][kind] == "complete"
-                                  and not any(_affected(issue, kind) for issue in summary["issues"])],
+            "empty_valid_types": [kind for kind, absence in
+                                  handoff["binary_relations"]["absence_interpretation"].items()
+                                  if not pairs[kind] and absence == 0],
             "pair_results": rows, "missing": missing, "distance_matrix": matrix,
             "retained_edge_count": edges, "communities": communities,
             "overlapping_members": overlapping, "rca": rca,
