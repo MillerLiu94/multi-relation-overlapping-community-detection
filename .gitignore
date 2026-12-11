@@ -1,5 +1,7 @@
 frontend/node_modules/
 frontend/dist/
+frontend/.tmp-*.mjs
+.oil-ui/
 backend/**/__pycache__/
 backend/data/datasets/
 data/datasets/relationship-weights/
