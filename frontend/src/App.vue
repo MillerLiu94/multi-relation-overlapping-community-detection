@@ -1,10 +1,11 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Files, Fold, Expand, Plus, Refresh } from '@element-plus/icons-vue'
+import { Files, Plus, Refresh } from '@element-plus/icons-vue'
 import logo from './assets/research-logo.webp'
 import GenerationForm from './components/GenerationForm.vue'
 import DatasetLibrary from './components/DatasetLibrary.vue'
+import DatasetMenu from './components/DatasetMenu.vue'
 import DatasetBrowser from './components/DatasetBrowser.vue'
 import InferencePanel from './components/InferencePanel.vue'
 import { errorMessage } from './api'
@@ -15,8 +16,7 @@ const datasets = useDatasets()
 const loading = ref(false)
 const deleting = ref(false)
 const selectedDatasetIds = ref([])
-const desktop = window.matchMedia('(min-width: 761px)')
-const libraryVisible = ref(desktop.matches)
+const managerVisible = ref(false)
 const generatorVisible = ref(false)
 const loadError = ref('')
 
@@ -46,8 +46,12 @@ async function open(id) {
 }
 
 function selectDataset(id) {
-  if (!desktop.matches) libraryVisible.value = false
   return open(id)
+}
+
+function openFromManager(id) {
+  managerVisible.value = false
+  return selectDataset(id)
 }
 
 async function created(item) {
@@ -86,42 +90,48 @@ onMounted(refresh)
     <div class="workbench-bar">
       <img class="research-logo" :src="logo" alt="多元關係之重疊社群發現" width="1914" height="822">
       <div class="workbench-actions">
-        <el-button :icon="libraryVisible ? Fold : Expand" :aria-expanded="libraryVisible"
-          aria-controls="dataset-library" @click="libraryVisible = !libraryVisible">資料集庫</el-button>
-        <el-button type="primary" :icon="Plus" :disabled="loading || deleting"
-          @click="generatorVisible = true">建立資料集</el-button>
+        <DatasetMenu :items="datasets.items" :active-id="datasets.selected" :loading="loading"
+          @open="selectDataset" @refresh="refresh" @manage="managerVisible = true"
+          @create="generatorVisible = true" />
       </div>
     </div>
   </header>
 
   <div class="app-shell">
-    <div class="workspace" :class="{ 'workspace-expanded': libraryVisible }">
-      <aside v-show="libraryVisible" id="dataset-library" aria-label="資料集庫">
-        <DatasetLibrary :items="datasets.items" :active-id="datasets.selected"
-          v-model:selected-ids="selectedDatasetIds" :loading="loading" :deleting="deleting"
-          @refresh="refresh" @open="selectDataset" @remove-selected="deleteSelected" />
-      </aside>
-
-      <main class="content" v-loading="loading" :aria-busy="loading">
-        <div v-if="loadError" class="workspace-error">
-          <el-alert :title="loadError" type="error" :closable="false" show-icon />
-          <el-button :icon="Refresh" @click="refresh">重新載入</el-button>
-          <InferencePanel v-if="datasets.selected" :key="datasets.selected" :id="datasets.selected" />
-        </div>
-        <DatasetBrowser v-if="datasets.detail && datasets.tables && datasets.graph"
-          :key="datasets.detail.id" :dataset="datasets.detail" :tables="datasets.tables" :graph="datasets.graph" />
-        <div v-else class="empty-workspace">
-          <el-empty v-if="!loading && !loadError" :image-size="76">
-            <template #image><el-icon :size="36" aria-hidden="true"><Files /></el-icon></template>
-            <template #description>
-              <h1>尚未建立資料集</h1>
-              <p>建立資料集後，即可在這裡瀏覽資料與分析結果。</p>
-            </template>
-          </el-empty>
-        </div>
-      </main>
-    </div>
+    <main class="content" v-loading="loading" :aria-busy="loading">
+      <div v-if="loadError" class="workspace-error">
+        <el-alert :title="loadError" type="error" :closable="false" show-icon />
+        <el-button :icon="Refresh" @click="refresh">重新載入</el-button>
+        <InferencePanel v-if="datasets.selected" :key="datasets.selected" :id="datasets.selected" />
+      </div>
+      <DatasetBrowser v-if="datasets.detail && datasets.tables && datasets.graph"
+        :key="datasets.detail.id" :dataset="datasets.detail" :tables="datasets.tables" :graph="datasets.graph" />
+      <div v-else class="empty-workspace">
+        <el-empty v-if="!loading && !loadError" :image-size="76">
+          <template #image><el-icon :size="36" aria-hidden="true"><Files /></el-icon></template>
+          <template #description>
+            <h1>尚未建立資料集</h1>
+            <p>建立資料集後，即可在這裡瀏覽資料與分析結果。</p>
+            <el-button class="empty-create" type="primary" :icon="Plus"
+              @click="generatorVisible = true">建立資料集</el-button>
+          </template>
+        </el-empty>
+      </div>
+    </main>
   </div>
+
+  <el-dialog v-model="managerVisible" width="min(600px, 100vw)" class="dataset-manager-dialog"
+    destroy-on-close @closed="selectedDatasetIds = []">
+    <template #header>
+      <div class="manager-head">
+        <h2>資料集庫</h2>
+        <el-button text :icon="Refresh" :disabled="loading || deleting" @click="refresh">重新整理</el-button>
+      </div>
+    </template>
+    <DatasetLibrary compact manage-on-open :items="datasets.items" :active-id="datasets.selected"
+      v-model:selected-ids="selectedDatasetIds" :loading="loading" :deleting="deleting"
+      @refresh="refresh" @open="openFromManager" @remove-selected="deleteSelected" />
+  </el-dialog>
 
   <el-drawer v-model="generatorVisible" title="建立資料集" size="min(560px, 100vw)" class="generator-drawer">
     <GenerationForm @created="created" />

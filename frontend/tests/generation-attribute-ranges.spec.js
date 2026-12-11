@@ -7,7 +7,8 @@ const fields = [
 
 test('attribute inputs retain their defaults and limit both ends to candidate capacity', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '建立資料集' }).click()
+  await page.getByRole('button', { name: '資料集庫' }).click()
+  await page.getByTestId('create-dataset').click()
   await page.getByRole('button', { name: '進階設定' }).click()
   for (const [index, [, capacity, maximum]] of fields.entries()) {
     const inputs = page.locator('.range-row').nth(index).getByRole('spinbutton')
@@ -32,7 +33,8 @@ test('each attribute explains reversed or missing bounds and prevents submission
     if (request.method() === 'POST' && request.url().endsWith('/api/datasets')) submissions += 1
   })
   await page.goto('/')
-  await page.getByRole('button', { name: '建立資料集' }).click()
+  await page.getByRole('button', { name: '資料集庫' }).click()
+  await page.getByTestId('create-dataset').click()
   await page.getByRole('button', { name: '進階設定' }).click()
   const submit = page.getByRole('button', { name: '生成並保存小型資料集' })
   for (const [index, [label, , maximum]] of fields.entries()) {
@@ -55,7 +57,8 @@ test('each attribute explains reversed or missing bounds and prevents submission
 
 test('all six zero ranges survive generation, saving, and browser reload', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '建立資料集' }).click()
+  await page.getByRole('button', { name: '資料集庫' }).click()
+  await page.getByTestId('create-dataset').click()
   await page.getByRole('button', { name: '進階設定' }).click()
   for (const [label] of fields) {
     await page.getByRole('spinbutton', { name: label + '最小值', exact: true }).fill('0')

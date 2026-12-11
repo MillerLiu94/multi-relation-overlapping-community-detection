@@ -7,6 +7,10 @@ const props = defineProps({
   relation: { type: Boolean, default: false },
   previousTable: { type: Object, default: null },
 })
+const emit = defineEmits(['select'])
+const activeIndex = ref(-1)
+const selectRow = row => { activeIndex.value = row.index; emit('select', row) }
+const rowClass = ({ row }) => row.index === activeIndex.value ? 'row-selected' : ''
 const reversed = ref(false)
 const rowSearch = ref('')
 const columnSearch = ref('')
@@ -39,11 +43,12 @@ const changeClass = (row, column) => {
       <el-button v-if="relation" @click="reversed = !reversed">切換方向</el-button>
     </div>
     <div class="matrix-wrap">
-      <el-table :data="visibleRows" border size="small" height="430">
-        <el-table-column :label="reversed ? columnAxis : rowAxis" fixed="left" min-width="200">
+      <el-table :data="visibleRows" border size="small" height="430" class="matrix-table"
+        :row-class-name="rowClass" @row-click="selectRow">
+        <el-table-column :label="reversed ? columnAxis : rowAxis" fixed="left" min-width="170">
           <template #default="scope"><EntityLabel :item="scope.row" /></template>
         </el-table-column>
-        <el-table-column v-for="column in visibleColumns" :key="column.uri || column.label" min-width="160" align="center">
+        <el-table-column v-for="column in visibleColumns" :key="column.uri || column.label" min-width="120" align="center">
           <template #header><EntityLabel :item="column" /></template>
           <template #default="scope"><span :class="[cell(scope.row.index, column.index) ? 'cell-one' : 'cell-zero', changeClass(scope.row.index, column.index)]">{{ cell(scope.row.index, column.index) }}</span></template>
         </el-table-column>

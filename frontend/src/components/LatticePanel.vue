@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, onUnmounted } from 'vue'
 import { createLattices, readLattices, readValidations, readJobs, cancelJob, errorMessage } from '../api'
+import SectionHeader from './SectionHeader.vue'
 import './lattice-panel.css'
 import LatticeResults from './LatticeResults.vue'
 const props = defineProps({ id: { type: String, required: true } })
@@ -41,16 +42,16 @@ watch(() => props.id, load, { immediate: true })
 </script>
 <template>
   <section class="lattice-panel">
-    <div class="lattice-header">
-      <div class="lattice-heading">
-        <h2>初始概念格</h2>
+    <SectionHeader title="初始概念格" description="請先通過目前版本的資料檢查，再啟動計算。">
+      <template #status>
         <el-tag v-if="error" type="danger" size="small" effect="light">讀取失敗</el-tag>
         <el-tag v-else-if="result" :type="result.version === currentVersion ? 'success' : 'warning'" size="small" effect="light">{{ result.version === currentVersion ? '已有結果' : '舊版本結果' }}</el-tag>
         <el-tag v-else type="info" size="small" effect="light">尚無結果</el-tag>
-      </div>
-    </div>
-    <p class="lattice-hint">請先通過目前版本的資料檢查，再啟動計算。</p>
-    <el-button type="primary" :loading="busy" :disabled="['waiting', 'running'].includes(job?.status)" @click="run">建立初始概念格</el-button>
+      </template>
+      <template #actions>
+        <el-button type="primary" :loading="busy" :disabled="['waiting', 'running'].includes(job?.status)" @click="run">建立初始概念格</el-button>
+      </template>
+    </SectionHeader>
     <div v-if="job" aria-live="polite">
       <p>工作狀態：{{ stages[job.stage] || job.stage }} · 建立時間：{{ new Date(job.created_at).toLocaleString('zh-TW') }}</p>
       <p v-if="job.started_at">開始時間：{{ new Date(job.started_at).toLocaleString('zh-TW') }}</p>

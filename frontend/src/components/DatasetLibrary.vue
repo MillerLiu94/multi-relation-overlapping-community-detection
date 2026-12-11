@@ -10,11 +10,18 @@ const props = defineProps({
   selectedIds: { type: Array, required: true },
   loading: { type: Boolean, default: false },
   deleting: { type: Boolean, default: false },
+  compact: { type: Boolean, default: false },
+  manageOnOpen: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:selectedIds', 'refresh', 'open', 'remove-selected'])
-const managing = ref(false)
+const managing = ref(props.manageOnOpen)
 const busy = computed(() => props.loading || props.deleting)
 const allSelected = computed(() => props.items.length > 0 && props.items.every(item => props.selectedIds.includes(item.id)))
+const dateLabel = value => {
+  const date = new Date(value)
+  const pad = number => String(number).padStart(2, '0')
+  return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
 
 function toggleManagement() {
   managing.value = !managing.value
@@ -43,8 +50,9 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <section class="dataset-list panel" aria-labelledby="library-heading">
-    <div class="library-heading">
+  <section class="dataset-list" :class="{ panel: !compact, 'compact-list': compact }"
+    :aria-labelledby="compact ? undefined : 'library-heading'" :aria-label="compact ? '資料集庫' : undefined">
+    <div v-if="!compact" class="library-heading">
       <h2 id="library-heading">已保存資料集 <span>{{ items.length }}</span></h2>
       <el-button text :icon="Refresh" aria-label="重新整理資料集"
         :disabled="busy" @click="emit('refresh')" />
@@ -72,7 +80,7 @@ async function confirmDelete() {
           <el-icon class="dataset-icon" aria-hidden="true"><Document /></el-icon>
           <span class="dataset-meta">
             <strong>{{ item.config.students }} 學生 · {{ item.config.teachers }} 教師</strong>
-            <small>{{ new Date(item.created_at).toLocaleString('zh-TW') }}</small>
+            <small>{{ dateLabel(item.created_at) }} · seed {{ item.config.seed ?? '—' }}</small>
           </span>
           <el-icon v-if="activeId === item.id" aria-hidden="true"><Check /></el-icon>
         </el-button>

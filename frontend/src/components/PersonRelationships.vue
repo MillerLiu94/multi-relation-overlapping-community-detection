@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { errorMessage, readPersonRelationships } from '../api'
+import SectionHeader from './SectionHeader.vue'
 
 const PAGE_SIZE = 25
 const BLOOD_RELATION_ID = 'https://example.org/national-science/bloodRelatedTo'
@@ -89,10 +90,11 @@ watch([searchQuery, selectedTypeId], () => { currentPage.value = 1 })
 
 <template>
   <section aria-label="人物間關係" v-loading="loading">
-    <div class="relationship-heading">
-      <div><h3>人物間關係</h3><p>依選課與社團資料推導共同關係。</p></div>
-      <el-button :loading="loading" @click="refreshLatest">重新計算</el-button>
-    </div>
+    <SectionHeader title="人物間關係" description="依選課與社團資料推導共同關係。">
+      <template #actions>
+        <el-button :loading="loading" @click="refreshLatest">重新計算</el-button>
+      </template>
+    </SectionHeader>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <template v-if="result">
       <div class="relationship-controls">
@@ -160,9 +162,6 @@ watch([searchQuery, selectedTypeId], () => { currentPage.value = 1 })
 </template>
 
 <style scoped>
-.relationship-heading { display: flex; justify-content: space-between; align-items: start; gap: 1rem; flex-wrap: wrap; }
-.relationship-heading h3 { margin: 0 0 .5rem; }
-.relationship-heading p { margin: 0; }
 .relationship-provenance { margin: .25rem 0 .75rem; color: var(--el-text-color-secondary); font-size: var(--text-sm); }
 .relationship-provenance summary { width: fit-content; cursor: pointer; }
 .relationship-provenance p { margin: .5rem 0; overflow-wrap: anywhere; }

@@ -1,6 +1,6 @@
 <script setup>
-import { ref } from 'vue'
-import { Collection, Connection, CircleCheck, Grid, Clock } from '@element-plus/icons-vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Clock, Collection, Connection, Cpu, DocumentChecked, Grid, Share } from '@element-plus/icons-vue'
 import BinaryTable from './BinaryTable.vue'
 import EntityBrowser from './EntityBrowser.vue'
 import RelationshipGraph from './RelationshipGraph.vue'
@@ -10,120 +10,145 @@ import ValidationPanel from './ValidationPanel.vue'
 import LatticePanel from './LatticePanel.vue'
 import HistoryPanel from './HistoryPanel.vue'
 import InferencePanel from './InferencePanel.vue'
+import WorkbenchRail from './WorkbenchRail.vue'
+import DatasetInspector from './DatasetInspector.vue'
+import ConceptLatticeIcon from './ConceptLatticeIcon.vue'
+import InteractionGraphIcon from './InteractionGraphIcon.vue'
+import './workbench.css'
 
-defineProps({
+const props = defineProps({
   dataset: { type: Object, required: true },
   tables: { type: Object, required: true },
   graph: { type: Object, required: true },
 })
 
-const section = ref('data')
-const dataTab = ref('entities')
+const section = ref('entities')
 const tableTab = ref('people')
-const analysisTab = ref('person-relations')
 const graphSelection = ref(null)
-const entityNames = { person: '人物', course: '課程', community: '社團' }
-const tableSettings = {
-  people: { title: '人物形式脈絡', row: '人物', column: '屬性' },
-  courses: { title: '課程形式脈絡', row: '課程', column: '屬性' },
-  communities: { title: '社團形式脈絡', row: '社團', column: '屬性' },
-  enrollment: { title: '選修關係', row: '人物', column: '課程', relation: true },
-  teaching: { title: '教授關係', row: '人物', column: '課程', relation: true },
-  membership: { title: '社團參與關係', row: '人物', column: '社團', relation: true },
-}
+const tableSelection = ref(null)
+const entitySelection = ref(null)
+const inspectorOpen = ref(true)
+const inspectorSections = ['entities', 'tables', 'graph']
+const wide = ref(window.matchMedia('(min-width: 1101px)').matches)
+const media = window.matchMedia('(min-width: 1101px)')
+const syncWide = event => { wide.value = event.matches }
+onMounted(() => media.addEventListener('change', syncWide))
+onBeforeUnmount(() => media.removeEventListener('change', syncWide))
 
-function showTables() {
-  section.value = 'data'
-  dataTab.value = 'tables'
+const sections = [
+  { key: 'entities', label: '實體瀏覽', short: '實體', icon: Collection },
+  { key: 'tables', label: '六張二元表', short: '二元表', icon: Grid },
+  { key: 'person-relations', label: '人物間關係', short: '人物關係', icon: Connection },
+  { key: 'relationship-analysis', label: '多重關係分析', short: '多重關係', icon: Share },
+  { key: 'graph', label: '互動關係圖', short: '互動圖', icon: InteractionGraphIcon },
+  { key: 'validation', label: '資料檢查', short: '檢查', icon: DocumentChecked, separated: true },
+  { key: 'inference', label: 'RDFS 推論', short: '推論', icon: Cpu },
+  { key: 'lattice', label: '初始概念格', short: '概念格', icon: ConceptLatticeIcon },
+  { key: 'history', label: '版本歷史', short: '歷史', icon: Clock },
+]
+const tableSettings = {
+  people: { title: '人物形式脈絡', row: '人物', column: '屬性', rowType: 'person' },
+  courses: { title: '課程形式脈絡', row: '課程', column: '屬性', rowType: 'course' },
+  communities: { title: '社團形式脈絡', row: '社團', column: '屬性', rowType: 'community' },
+  enrollment: { title: '選修關係', row: '人物', column: '課程', relation: true, rowType: 'person' },
+  teaching: { title: '教授關係', row: '人物', column: '課程', relation: true, rowType: 'person' },
+  membership: { title: '社團參與關係', row: '人物', column: '社團', relation: true, rowType: 'person' },
 }
+const counts = computed(() => {
+  const totals = { person: 0, course: 0, community: 0 }
+  for (const entity of props.dataset.entities) totals[entity.type] += 1
+  return totals
+})
+const showInspector = computed(() => wide.value && inspectorOpen.value
+  && inspectorSections.includes(section.value))
+const selection = computed(() => {
+  if (section.value === 'graph') return graphSelection.value
+  if (section.value === 'tables') return tableSelection.value
+  if (section.value === 'entities') return entitySelection.value
+  return null
+})
+
+function selectEntity(item) {
+  entitySelection.value = item
+  inspectorOpen.value = true
+}
+function selectTableRow(row) {
+  const settings = tableSettings[tableTab.value]
+  const entity = props.dataset.entities.find(item => item.label === row.label)
+  tableSelection.value = entity || { label: row.label, type: settings.rowType, properties: {} }
+  inspectorOpen.value = true
+}
+function selectGraphEntity(entity) {
+  graphSelection.value = entity
+  if (entity) inspectorOpen.value = true
+}
+function openTables() {
+  tableTab.value = 'people'
+  section.value = 'tables'
+}
+watch(section, value => { inspectorOpen.value = value === 'entities' })
 </script>
 
 <template>
-  <el-card class="panel browse-panel" shadow="never">
-    <template #header>
-      <div class="dataset-title">
-        <div>
-          <h1>資料集檢視</h1>
-          <p>資料集 {{ dataset.id.slice(0, 8) }}</p>
+  <div class="workbench">
+    <header class="dataset-bar">
+      <div class="dataset-identity">
+        <span class="eyebrow">Research dataset</span>
+        <div class="identity-line">
+          <h1>合成資料集 <span class="dataset-hash">#{{ dataset.id.slice(0, 4) }}</span></h1>
+          <span class="dataset-code">資料集 {{ dataset.id.slice(0, 8) }}</span>
         </div>
-        <el-tag v-if="dataset.generator_version" type="info" effect="plain">
-          生成器 {{ dataset.generator_version }}
-        </el-tag>
+        <p class="dataset-meta">
+          生成器 {{ dataset.generator_version || '未記錄' }} · seed {{ dataset.config?.seed ?? '—' }} · {{ dataset.entities.length }} 個實體
+        </p>
       </div>
-    </template>
+      <div class="dataset-bar-side">
+        <div class="dataset-chips" aria-label="資料集規模">
+          <span><b>{{ counts.person }}</b>人物</span>
+          <span><b>{{ counts.course }}</b>課程</span>
+          <span><b>{{ counts.community }}</b>社團</span>
+          <span><b>{{ graph.edges.length }}</b>關係</span>
+        </div>
+        <button type="button" class="inspector-toggle" v-if="inspectorSections.includes(section)"
+          :aria-expanded="showInspector" @click="inspectorOpen = !inspectorOpen">
+          {{ showInspector ? '收合檢視器' : '開啟檢視器' }}
+        </button>
+      </div>
+    </header>
 
-    <el-tabs v-model="section" class="workbench-tabs">
-      <el-tab-pane name="data">
-        <template #label><el-icon aria-hidden="true"><Collection /></el-icon>資料瀏覽</template>
-        <el-tabs v-model="dataTab" class="view-tabs">
-          <el-tab-pane label="實體瀏覽" name="entities">
-            <EntityBrowser :entities="dataset.entities" />
-          </el-tab-pane>
-          <el-tab-pane label="六張二元表" name="tables" lazy>
-            <el-tabs v-model="tableTab" type="card">
-              <el-tab-pane v-for="(settings, key) in tableSettings" :key="key"
-                :label="settings.title" :name="key" lazy>
-                <BinaryTable :table="tables[key]" :title="settings.title" :row-axis="settings.row"
-                  :column-axis="settings.column" :relation="!!settings.relation" />
-              </el-tab-pane>
-            </el-tabs>
-          </el-tab-pane>
-        </el-tabs>
-      </el-tab-pane>
+    <div class="workbench-body">
+      <WorkbenchRail :sections="sections" :active="section" @select="section = $event" />
 
-      <el-tab-pane name="analysis" lazy>
-        <template #label><el-icon aria-hidden="true"><Connection /></el-icon>關係分析</template>
-        <el-tabs v-model="analysisTab" class="view-tabs">
-          <el-tab-pane label="人物間關係" name="person-relations" lazy>
-            <PersonRelationships :id="dataset.id"
-              :active="section === 'analysis' && analysisTab === 'person-relations'" />
-          </el-tab-pane>
-          <el-tab-pane label="多重關係分析" name="relationship-analysis" lazy>
-            <RelationshipAnalysis :id="dataset.id"
-              :active="section === 'analysis' && analysisTab === 'relationship-analysis'" />
-          </el-tab-pane>
-          <el-tab-pane label="互動關係圖" name="graph" lazy>
-            <div class="graph-legend">
-              <span v-for="(name, key) in entityNames" :key="key"><i class="dot" :class="key" />{{ name }}</span>
-              <span>點選節點可查看實體屬性</span>
-            </div>
-            <RelationshipGraph :data="graph" :entities="dataset.entities"
-              :active="section === 'analysis' && analysisTab === 'graph'" @select="graphSelection = $event"
-              @view-all="analysisTab = 'person-relations'" @view-tables="showTables" />
-            <div v-if="graphSelection" class="graph-selection">
-              <strong>{{ entityNames[graphSelection.type] }}｜{{ graphSelection.label }}</strong>
-              <span v-for="(values, key) in graphSelection.properties" :key="key">{{ key }}：{{ values.join('、') }}</span>
-            </div>
-          </el-tab-pane>
-        </el-tabs>
-      </el-tab-pane>
+      <main class="workbench-main">
+        <EntityBrowser v-if="section === 'entities'" :entities="dataset.entities"
+          :detail="!showInspector" @select="selectEntity" />
 
-      <el-tab-pane name="validation" lazy>
-        <template #label><el-icon aria-hidden="true"><CircleCheck /></el-icon>資料檢查</template>
-        <ValidationPanel :id="dataset.id" />
-      </el-tab-pane>
-      <el-tab-pane label="RDFS 推論" name="inference" lazy>
-        <InferencePanel v-if="section === 'inference'" :id="dataset.id" />
-      </el-tab-pane>
-      <el-tab-pane name="lattice" lazy>
-        <template #label><el-icon aria-hidden="true"><Grid /></el-icon>初始概念格</template>
-        <LatticePanel :id="dataset.id" />
-      </el-tab-pane>
-      <el-tab-pane name="history" lazy>
-        <template #label><el-icon aria-hidden="true"><Clock /></el-icon>版本歷史</template>
-        <HistoryPanel v-if="section === 'history'" :id="dataset.id" />
-      </el-tab-pane>
-    </el-tabs>
-  </el-card>
+        <section v-else-if="section === 'tables'" aria-label="六張二元表">
+          <el-tabs v-model="tableTab" type="card" class="table-tabs">
+            <el-tab-pane v-for="(settings, key) in tableSettings" :key="key"
+              :label="settings.title" :name="key" lazy>
+              <BinaryTable :table="tables[key]" :title="settings.title" :row-axis="settings.row"
+                :column-axis="settings.column" :relation="!!settings.relation" @select="selectTableRow" />
+            </el-tab-pane>
+          </el-tabs>
+        </section>
+
+        <PersonRelationships v-else-if="section === 'person-relations'" :id="dataset.id" active />
+        <RelationshipAnalysis v-else-if="section === 'relationship-analysis'" :id="dataset.id" active />
+
+        <section v-else-if="section === 'graph'" aria-label="互動關係圖">
+          <RelationshipGraph :data="graph" :entities="dataset.entities" :active="true"
+            @select="selectGraphEntity" @view-all="section = 'person-relations'" @view-tables="openTables" />
+        </section>
+
+        <ValidationPanel v-else-if="section === 'validation'" :id="dataset.id" />
+        <InferencePanel v-else-if="section === 'inference'" :id="dataset.id" />
+        <LatticePanel v-else-if="section === 'lattice'" :id="dataset.id" />
+        <HistoryPanel v-else-if="section === 'history'" :id="dataset.id" />
+      </main>
+
+      <DatasetInspector v-if="showInspector" :dataset="dataset" :selection="selection"
+        :counts="counts" :relation-count="graph.edges.length" @close="inspectorOpen = false" />
+    </div>
+  </div>
 </template>
-
-<style scoped>
-.browse-panel { --el-card-padding: clamp(16px, 2.5vw, 32px); }
-.dataset-title { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-.dataset-title h1 { font-size: clamp(1.4rem, 2.8vw, 1.875rem); margin: 0; letter-spacing: -.02em; }
-.dataset-title p { color: var(--muted); font-size: var(--text-sm); margin: 4px 0 0; }
-.workbench-tabs :deep(> .el-tabs__header .el-tabs__item) { gap: 7px; padding-inline: clamp(10px, 1.6vw, 22px); }
-.workbench-tabs :deep(> .el-tabs__header) { margin-bottom: 16px; }
-.view-tabs :deep(> .el-tabs__header .el-tabs__item) { font-size: var(--text-sm); }
-.view-tabs :deep(> .el-tabs__header) { margin-bottom: 24px; }
-</style>

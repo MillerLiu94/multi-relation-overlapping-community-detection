@@ -29,7 +29,6 @@ test('large relationship results are complete, paged, identifiable, and keep all
     try {
       await page.goto('/')
       await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
-      await page.getByRole('tab', { name: '關係分析', exact: true }).click()
       await page.getByRole('tab', { name: '互動關係圖' }).click()
       const canvas = page.getByTestId('relationship-graph')
       await expect(canvas).toHaveAttribute('data-edges', '500')
@@ -49,8 +48,6 @@ test('large relationship results are complete, paged, identifiable, and keep all
       await pageInput.press('Enter')
       await expect(panel.locator('.relationship-item')).toHaveCount(5)
       await expect(panel.getByRole('heading', { name: '研究者 34 ↔ 研究者 35' })).toBeVisible()
-
-      await page.getByRole('tab', { name: '關係分析', exact: true }).click()
       await page.getByRole('tab', { name: '互動關係圖' }).click()
       await page.getByRole('button', { name: '六張二元表' }).click()
       await expect(page.locator('.browse-panel .el-tabs--card .el-tabs__item')).toHaveCount(6)

@@ -30,7 +30,6 @@ test('Sec3 shows evidence and incomplete coverage, saves weights, and exports th
   const initial = page.waitForResponse(response =>
     new URL(response.url()).pathname.endsWith(`/${id}/relationship-analysis`))
   await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
-  await page.getByRole('tab', { name: '關係分析', exact: true }).click()
   await page.getByRole('tab', { name: '多重關係分析' }).click()
   const { data_version: originalVersion } = await (await initial).json()
   const panel = page.getByRole('region', { name: '多重關係分析' })
@@ -87,7 +86,6 @@ test('Sec3 shows evidence and incomplete coverage, saves weights, and exports th
 
   await page.reload()
   await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
-  await page.getByRole('tab', { name: '關係分析', exact: true }).click()
   await page.getByRole('tab', { name: '多重關係分析' }).click()
   await panel.locator('.weight-version .el-select__wrapper').click()
   await page.getByRole('option', { name: savedVersion.slice(11, 23), exact: true }).click()

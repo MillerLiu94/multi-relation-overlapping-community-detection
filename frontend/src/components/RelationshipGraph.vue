@@ -7,7 +7,7 @@ const EDGE_LIMIT = 500
 const props = defineProps({ data: { type: Object, required: true }, entities: { type: Array, required: true }, active: { type: Boolean, default: false } })
 const emit = defineEmits(['select', 'view-all', 'view-tables'])
 const canvas = ref(null)
-const showEdgeLabels = ref(true)
+const showEdgeLabels = ref(false)
 const selectedEdge = ref(null)
 let network
 const categories = [
@@ -95,38 +95,51 @@ onBeforeUnmount(() => network?.destroy())
 </script>
 
 <template>
-  <fieldset class="graph-filters">
-    <legend>顯示關係</legend>
-    <el-checkbox-group v-model="selectedCategories" aria-label="關係類型">
-      <el-checkbox v-for="category in categories" :key="category.id" :value="category.id">
-        {{ category.label }}
-      </el-checkbox>
-    </el-checkbox-group>
-    <el-button text @click="showAll">全部顯示</el-button>
-  </fieldset>
-  <p class="graph-status" role="status">{{ statusMessages.join('；') }}。</p>
-  <div class="graph-options">
-    <el-checkbox v-model="showEdgeLabels">顯示所有連線文字</el-checkbox>
-    <span>拖曳畫面或使用縮放按鈕瀏覽；點選連線可查看關係。</span>
+  <div class="graph-head">
+    <div class="graph-legend">
+      <span><i class="dot person" />人物</span>
+      <span><i class="dot course" />課程</span>
+      <span><i class="dot community" />社團</span>
+    </div>
+    <p class="graph-status" role="status">{{ statusMessages.join('；') }}。</p>
+  </div>
+  <div class="graph-toolbar">
+    <fieldset class="graph-filters">
+      <legend>顯示關係</legend>
+      <el-checkbox-group v-model="selectedCategories" aria-label="關係類型">
+        <el-checkbox v-for="category in categories" :key="category.id" :value="category.id">
+          {{ category.label }}
+        </el-checkbox>
+      </el-checkbox-group>
+      <el-button text @click="showAll">全部顯示</el-button>
+    </fieldset>
+    <el-checkbox v-model="showEdgeLabels" class="edge-label-toggle">顯示所有連線文字</el-checkbox>
+    <GraphNavigation show-fit class="graph-nav" @zoom="zoom" @fit="fit" />
   </div>
   <div v-if="graphTruncated" class="graph-limit" role="note">
     圖形僅繪製前 {{ EDGE_LIMIT }} / {{ filteredEdges.length }} 條關係，這不是完整結果。完整資料請查看：
     <el-button link type="primary" @click="emit('view-all')">人物間關係清單</el-button>
     <el-button link type="primary" @click="emit('view-tables')">六張二元表</el-button>
   </div>
-  <GraphNavigation show-fit @zoom="zoom" @fit="fit" />
   <div ref="canvas" class="network-canvas" :data-total-edges="filteredEdges.length" data-testid="relationship-graph" aria-label="互動實體關係圖" />
   <p v-if="selectedEdge" class="graph-status">所選關係：{{ selectedEdge }}</p>
 </template>
 
 <style scoped>
-.graph-filters { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin: 0 0 .75rem; padding: .5rem .75rem; border: 1px solid var(--el-border-color); border-radius: 8px; }
+.graph-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; margin-bottom: .5rem; }
+.graph-head .graph-legend { padding: 0; margin: 0; }
+.graph-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin-bottom: .75rem; }
+.graph-filters { display: flex; align-items: center; flex-wrap: wrap; flex: 1 1 640px; gap: .6rem 1rem; margin: 0; padding: .5rem .75rem; border: 1px solid var(--el-border-color); border-radius: 8px; }
+@media (min-width: 1200px) {
+  .graph-toolbar { flex-wrap: nowrap; }
+  .graph-filters { flex: 0 1 auto; }
+}
 .graph-filters legend { padding: 0 .35rem; font-weight: 600; }
 .graph-filters .el-checkbox-group { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .graph-filters .el-checkbox { margin-right: 0; }
-.graph-status { margin: 0 0 .75rem; color: var(--el-text-color-secondary); }
-.graph-options { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-bottom: .75rem; color: var(--el-text-color-secondary); font-size: var(--text-sm); }
-.network-canvas { height: clamp(480px, 65vh, 680px); }
+.edge-label-toggle { margin-left: auto; }
+.graph-status { margin: 0; color: var(--el-text-color-secondary); font-size: var(--text-sm); }
+.network-canvas { height: clamp(420px, 50vh, 640px); }
 .network-canvas + .graph-status { margin-top: .75rem; }
 .graph-limit { margin: 0 0 .75rem; padding: .75rem; border: 1px solid var(--el-color-warning-light-5); border-radius: 8px; color: var(--el-color-warning-dark-2); }
 </style>

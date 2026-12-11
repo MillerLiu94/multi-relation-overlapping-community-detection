@@ -11,7 +11,6 @@ test('records browser graph rendering time for 2,300 entities', async ({ page, r
 
   await page.goto('/')
   await expect(page.getByText('資料集檢視')).toBeVisible()
-  await page.getByRole('tab', { name: '關係分析', exact: true }).click()
   const graphTab = page.getByRole('tab', { name: '互動關係圖' })
   const started = Date.now()
   await graphTab.click()

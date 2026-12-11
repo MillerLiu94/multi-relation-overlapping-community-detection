@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test'
 for (const neutral of [false, true]) {
   test(`community names match recorded types when clicking entities (${neutral ? 'zero' : 'default'} themes)`, async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: '建立資料集' }).click()
+    await page.getByRole('button', { name: '資料集庫' }).click()
+  await page.getByTestId('create-dataset').click()
     await page.getByRole('button', { name: '進階設定' }).click()
     await page.getByRole('spinbutton', { name: '社團數', exact: true }).fill('17')
     await page.getByRole('spinbutton', { name: '隨機種子', exact: true }).fill('44')

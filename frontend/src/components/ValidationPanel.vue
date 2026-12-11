@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { CircleCheck, Refresh, Warning } from '@element-plus/icons-vue'
 import { readValidations, validateDataset, errorMessage } from '../api'
+import SectionHeader from './SectionHeader.vue'
 import './validation-panel.css'
 
 const props = defineProps({ id: { type: String, required: true } })
@@ -39,13 +40,15 @@ watch(() => props.id, () => { data.value = null; selectedId.value = ''; refresh(
 
 <template>
   <section class="validation-panel">
-    <div class="validation-header">
-      <div class="validation-heading"><h2>資料檢查</h2>
+    <SectionHeader title="資料檢查" description="查看版本與檢查紀錄">
+      <template #status>
         <el-tag v-if="error" type="danger" size="small" effect="light">讀取失敗</el-tag>
         <el-tag v-else-if="data" :type="!data.latest ? 'info' : data.latest.passed ? 'success' : 'danger'" size="small" effect="light">{{ !data.latest ? '尚未檢查' : data.latest.passed ? '已通過' : '未通過' }}</el-tag>
-      </div>
-    </div>
-    <div class="validation-actions"><span>查看版本與檢查紀錄</span><el-button type="primary" :icon="Refresh" :loading="busy" @click="run">重新檢查資料</el-button></div>
+      </template>
+      <template #actions>
+        <el-button type="primary" :icon="Refresh" :loading="busy" @click="run">重新檢查資料</el-button>
+      </template>
+    </SectionHeader>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon role="alert" />
     <template v-if="data">
       <div class="validation-meta">

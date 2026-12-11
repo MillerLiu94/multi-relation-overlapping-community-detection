@@ -32,7 +32,6 @@ test('legacy source data produces shared-course relations and current evidence i
     try {
       await page.goto('/')
       await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
-      await page.getByRole('tab', { name: '關係分析', exact: true }).click()
       await page.getByRole('tab', { name: '人物間關係' }).click()
       const panel = page.getByRole('region', { name: '人物間關係' })
       await expect(panel.getByRole('heading', { name: 'Alice ↔ Bob' })).toBeVisible()

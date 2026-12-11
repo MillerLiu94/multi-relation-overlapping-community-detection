@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { cancelInferenceJob, errorMessage, readHistory, readInferenceJobs,
   readInferenceResult, readInferenceSchemas, replayInferenceJob, startInferenceJob } from '../api'
+import SectionHeader from './SectionHeader.vue'
 import InferenceResult from './InferenceResult.vue'
 import InferenceStageWeights from './InferenceStageWeights.vue'
 import InferenceStageWeightComparison from './InferenceStageWeightComparison.vue'
@@ -118,8 +119,9 @@ onUnmounted(() => {
 
 <template>
   <section aria-label="RDFS 推論" class="inference-panel">
-    <h2>RDFS 推論</h2>
-    <p>資料集 <code>{{ id }}</code></p>
+    <SectionHeader title="RDFS 推論">
+      <template #description>資料集 <code>{{ id }}</code></template>
+    </SectionHeader>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     <el-form label-position="top" @submit.prevent="submit">
       <el-form-item label="資料集版本">

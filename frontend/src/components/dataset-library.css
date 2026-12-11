@@ -1,4 +1,5 @@
 .dataset-list { padding: 16px; }
+.dataset-list.compact-list { padding: 0; }
 
 .library-heading, .dataset-selection {
   display: flex;

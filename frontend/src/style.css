@@ -2,12 +2,12 @@
 
 :root {
   --font-ui: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
   --text-base: 1rem;
-  --text-lg: 1.25rem;
+  --text-lg: 1.375rem;
   --el-font-family: var(--font-ui);
-  --el-font-size-base: var(--text-sm);
+  --el-font-size-base: var(--text-base);
   --ink: #263645;
   --muted: #61717e;
   --accent: #355f7a;
@@ -43,7 +43,7 @@
   font-synthesis: none;
   font-weight: 400;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.7;
 }
 
 * { box-sizing: border-box; }
@@ -77,7 +77,6 @@ h3 { font-size: var(--text-base); margin: 18px 0 10px; }
   font-size: var(--text-sm);
 }
 
-.graph-legend span:last-child { margin-inline-start: auto; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .dot.person { background: var(--person); }
 .dot.course { background: var(--course); }
@@ -115,9 +114,11 @@ h3 { font-size: var(--text-base); margin: 18px 0 10px; }
 
 .cell-zero { color: var(--muted); }
 
-@media (max-width: 600px) {
-  .graph-legend span:last-child { width: 100%; margin-inline-start: 0; }
-}
+.el-table { font-size: var(--text-sm); }
+.matrix-table .el-table__body tr { cursor: pointer; }
+.matrix-table .el-table__body tr:hover > td { background: var(--accent-soft); }
+.matrix-table .el-table__body tr.row-selected > td { background: var(--accent-soft); }
+.matrix-table .el-table__body tr.row-selected td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .collapse-transition { transition: none !important; }

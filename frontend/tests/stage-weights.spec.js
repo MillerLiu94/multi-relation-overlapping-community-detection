@@ -7,7 +7,7 @@ test('researcher opens completed stage weights and traces the first-round pair',
   const directory = process.env.E2E_DATASET_DIR
   await mkdir(directory, { recursive: true })
   await copyFile(
-    new URL('../../data/datasets/rdfsV05acceptance.ttl', import.meta.url),
+    new URL('../../backend/tests/fixtures/rdfs-v05/standard-acceptance.ttl', import.meta.url),
     path.join(directory, id + '.ttl'),
   )
   await writeFile(path.join(directory, id + '.json'), JSON.stringify({
@@ -34,7 +34,6 @@ test('researcher opens completed stage weights and traces the first-round pair',
   const custom = await start('rdfs-with-custom-rules')
 
   await page.goto('/')
-  await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
   await page.getByRole('tab', { name: 'RDFS 推論' }).click()
   await page.getByRole('button', { name: '查看正式權重' }).click()
   const panel = page.getByRole('region', { name: '單一推理階段的正式權重' })
@@ -86,8 +85,6 @@ test('researcher opens completed stage weights and traces the first-round pair',
   await expect(comparison.getByRole('article', { name: 'A ↔ B' }).last()
     .getByText('權重合計 5')).toBeVisible()
   await expect(page.getByRole('region', { name: '推論結果' })).toBeVisible()
-
-  await page.getByRole('tab', { name: '關係分析' }).click()
   await page.getByRole('tab', { name: '多重關係分析' }).click()
   await expect(page.getByRole('button', { name: '下載分析 JSON' })).toBeEnabled()
 })

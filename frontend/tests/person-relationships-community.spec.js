@@ -29,7 +29,6 @@ test('legacy dataset shows shared community evidence alongside shared courses', 
     try {
       await page.goto('/')
       await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
-      await page.getByRole('tab', { name: '關係分析', exact: true }).click()
       await page.getByRole('tab', { name: '人物間關係' }).click()
       const panel = page.getByRole('region', { name: '人物間關係' })
       const pair = panel.locator('.relationship-item').filter({ hasText: 'Alice ↔ Bob' })
@@ -50,7 +49,6 @@ test('legacy dataset shows shared community evidence alongside shared courses', 
       await expect(community).toContainText('Club One')
       await expect(community).not.toContainText('Club Two')
       await expect(course).toContainText('Course')
-      await page.getByRole('tab', { name: '資料瀏覽', exact: true }).click()
       await page.getByRole('tab', { name: '六張二元表' }).click()
       await page.getByRole('tab', { name: '社團參與關係', exact: true }).click()
       await expect(page.locator('.table-panel:visible .matrix-axes')).toContainText('列：人物')
