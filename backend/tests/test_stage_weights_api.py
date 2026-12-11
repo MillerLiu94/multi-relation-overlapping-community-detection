@@ -6,7 +6,7 @@ from app.validation.history import snapshot
 from tests.test_inference_replay import wait_for_job
 from tests.test_standard_inference_api import EX, prepare
 
-ACCEPTANCE = Path(__file__).resolve().parents[2] / "data" / "datasets" / "rdfsV05acceptance.ttl"
+ACCEPTANCE = Path(__file__).resolve().parent / "fixtures" / "rdfs-v05" / "standard-acceptance.ttl"
 ACCEPTANCE_IRI = EX + "test/rdfs-v05/"
 JOBS = "/api/datasets/study/inference-jobs"
 
