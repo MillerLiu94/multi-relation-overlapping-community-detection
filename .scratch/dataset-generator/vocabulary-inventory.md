@@ -11,6 +11,7 @@
 | `foaf:` | `http://xmlns.com/foaf/0.1/` | `backend/app/generation/vocabulary.py` 的 `FOAF` |
 | `aiiso:` | `http://purl.org/vocab/aiiso/schema#` | `backend/app/generation/vocabulary.py` 的 `AIISO` |
 | `ex:` | `https://example.org/national-science/` | `backend/app/generation/vocabulary.py` 的 `EX` |
+| `rel:` | `http://purl.org/vocab/relationship/` | `backend/app/ontology/friends.py` 的 `FRIEND_OF`；`backend/app/ontology/schema.ttl`、`backend/app/ontology/standard-rdfs-v1.ttl` |
 | `rdf:` | `http://www.w3.org/1999/02/22-rdf-syntax-ns#` | `backend/app/generation/generator.py` 匯入的 RDFLib `RDF`、`generate_rdf` 使用的 `RDF.type` |
 
 `backend/app/generation/generator.py` 的 `generate_rdf` 明確綁定 `foaf`、`aiiso`、`ex` 三個前綴，並使用 `rdf:type` 寫入物件型別與身分；RDF 命名空間由 RDFLib 提供。前綴綁定本身不等於 Schema 宣告。
@@ -97,7 +98,9 @@ Ticket01 核對：六欄容量依序為人物興趣 6、人物專長 5、課程�
 - `name_checks.py` 的 `validate_generated_names` 分別以 `AIISO.Course`、`COMMUNITY` 呼叫共用 `validate_names`，並傳入依物件 URI 取得規則的回呼。課程回呼讀取 `FIELD` 後使用 `rules_for_fields`；社團回呼使用 `rules_for_community`，以同一組生成規則同時核對名稱的類型語意與已記錄主題。各次檢查各自維護已用名稱，要求恰一個 Literal、同類唯一，並經 `NamingRule.accepts` 核對至少一個已記錄領域／主題；零取值只接受對應的中性名稱。此檢查只在新生成流程使用。
 - 舊資料仍由 `backend/app/datasets/store.py` 的 `DatasetStore.load` 解析保存 RDF，`backend/app/validation/history.py` 的 `run` 沿用通用 `checks.validate`、`tables.validate_tables`，不重新命名或套用新版命名檢查。既有 `1.3.0` 名稱即使未反映社團類型仍原樣讀取；課程／社團流水名、同名不同 URI、原屬性與關係、六表、驗證歷史及既有概念格結果均維持保存語意。名稱仍只供顯示，URI 仍為身分。
 
-## Schema 現況與缺口
+## Schema 盤點時點的缺口（2026-11-26）
+
+以下為盤點時點的狀態；現行 `schema.ttl`、正式推理 `standard-rdfs-v1.ttl` 與獨立驗收 Schema 的後續成果見本文件末節及專案檔案。
 
 - 已有 Python 詞彙常數、固定候選值及六張表映射；這些是應用程式規則，並非獨立 RDF Schema 宣告檔（`backend/app/generation/vocabulary.py` 的各常數、`OPTIONS`；`backend/app/formal_contexts/tables.py` 的 `attribute_values`、`convert_dataset`）。
 - 現行生成流程綁定前綴並寫入實例三元組，未寫入 `rdfs:Class`、`rdf:Property`、`rdfs:domain`、`rdfs:range`、`rdfs:subClassOf` 或 `rdfs:subPropertyOf` 宣告（`backend/app/generation/generator.py` 的 `generate_rdf`）。
