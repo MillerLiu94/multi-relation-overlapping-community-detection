@@ -11,11 +11,11 @@
     "closure_engine": "OWL-RL RDFS_Semantics 7.6.2",
     "axiomatic_triples": true,
     "datatype_axioms": true,
-    "closure_triples": 484,
-    "new_triples": 453,
+    "closure_triples": 480,
+    "new_triples": 450,
     "case_subject_triples": 14,
     "required_case_facts": 9,
-    "transitive_candidate_schema_facts": 8,
+    "transitive_candidate_schema_facts": 7,
     "full_delta_file": "standard-rdfs-full-delta.ttl",
     "required": [
       "B rdf:type foaf:Person",
@@ -25,40 +25,94 @@
       "B rdf:type foaf:Person",
       "T rdf:type foaf:Person",
       "Course1 rdf:type aiiso:Course",
-      "A ex:bloodRelativeOf B",
-      "A ex:kinshipRelation B",
+      "A ex:bloodRelatedTo B",
+      "A ex:biologicalKinshipWith B",
       "A ex:personRelation B"
     ],
     "forbidden": [
       "R1 or R2 shared relationship",
-      "closeFriendOf relationship",
+      "friendOf relationship",
       "B ex:biologicalSiblingOf A"
     ]
   },
   "custom_rules": {
     "new_triples": 4,
     "relationships": [
-      {"id": "R1", "property": "ex:coStudiesWith", "pair": ["A", "B"], "evidence": "Course1"},
-      {"id": "R2", "property": "ex:sharesGroupWith", "pair": ["A", "B"], "evidence": "Group1"}
+      {"id": "R1", "property": "ex:sharedCourseWith", "pair": ["A", "B"], "evidence": "Course1"},
+      {"id": "R2", "property": "ex:sharedCommunityWith", "pair": ["A", "B"], "evidence": "Group1"}
     ],
     "excluded_people": ["T"],
     "self_pairs": 0
   },
   "post_rules_rdfs": {
-    "new_triples": 5,
+    "new_triples": 3,
     "already_present_not_recounted": "A ex:personRelation B was added in standard_rdfs",
     "required": [
-      "A ex:learningRelation B",
-      "B ex:learningRelation A",
-      "A ex:sharedParticipationRelation B",
-      "B ex:sharedParticipationRelation A",
+      "A ex:sharedParticipationWith B",
+      "B ex:sharedParticipationWith A",
       "B ex:personRelation A"
     ]
   },
+  "T01": {
+    "stage": "standard_rdfs",
+    "required": ["B rdf:type foaf:Person"]
+  },
+  "T02": {
+    "stage": "standard_rdfs",
+    "required": [
+      "A rdf:type ex:Student",
+      "T rdf:type ex:Teacher",
+      "A rdf:type foaf:Person",
+      "T rdf:type foaf:Person",
+      "Course1 rdf:type aiiso:Course"
+    ]
+  },
+  "T03": {
+    "stage": "standard_rdfs",
+    "required": [
+      "A ex:bloodRelatedTo B",
+      "A ex:biologicalKinshipWith B",
+      "A ex:personRelation B"
+    ]
+  },
+  "T04": {
+    "stage": "standard_rdfs",
+    "forbidden": [
+      "A ex:sharedCourseWith B",
+      "B ex:sharedCourseWith A",
+      "A ex:sharedCommunityWith B",
+      "A rel:friendOf B",
+      "B ex:biologicalSiblingOf A"
+    ]
+  },
+  "T05": {
+    "stage": "custom_rules",
+    "required": [
+      "A ex:sharedCourseWith B",
+      "B ex:sharedCourseWith A",
+      "A ex:sharedCommunityWith B",
+      "B ex:sharedCommunityWith A"
+    ],
+    "forbidden": [
+      "T ex:sharedCourseWith B",
+      "T ex:sharedCommunityWith B",
+      "A ex:sharedCourseWith A",
+      "A ex:sharedCommunityWith A"
+    ]
+  },
+  "T06": {
+    "stage": "post_rules_rdfs",
+    "required": [
+      "A ex:sharedParticipationWith B",
+      "B ex:sharedParticipationWith A",
+      "B ex:personRelation A"
+    ],
+    "not_recounted": "A ex:personRelation B"
+  },
   "T07": {
-    "cumulative_new_triples": 462,
-    "final_closure_triples": 493,
-    "case_subject_triples": 23,
+    "cumulative_new_triples": 457,
+    "final_closure_triples": 487,
+    "case_subject_triples": 21,
     "rerun_graph_equivalent": true,
     "count_scope": "Full RDF/RDFS axiomatic and datatype closure, plus custom facts and the second RDFS closure."
   },

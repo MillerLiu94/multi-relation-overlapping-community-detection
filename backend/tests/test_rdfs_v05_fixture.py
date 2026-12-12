@@ -10,6 +10,7 @@ from rdflib.namespace import FOAF
 
 FIXTURE = Path(__file__).parent / "fixtures" / "rdfs-v05"
 EX = Namespace("https://example.org/national-science/")
+REL = Namespace("http://purl.org/vocab/relationship/")
 CASE = Namespace("https://example.org/national-science/test/rdfs-v05/")
 AIISO = Namespace("http://purl.org/vocab/aiiso/schema#")
 
@@ -61,16 +62,16 @@ def shared_relationships(graph: set[tuple]) -> tuple[set[tuple], dict[str, list[
             if person == second and predicate == EX.enrolledIn}
         if common_courses:
             evidence["R1"].extend(str(item) for item in common_courses)
-            edges.update({(first, EX.coStudiesWith, second),
-                          (second, EX.coStudiesWith, first)})
+            edges.update({(first, EX.sharedCourseWith, second),
+                          (second, EX.sharedCourseWith, first)})
         common_groups = {group for group, predicate, person in graph
                          if predicate == FOAF.member and person == first and group in groups} & {
             group for group, predicate, person in graph
             if predicate == FOAF.member and person == second and group in groups}
         if common_groups:
             evidence["R2"].extend(str(item) for item in common_groups)
-            edges.update({(first, EX.sharesGroupWith, second),
-                          (second, EX.sharesGroupWith, first)})
+            edges.update({(first, EX.sharedCommunityWith, second),
+                          (second, EX.sharedCommunityWith, first)})
     return edges, {key: sorted(set(values)) for key, values in evidence.items()}
 
 
@@ -107,18 +108,18 @@ def test_standard_rdfs_delta_matches_saved_results_and_forbidden_facts():
     assert required_facts <= closure
     assert schema_hierarchy == triples("schema-rdfs-delta.ttl")
     result = json.loads((FIXTURE / "expected-results.json").read_text(encoding="utf-8"))
-    assert len(closure) == result["standard_rdfs"]["closure_triples"] == 484
-    assert len(delta) == result["standard_rdfs"]["new_triples"] == 453
+    assert len(closure) == result["standard_rdfs"]["closure_triples"] == 480
+    assert len(delta) == result["standard_rdfs"]["new_triples"] == 450
     assert len(case_facts(delta)) == result["standard_rdfs"]["case_subject_triples"] == 14
     assert len(required_facts) == result["standard_rdfs"]["required_case_facts"] == 9
     assert {(CASE.A, RDF.type, EX.Student), (CASE.T, RDF.type, EX.Teacher),
             (CASE.A, RDF.type, FOAF.Person), (CASE.B, RDF.type, FOAF.Person),
             (CASE.T, RDF.type, FOAF.Person), (CASE.Course1, RDF.type, AIISO.Course),
-            (CASE.A, EX.bloodRelativeOf, CASE.B),
-            (CASE.A, EX.kinshipRelation, CASE.B),
+            (CASE.A, EX.bloodRelatedTo, CASE.B),
+            (CASE.A, EX.biologicalKinshipWith, CASE.B),
             (CASE.A, EX.personRelation, CASE.B)} <= closure
-    assert not ({(CASE.A, EX.coStudiesWith, CASE.B), (CASE.A, EX.sharesGroupWith, CASE.B),
-                 (CASE.A, EX.closeFriendOf, CASE.B),
+    assert not ({(CASE.A, EX.sharedCourseWith, CASE.B), (CASE.A, EX.sharedCommunityWith, CASE.B),
+                 (CASE.A, REL.friendOf, CASE.B),
                  (CASE.B, EX.biologicalSiblingOf, CASE.A),
                  (CASE.A, FOAF.member, CASE.Group1)} & closure)
     assert raw == original
@@ -133,23 +134,23 @@ def test_custom_rules_evidence_and_second_rdfs_delta_are_saved():
     assert len(custom) == expected["custom_rules"]["new_triples"] == 4
     assert evidence == {"R1": [str(CASE.Course1)], "R2": [str(CASE.Group1)]}
     records = {item["id"]: item for item in expected["custom_rules"]["relationships"]}
-    assert records["R1"]["property"] == "ex:coStudiesWith"
+    assert records["R1"]["property"] == "ex:sharedCourseWith"
     assert records["R1"]["pair"] == ["A", "B"]
     assert records["R1"]["evidence"] == "Course1"
-    assert records["R2"]["property"] == "ex:sharesGroupWith"
+    assert records["R2"]["property"] == "ex:sharedCommunityWith"
     assert records["R2"]["pair"] == ["A", "B"]
     assert records["R2"]["evidence"] == "Group1"
     assert expected["custom_rules"]["excluded_people"] == ["T"]
     second = materialize_rdfs(first | custom)
     post_delta = case_facts(second - first - custom)
     assert post_delta == case_facts(triples("post-rules-rdfs-delta.ttl"))
-    assert len(post_delta) == expected["post_rules_rdfs"]["new_triples"] == 5
+    assert len(post_delta) == expected["post_rules_rdfs"]["new_triples"] == 3
     assert (CASE.A, EX.personRelation, CASE.B) not in post_delta
     assert (CASE.B, EX.personRelation, CASE.A) in post_delta
     cumulative = second - raw - schema
-    assert len(cumulative) == expected["T07"]["cumulative_new_triples"] == 462
-    assert len(second) == expected["T07"]["final_closure_triples"] == 493
-    assert len(case_facts(cumulative)) == expected["T07"]["case_subject_triples"] == 23
+    assert len(cumulative) == expected["T07"]["cumulative_new_triples"] == 457
+    assert len(second) == expected["T07"]["final_closure_triples"] == 487
+    assert len(case_facts(cumulative)) == expected["T07"]["case_subject_triples"] == 21
     rerun = materialize_rdfs(materialize_rdfs(raw | schema) | shared_relationships(first)[0])
     assert second == rerun
 

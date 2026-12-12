@@ -113,6 +113,6 @@ Ticket01 核對：六欄容量依序為人物興趣 6、人物專長 5、課程�
 
 - 現行 `backend/app/ontology/schema.ttl` 將 `ex:enrolledIn` 與 `ex:teachesCourse` 的 domain 都設為 `foaf:Person`；這是目前程式 Schema 的事實。
 - 驗收 fixture `backend/tests/fixtures/rdfs-v05/schema-v0.5.ttl` 使用不同且固定的 domain：修課為 `ex:Student`、授課為 `ex:Teacher`；兩種身分皆為 `foaf:Person` 子類別，兩種關係的 range 均為 `aiiso:Course`。此檔只供 Section 1 v0.5 獨立驗收，不會取代正式 Schema。
-- Fixture 的候選階層為 `coStudiesWith → learningRelation → personRelation`、`sharesGroupWith → sharedParticipationRelation → personRelation`、`closeFriendOf → socialRelation → personRelation`、`bloodRelativeOf → kinshipRelation → personRelation`；生物學手足與親子分別是 `bloodRelativeOf` 的子屬性。這些候選名稱依 Section 1 v0.5 第 3.2、6.4 節，與程式現有 `sharedCourseWith`、`sharedCommunityWith`、`rel:friendOf`、`bloodRelatedTo` 並列，並非既有 API 關係的改名。
+- Fixture 的候選階層已對齊正式推理 Schema：`sharedCourseWith → sharedParticipationWith → personRelation`、`sharedCommunityWith → sharedParticipationWith → personRelation`、`rel:friendOf → socialRelationshipWith → personRelation`、`bloodRelatedTo → biologicalKinshipWith → personRelation`；生物學手足與親子分別是 `bloodRelatedTo` 的子屬性。Fixture 與正式 Schema 的差異只在 `rdfs:domain`：fixture 將修課限定為 `ex:Student`、授課限定為 `ex:Teacher`。
 - 保留既有詞彙、方向及六張表：`enrolledIn` 為學生 → 課程，`teaching` 為教師 → 課程，RDF 的 `foaf:member` 為社團 → 人物且 membership 表反向讀取；三張形式脈絡分別為 people、courses、communities，三張關係脈絡分別為 enrollment、teaching、membership。
 - 這份盤點與 fixture 都不下載或推定外部 FOAF／AIISO 本體內容；外部定義仍未驗證。

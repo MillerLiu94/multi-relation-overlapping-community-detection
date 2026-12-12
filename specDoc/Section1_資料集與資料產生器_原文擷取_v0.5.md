@@ -309,12 +309,13 @@ test:A ex:biologicalSiblingOf test:B .
 
 **驗收用 Schema（S）**
 
-將下列公理及舊版屬性作為固定的 v0.5 驗收用 Schema，以獨立檔案與版本識別。部分詞彙 URI 與 [Section 2 §10.1](./Section2_Ontology語意建模_原文擷取_v0.5.md#sec-10-1) 的正式推理 Schema 相同，但公理及候選關係名稱不同；兩份 Schema 不混用，避免 `rdfs:domain` 等公理衝突。
+將下列公理及屬性作為固定的 v0.5 驗收用 Schema，以獨立檔案與版本識別。詞彙 URI 與 [Section 2 §10.1](./Section2_Ontology語意建模_原文擷取_v0.5.md#sec-10-1) 的正式推理 Schema 相同，但本驗收 Schema 只保留驗收所需的子類別、子屬性及 `rdfs:domain`／`rdfs:range` 公理（修課限定 `ex:Student`、授課限定 `ex:Teacher`），未載入 `rel:friendOf rdfs:subPropertyOf foaf:knows` 等外部公理、標籤與對稱宣告；兩份 Schema 不混用，避免公理衝突。
 
 ```turtle
 @prefix ex: <https://example.org/national-science/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+@prefix rel: <http://purl.org/vocab/relationship/> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
@@ -324,16 +325,15 @@ ex:enrolledIn a rdf:Property ; rdfs:domain ex:Student ; rdfs:range aiiso:Course 
 ex:teachesCourse a rdf:Property ; rdfs:domain ex:Teacher ; rdfs:range aiiso:Course .
 
 ex:personRelation a rdf:Property ; rdfs:domain foaf:Person ; rdfs:range foaf:Person .
-ex:learningRelation rdfs:subPropertyOf ex:personRelation .
-ex:sharedParticipationRelation rdfs:subPropertyOf ex:personRelation .
-ex:socialRelation rdfs:subPropertyOf ex:personRelation .
-ex:kinshipRelation rdfs:subPropertyOf ex:personRelation .
-ex:coStudiesWith rdfs:subPropertyOf ex:learningRelation .
-ex:sharesGroupWith rdfs:subPropertyOf ex:sharedParticipationRelation .
-ex:closeFriendOf rdfs:subPropertyOf ex:socialRelation .
-ex:bloodRelativeOf rdfs:subPropertyOf ex:kinshipRelation .
-ex:biologicalSiblingOf rdfs:subPropertyOf ex:bloodRelativeOf .
-ex:biologicalParentOf rdfs:subPropertyOf ex:bloodRelativeOf .
+ex:sharedParticipationWith rdfs:subPropertyOf ex:personRelation .
+ex:socialRelationshipWith rdfs:subPropertyOf ex:personRelation .
+ex:biologicalKinshipWith rdfs:subPropertyOf ex:personRelation .
+ex:sharedCourseWith rdfs:subPropertyOf ex:sharedParticipationWith .
+ex:sharedCommunityWith rdfs:subPropertyOf ex:sharedParticipationWith .
+rel:friendOf rdfs:subPropertyOf ex:socialRelationshipWith .
+ex:bloodRelatedTo rdfs:subPropertyOf ex:biologicalKinshipWith .
+ex:biologicalSiblingOf rdfs:subPropertyOf ex:bloodRelatedTo .
+ex:biologicalParentOf rdfs:subPropertyOf ex:bloodRelatedTo .
 ```
 
 **分階段預期結果**
@@ -342,10 +342,10 @@ ex:biologicalParentOf rdfs:subPropertyOf ex:bloodRelativeOf .
 | --- | --- | --- |
 | RDFS-T01 | B 為 Student；子類別推理 | B 為 `foaf:Person` |
 | RDFS-T02 | A 修課、T 授課；Domain／Range | A 為 Student、T 為 Teacher，兩者皆為 Person，Course1 為 Course |
-| RDFS-T03 | A 對 B 為生物學手足 | 推得 `bloodRelativeOf`、`kinshipRelation`、`personRelation` |
+| RDFS-T03 | A 對 B 為生物學手足 | 推得 `bloodRelatedTo`、`biologicalKinshipWith`、`personRelation` |
 | RDFS-T04 | 只執行標準 RDFS | 不會因共同修課或同社團自動生成 R1、R2；不自動補好友或逆向關係 |
 | RDFS-T05 | 開啟 R1／R2 自訂規則 | A、B 形成共同修課與共同社團關係，證據分別為 Course1 與 Group1。授課者 T 及自我配對不出現在兩種關係中 |
-| RDFS-T06 | 再做標準推理 | 由新增的 R1、R2 推得 `learningRelation`、`sharedParticipationRelation` 及上位 `personRelation`。A 指向 B 的 `personRelation` 已由手足推得時，仍只在最初新增的階段計一次 |
+| RDFS-T06 | 再做標準推理 | 由新增的 R1、R2 推得 `sharedParticipationWith` 及上位 `personRelation`。A 指向 B 的 `personRelation` 已由手足推得時，仍只在最初新增的階段計一次 |
 | RDFS-T07 | 檢查原始／推理資料 | 原始 RDF 未改寫；已有三元組不計為新增；重跑圖等價 |
 | RDFS-T08 | 距離模組參考 | A、B 有 R1、R2、R4，示範權重合計 1+2+5=8，無頻率加權距離為 1/8，每個分析類型各計一次 |
 | RDFS-T09 | 脈絡表模組參考 | 相同物件與欄位集合下可追蹤型別及關係的 0/1 差異，原始 RDF 關係方向保持一致 |

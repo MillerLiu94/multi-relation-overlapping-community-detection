@@ -2,6 +2,7 @@
 @prefix ex: <https://example.org/national-science/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+@prefix rel: <http://purl.org/vocab/relationship/> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
@@ -11,13 +12,12 @@ ex:enrolledIn a rdf:Property ; rdfs:domain ex:Student ; rdfs:range aiiso:Course 
 ex:teachesCourse a rdf:Property ; rdfs:domain ex:Teacher ; rdfs:range aiiso:Course .
 
 ex:personRelation a rdf:Property ; rdfs:domain foaf:Person ; rdfs:range foaf:Person .
-ex:learningRelation rdfs:subPropertyOf ex:personRelation .
-ex:sharedParticipationRelation rdfs:subPropertyOf ex:personRelation .
-ex:socialRelation rdfs:subPropertyOf ex:personRelation .
-ex:kinshipRelation rdfs:subPropertyOf ex:personRelation .
-ex:coStudiesWith rdfs:subPropertyOf ex:learningRelation .
-ex:sharesGroupWith rdfs:subPropertyOf ex:sharedParticipationRelation .
-ex:closeFriendOf rdfs:subPropertyOf ex:socialRelation .
-ex:bloodRelativeOf rdfs:subPropertyOf ex:kinshipRelation .
-ex:biologicalSiblingOf rdfs:subPropertyOf ex:bloodRelativeOf .
-ex:biologicalParentOf rdfs:subPropertyOf ex:bloodRelativeOf .
+ex:sharedParticipationWith rdfs:subPropertyOf ex:personRelation .
+ex:socialRelationshipWith rdfs:subPropertyOf ex:personRelation .
+ex:biologicalKinshipWith rdfs:subPropertyOf ex:personRelation .
+ex:sharedCourseWith rdfs:subPropertyOf ex:sharedParticipationWith .
+ex:sharedCommunityWith rdfs:subPropertyOf ex:sharedParticipationWith .
+rel:friendOf rdfs:subPropertyOf ex:socialRelationshipWith .
+ex:bloodRelatedTo rdfs:subPropertyOf ex:biologicalKinshipWith .
+ex:biologicalSiblingOf rdfs:subPropertyOf ex:bloodRelatedTo .
+ex:biologicalParentOf rdfs:subPropertyOf ex:bloodRelatedTo .
