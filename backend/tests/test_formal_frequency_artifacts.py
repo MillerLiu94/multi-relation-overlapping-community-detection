@@ -6,13 +6,18 @@ import pytest
 
 
 RUNS = Path(__file__).resolve().parents[2] / ".scratch" / "overlapping-community-detection"
+MANIFEST = RUNS / "formal-runs" / "manifest.json"
+SKIP_REASON = "本機尚未產生正式頻率實驗產物；先執行 backend/experiments/run_formal_experiments.py。"
+CASES = (json.loads(MANIFEST.read_text(encoding="utf-8"))["cases"]
+         if MANIFEST.exists() else [])
 
 
 def _read(path):
     return json.loads((RUNS / path).read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("case", _read("formal-runs/manifest.json")["cases"], ids=lambda case: case["name"])
+@pytest.mark.skipif(not CASES, reason=SKIP_REASON)
+@pytest.mark.parametrize("case", CASES, ids=lambda case: case["name"])
 def test_balanced_frequency_matches_pairs_used_by_e4_and_e5(case):
     inputs = dict(zip(case["frequency_scenarios"], case["event_files"], strict=True))
     events = _read(inputs["balanced"])["events"]
