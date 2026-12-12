@@ -55,6 +55,8 @@ def stage_weight_comparison(store, dataset_id, job_id, stages, person_ids=None, 
     first = summaries[0]
     return {
         "dataset_id": first["dataset_id"], "job_id": job_id, "data_version": first["data_version"],
+        "schema_id": first["schema_id"], "schema_version": first["schema_version"],
+        "rule_version": first["rule_version"],
         "available_stages": first["available_stages"], "people": first["people"],
         "relation_types": first["relation_types"], "weight_profile": first["weight_profile"],
         "stages": summaries, "changes": changes,

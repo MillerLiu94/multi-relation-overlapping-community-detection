@@ -38,6 +38,11 @@ def test_first_round_stages_compare_pair_weights_and_relation_deltas(monkeypatch
     assert {person["id"] for person in result["people"]} >= {a, b}
     assert all(row["people"] == result["people"] for row in result["stages"])
     assert all(row["data_version"] == result["data_version"] for row in result["stages"])
+    assert result["schema_id"] == inputs["schema_id"]
+    assert result["schema_version"] == inputs["schema_version"]
+    assert all(row["schema_id"] == result["schema_id"]
+               and row["schema_version"] == result["schema_version"]
+               and row["rule_version"] == result["rule_version"] for row in result["stages"])
     assert all(row["weight_profile"] == result["weight_profile"] for row in result["stages"])
     assert [row["pair"]["total_weight"] for row in result["stages"]] == [0, 5, 8]
     assert all(row["fact_state"] == "available" for row in result["stages"])

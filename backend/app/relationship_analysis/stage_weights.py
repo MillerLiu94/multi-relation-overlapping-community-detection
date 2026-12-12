@@ -112,6 +112,8 @@ def stage_weights(store, dataset_id, job_id, stage, person_ids=None, include_all
 
     response = {
         "dataset_id": dataset_id, "job_id": job_id, "data_version": job["data_version"],
+        "schema_id": job.get("schema_id"), "schema_version": job.get("schema_version"),
+        "rule_version": job.get("rule_version"),
         "stage": stage, "available_stages": list(stages),
         "people": list(people.values()),
         "relation_types": {kind: {"label": label, "property": str(predicate)}

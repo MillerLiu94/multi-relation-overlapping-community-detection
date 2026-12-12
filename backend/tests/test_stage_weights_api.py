@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from app.http import routes
+from app.ontology import custom_inference
 from app.validation.history import snapshot
 from tests.test_inference_replay import wait_for_job
 from tests.test_standard_inference_api import EX, prepare
@@ -39,6 +40,9 @@ def test_first_round_case_uses_saved_stage_facts_and_evidence(monkeypatch, tmp_p
         result = weights(client, url, stage, b, a)
         assert [person["id"] for person in result["people"]] == [a, b, t]
         assert result["data_version"] == inputs["data_version"]
+        assert result["schema_id"] == inputs["schema_id"]
+        assert result["schema_version"] == inputs["schema_version"]
+        assert result["rule_version"] == custom_inference.LATEST_RULE_VERSION
         assert result["weight_profile"]["weights"] == {"R1": 1, "R2": 2, "R3": 3, "R4": 5}
         assert result["coverage"]["R4"] == "unknown"
         assert not result["coverage_complete"]
