@@ -21,4 +21,4 @@ graph, metadata = store.load("aecommunity")
 | D | `https://example.org/ae-community/D` |
 | E | `https://example.org/ae-community/E` |
 
-固定參考結果見 [`aecommunity.expected.json`](./aecommunity.expected.json)：人物社群為 A／B／C 與 C／D／E，唯一重疊成員為 C。距離與分群計算由下游模組依既有測試驗收。
+固定參考結果見 [`aecommunity.expected.json`](./aecommunity.expected.json)：人物社群為 A／B／C 與 C／D／E，唯一重疊成員為 C。同檔另記錄權重版本（R1 1、R2 2、R3 3、R4 5）、距離規則及六組有直接關係人物的權重合計與距離；`test_aecommunity_fixture.py` 會由原始 RDF 重算關係類型並核對這張表。距離與分群計算仍由下游模組依既有測試驗收。
