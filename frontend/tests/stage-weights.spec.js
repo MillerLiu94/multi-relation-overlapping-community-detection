@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { openDatasetTab } from './dataset-helpers.js'
+
 test('researcher opens completed stage weights and traces the first-round pair', async ({ page, request }) => {
   const id = 'stageWeightsAcceptance'
   const directory = process.env.E2E_DATASET_DIR
@@ -33,8 +35,7 @@ test('researcher opens completed stage weights and traces the first-round pair',
   const standard = await start('standard-rdfs')
   const custom = await start('rdfs-with-custom-rules')
 
-  await page.goto('/')
-  await page.getByRole('tab', { name: 'RDFS 推論' }).click()
+  await openDatasetTab(page, id, 'RDFS 推論')
   await page.getByRole('button', { name: '查看正式權重' }).click()
   const panel = page.getByRole('region', { name: '單一推理階段的正式權重' })
   await expect(panel.getByText('結果涵蓋不完整')).toBeVisible()

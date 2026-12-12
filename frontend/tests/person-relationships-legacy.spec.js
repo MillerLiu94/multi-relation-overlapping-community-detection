@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { openDataset } from './dataset-helpers.js'
+
 const id = 'legacysharedcoursetest'
 const dataDir = process.env.E2E_DATASET_DIR
 const turtle = `
@@ -30,8 +32,7 @@ test('legacy source data produces shared-course relations and current evidence i
   try {
     await writeFile(turtlePath, turtle, { flag: 'wx' })
     try {
-      await page.goto('/')
-      await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
+      await openDataset(page, id)
       await page.getByRole('tab', { name: '人物間關係' }).click()
       const panel = page.getByRole('region', { name: '人物間關係' })
       await expect(panel.getByRole('heading', { name: 'Alice ↔ Bob' })).toBeVisible()

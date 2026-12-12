@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { openDataset } from './dataset-helpers.js'
+
 const fields = [
   ['人物興趣', 6, 3], ['人物專長', 5, 2], ['課程領域', 6, 2],
   ['課程教學型態', 3, 2], ['社團主題', 6, 2], ['社團活動特徵', 4, 2],
@@ -70,13 +72,8 @@ test('all six zero ranges survive generation, saving, and browser reload', async
   const response = await createdResponse
   expect(response.status()).toBe(201)
   const { id } = await response.json()
-  const saved = page.locator(`[data-dataset-id="${id}"]`)
-  await expect(saved).toBeVisible()
-  await expect(page.getByText('資料集檢視')).toBeVisible()
-  await page.reload()
-  await expect(saved).toBeVisible()
-  await saved.getByRole('button').click()
-  await expect(page.getByText('資料集檢視')).toBeVisible()
+  await openDataset(page, id)
+  await expect(page.getByRole('tab', { name: '六張二元表' })).toBeVisible()
   const reloadedResponse = await page.request.get(`${response.url()}/${id}`)
   expect(reloadedResponse.ok()).toBeTruthy()
   const reloaded = await reloadedResponse.json()

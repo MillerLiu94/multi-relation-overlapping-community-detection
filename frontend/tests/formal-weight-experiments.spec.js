@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { openDataset } from './dataset-helpers.js'
+
 test('researcher saves, reopens, and downloads stage weight experiments', async ({ page, request }) => {
   const id = 'formalWeightAcceptance'
   const directory = process.env.E2E_DATASET_DIR
@@ -48,8 +50,7 @@ test('researcher saves, reopens, and downloads stage weight experiments', async 
       ...response.headers(), 'access-control-allow-origin': origin,
     } })
   })
-  await page.goto('/')
-  await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
+  await openDataset(page, id)
   await page.getByRole('tab', { name: 'RDFS 推論' }).click()
   await page.getByRole('button', { name: '查看正式權重' }).click()
   const single = page.getByRole('region', { name: '單一推理階段的正式權重' })

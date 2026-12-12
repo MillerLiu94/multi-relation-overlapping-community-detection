@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { openDataset } from './dataset-helpers.js'
+
 test('records browser graph rendering time for 2,300 entities', async ({ page, request }) => {
   const response = await request.post('http://127.0.0.1:8000/api/datasets', {
     data: {
@@ -8,9 +10,9 @@ test('records browser graph rendering time for 2,300 entities', async ({ page, r
     },
   })
   expect(response.ok()).toBeTruthy()
+  const { id } = await response.json()
 
-  await page.goto('/')
-  await expect(page.getByText('資料集檢視')).toBeVisible()
+  await openDataset(page, id)
   const graphTab = page.getByRole('tab', { name: '互動關係圖' })
   const started = Date.now()
   await graphTab.click()

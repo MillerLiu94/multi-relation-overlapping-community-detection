@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { openDataset } from './dataset-helpers.js'
+
 const id = 'sec3researchfixture'
 const directory = process.env.E2E_DATASET_DIR
 const ttl = `
@@ -26,10 +28,9 @@ test('Sec3 shows evidence and incomplete coverage, saves weights, and exports th
     generation_status: { friends: 'generated' }, config: { students: 2, teachers: 0, seed: 42 },
   }), { flag: 'wx' })
   await writeFile(rdf, ttl, { flag: 'wx' })
-  await page.goto('/')
+  await openDataset(page, id)
   const initial = page.waitForResponse(response =>
     new URL(response.url()).pathname.endsWith(`/${id}/relationship-analysis`))
-  await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
   await page.getByRole('tab', { name: '多重關係分析' }).click()
   const { data_version: originalVersion } = await (await initial).json()
   const panel = page.getByRole('region', { name: '多重關係分析' })
@@ -84,8 +85,7 @@ test('Sec3 shows evidence and incomplete coverage, saves weights, and exports th
   expect(exported.binary_relations.pairs.R4).toHaveLength(1)
   expect(exported.relationships.find(row => row.type === 'R4').weight).toBe(8.5)
 
-  await page.reload()
-  await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
+  await openDataset(page, id)
   await page.getByRole('tab', { name: '多重關係分析' }).click()
   await panel.locator('.weight-version .el-select__wrapper').click()
   await page.getByRole('option', { name: savedVersion.slice(11, 23), exact: true }).click()

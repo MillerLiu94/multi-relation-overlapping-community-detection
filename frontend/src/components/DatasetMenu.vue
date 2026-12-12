@@ -54,7 +54,7 @@ function act(name) {
       <div class="dataset-list" role="listbox" aria-label="已保存資料集">
         <button v-for="item in filtered" :key="item.id" type="button" role="option"
           class="dataset-option" :class="{ active: item.id === activeId }"
-          :aria-selected="item.id === activeId" @click="choose(item)">
+          :data-dataset-id="item.id" :aria-selected="item.id === activeId" @click="choose(item)">
           <span class="dataset-option-meta">
             <strong>{{ summary(item) }}</strong>
             <small>{{ item.id.slice(0, 8) }} · seed {{ seed(item) }} · {{ date(item) }}</small>

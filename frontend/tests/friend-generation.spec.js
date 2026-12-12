@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { openDataset } from './dataset-helpers.js'
+
 test('friend settings and generated zero pairs survive reload', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '資料集庫' }).click()
@@ -17,8 +19,7 @@ test('friend settings and generated zero pairs survive reload', async ({ page })
   expect(response.status()).toBe(201)
   const { id, config } = await response.json()
   expect(config.friends).toEqual({ minimum: 0, maximum: 0 })
-  await page.reload()
-  await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
+  await openDataset(page, id)
   await page.getByRole('tab', { name: '人物間關係' }).click()
   await expect(page.getByRole('region', { name: '人物間關係' })).toContainText('好友已生成（0 組配對）')
 })

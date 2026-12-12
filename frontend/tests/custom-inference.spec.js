@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { openDatasetTab } from './dataset-helpers.js'
+
 test('researcher can inspect S2 and all shared-participation evidence', async ({ page }) => {
   const id = 'customrdfsacceptance'
   const directory = process.env.E2E_DATASET_DIR
@@ -19,12 +21,7 @@ test('researcher can inspect S2 and all shared-participation evidence', async ({
       ex:Club1 a foaf:Group ; foaf:name "Club One" ; foaf:member ex:Alice, ex:Bob .
       ex:Club2 a foaf:Group ; foaf:name "Club Two" ; foaf:member ex:Alice, ex:Bob .
     `, { flag: 'wx' })
-    const openInference = async () => {
-      await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
-      await page.getByRole('tab', { name: 'RDFS 推論' }).click()
-    }
-    await page.goto('/')
-    await openInference()
+    await openDatasetTab(page, id, 'RDFS 推論')
     const panel = page.getByRole('region', { name: 'RDFS 推論' })
     await panel.locator('.el-form-item').filter({ hasText: '推論模式' })
       .locator('.el-select__wrapper').click()
@@ -44,8 +41,7 @@ test('researcher can inspect S2 and all shared-participation evidence', async ({
       .filter({ hasText: 'sharedCourseWith' })).toHaveCount(2)
     await panel.getByText('工作紀錄與確切輸入').click()
     await expect(panel.getByText('RDFS 加自訂規則 · shared-participation-v2', { exact: true })).toBeVisible()
-    await page.reload()
-    await openInference()
+    await openDatasetTab(page, id, 'RDFS 推論')
     await expect(evidence.getByRole('row').filter({ hasText: 'R1' })).toContainText('Course2')
     await panel.getByText('工作紀錄與確切輸入').click()
     await expect(panel.getByText('RDFS 加自訂規則 · shared-participation-v2', { exact: true })).toBeVisible()

@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { openDataset } from './dataset-helpers.js'
+
 const id = 'largeRelationshipTicket07'
 const dataDir = process.env.E2E_DATASET_DIR
 const personTriples = Array.from({ length: 36 }, (_, index) => {
@@ -27,8 +29,7 @@ test('large relationship results are complete, paged, identifiable, and keep all
   try {
     await writeFile(turtlePath, turtle, { flag: 'wx' })
     try {
-      await page.goto('/')
-      await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
+      await openDataset(page, id)
       await page.getByRole('tab', { name: '互動關係圖' }).click()
       const canvas = page.getByTestId('relationship-graph')
       await expect(canvas).toHaveAttribute('data-edges', '500')
@@ -49,8 +50,8 @@ test('large relationship results are complete, paged, identifiable, and keep all
       await expect(panel.locator('.relationship-item')).toHaveCount(5)
       await expect(panel.getByRole('heading', { name: '研究者 34 ↔ 研究者 35' })).toBeVisible()
       await page.getByRole('tab', { name: '互動關係圖' }).click()
-      await page.getByRole('button', { name: '六張二元表' }).click()
-      await expect(page.locator('.browse-panel .el-tabs--card .el-tabs__item')).toHaveCount(6)
+      await page.getByRole('tab', { name: '六張二元表' }).click()
+      await expect(page.getByRole('region', { name: '六張二元表' }).getByRole('tab')).toHaveCount(6)
       await expect(page.getByRole('tab', { name: '社團參與關係' })).toBeVisible()
     } finally {
       await rm(turtlePath)

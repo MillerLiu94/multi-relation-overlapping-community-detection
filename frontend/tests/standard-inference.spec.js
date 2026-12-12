@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { openDatasetTab } from './dataset-helpers.js'
+
 test('researcher can submit and reopen a standard RDFS result alongside original findings', async ({ page }) => {
   const id = 'standardrdfsacceptance'
   const directory = process.env.E2E_DATASET_DIR
@@ -23,12 +25,7 @@ test('researcher can submit and reopen a standard RDFS result alongside original
       beta:Alice ex:enrolledIn beta:Course ; foaf:name "Alice" .
     `, { flag: 'wx' })
     try {
-      const openInference = async () => {
-        await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
-        await page.getByRole('tab', { name: 'RDFS 推論' }).click()
-      }
-      await page.goto('/')
-      await openInference()
+      await openDatasetTab(page, id, 'RDFS 推論')
       const panel = page.getByRole('region', { name: 'RDFS 推論' })
       await expect(panel.getByText(/^[a-f0-9]{64}$/).filter({ visible: true })).toBeVisible()
       await expect(panel.getByText('university-rdfs / 1', { exact: true }).filter({ visible: true })).toBeVisible()
@@ -52,8 +49,7 @@ test('researcher can submit and reopen a standard RDFS result alongside original
       await expect(rows.filter({ hasText: 'beta/Alice' }).first()).toBeVisible()
       await expect(rows.filter({ hasText: 'enrolledIn' })).toHaveCount(0)
 
-      await page.reload()
-      await openInference()
+      await openDatasetTab(page, id, 'RDFS 推論')
       await expect(inferred).toContainText('標準 RDFS')
       await panel.getByText('工作紀錄與確切輸入').click()
       await expect(panel.getByText('僅標準 RDFS · 未使用自訂規則')).toBeVisible()
@@ -81,6 +77,7 @@ test('researcher can cancel an inference job and confirm its status after reopen
     let cancelled = false
     const job = { id: 'a'.repeat(32), dataset_id: id, status: 'waiting',
       created_at: '2026-01-01T00:00:00Z', cancellation_requested: false }
+    const openInference = async () => openDatasetTab(page, id, 'RDFS 推論')
     await page.route(`**/api/datasets/${id}/inference-jobs**`, async route => {
       const method = route.request().method()
       const pathname = new URL(route.request().url()).pathname
@@ -96,11 +93,6 @@ test('researcher can cancel an inference job and confirm its status after reopen
       }
       await route.fulfill({ json: submitted ? [{ ...job, status: cancelled ? 'cancelled' : 'running' }] : [] })
     })
-    const openInference = async () => {
-      await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
-      await page.getByRole('tab', { name: 'RDFS 推論' }).click()
-    }
-    await page.goto('/')
     await openInference()
     const panel = page.getByRole('region', { name: 'RDFS 推論' })
     await panel.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
@@ -109,7 +101,6 @@ test('researcher can cancel an inference job and confirm its status after reopen
     await expect(panel.getByRole('status')).toContainText('已取消')
     await expect(panel.getByRole('button', { name: '取消工作' })).toHaveCount(0)
 
-    await page.reload()
     await openInference()
     await expect(panel.getByRole('status')).toContainText('已取消')
     await expect(panel.getByRole('button', { name: '取消工作' })).toHaveCount(0)
@@ -134,6 +125,7 @@ test('researcher can submit and reopen a controlled failure without exposing res
     let submitted = false
     const job = { id: 'b'.repeat(32), dataset_id: id, status: 'waiting',
       created_at: '2026-01-01T00:00:00Z', cancellation_requested: false }
+    const openInference = async () => openDatasetTab(page, id, 'RDFS 推論')
     await page.route(`**/api/datasets/${id}/inference-jobs**`, async route => {
       if (route.request().method() === 'POST') {
         submitted = true
@@ -142,11 +134,6 @@ test('researcher can submit and reopen a controlled failure without exposing res
         await route.fulfill({ json: submitted ? [{ ...job, status: 'failed', reason: '受控推理失敗' }] : [] })
       }
     })
-    const openInference = async () => {
-      await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
-      await page.getByRole('tab', { name: 'RDFS 推論' }).click()
-    }
-    await page.goto('/')
     await openInference()
     const panel = page.getByRole('region', { name: 'RDFS 推論' })
     await panel.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
@@ -156,7 +143,6 @@ test('researcher can submit and reopen a controlled failure without exposing res
     await expect(panel.getByText('S1 標準 RDFS', { exact: true })).toHaveCount(0)
     expect(await readFile(rdf, 'utf-8')).toBe(raw)
 
-    await page.reload()
     await openInference()
     await expect(panel.getByRole('status')).toContainText('失敗')
     await expect(panel.getByText('工作紀錄與確切輸入')).toHaveCount(0)
