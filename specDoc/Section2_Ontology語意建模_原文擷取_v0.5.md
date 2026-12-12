@@ -19,6 +19,8 @@
 | 新增 RDFS-05、三種 Context 來源模式 | 第 11 章 |
 | 新增 S0–S2 對照實驗與更新研究流程 | 第 12 章 |
 | 更新交付、驗收、待確認事項及原版變更紀錄 | 第 13、14 章 |
+| 補充現行資料 Schema 與正式推理 Schema 的分工 | 第 10.1 節 |
+| 補充階段比較與正式權重實驗的保存範圍 | 第 11、13.4 節 |
 | 納入 2026-12-04 訪談決議，明定正式詞彙、推理順序、比較與驗收範圍 | 第 4、10–13 章 |
 
 ## 目錄
@@ -192,11 +194,12 @@ RDFS 公理由子關係指向圖中的上位關係，使用 `rdfs:subPropertyOf`
 
 ## 5. RDF／RDFS 表示與關係推導
 
-以下保留原文候選 Turtle 與實例，供追溯 v0.5 原案。第一輪開發與驗收採第 4、10.1 節的現行 URI 和已確認公理。
+以下 Turtle 與實例的詞彙已對齊第 4、10.1 節；`ex:` 使用示意命名空間，實際命名空間為 `https://example.org/national-science/`。第一輪開發與驗收採第 4、10.1 節的 URI 和已確認公理。
 
 ```turtle
 @prefix ex: <https://example.org/university/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rel: <http://purl.org/vocab/relationship/> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
@@ -204,35 +207,33 @@ ex:personRelation a rdf:Property ;
     rdfs:domain foaf:Person ;
     rdfs:range foaf:Person .
 
-ex:learningRelation a rdf:Property ;
+ex:sharedParticipationWith a rdf:Property ;
     rdfs:subPropertyOf ex:personRelation .
-ex:sharedParticipationRelation a rdf:Property ;
+ex:socialRelationshipWith a rdf:Property ;
     rdfs:subPropertyOf ex:personRelation .
-ex:socialRelation a rdf:Property ;
-    rdfs:subPropertyOf ex:personRelation .
-ex:kinshipRelation a rdf:Property ;
+ex:biologicalKinshipWith a rdf:Property ;
     rdfs:subPropertyOf ex:personRelation .
 
-ex:coStudiesWith a rdf:Property ;
-    rdfs:subPropertyOf ex:learningRelation .
-ex:sharesGroupWith a rdf:Property ;
-    rdfs:subPropertyOf ex:sharedParticipationRelation .
-ex:closeFriendOf a rdf:Property ;
-    rdfs:subPropertyOf ex:socialRelation .
-ex:bloodRelativeOf a rdf:Property ;
-    rdfs:subPropertyOf ex:kinshipRelation .
+ex:sharedCourseWith a rdf:Property ;
+    rdfs:subPropertyOf ex:sharedParticipationWith .
+ex:sharedCommunityWith a rdf:Property ;
+    rdfs:subPropertyOf ex:sharedParticipationWith .
+rel:friendOf a rdf:Property ;
+    rdfs:subPropertyOf ex:socialRelationshipWith .
+ex:bloodRelatedTo a rdf:Property ;
+    rdfs:subPropertyOf ex:biologicalKinshipWith .
 ex:biologicalSiblingOf a rdf:Property ;
-    rdfs:subPropertyOf ex:bloodRelativeOf .
+    rdfs:subPropertyOf ex:bloodRelatedTo .
 ex:biologicalParentOf a rdf:Property ;
-    rdfs:subPropertyOf ex:bloodRelativeOf .
+    rdfs:subPropertyOf ex:bloodRelatedTo .
 
 ex:A a foaf:Person ;
-    ex:coStudiesWith ex:B ;
+    ex:sharedCourseWith ex:B ;
     ex:biologicalSiblingOf ex:B .
 ex:B a foaf:Person .
 ```
 
-在 RDFS 推論下，由 `ex:A ex:biologicalSiblingOf ex:B` 可以推得 `ex:A ex:bloodRelativeOf ex:B`，並進一步推得較一般的親屬關係。RDFS 本身不會自動實現對稱、共同修課的跨邊推導、權重繼承或距離運算；這些規則需由應用程式、查詢或其他適當的語意規則明確實現。`rdfs:domain` 和 `rdfs:range` 用於型別推論，不等同於資料驗證限制。
+在 RDFS 推論下，由 `ex:A ex:biologicalSiblingOf ex:B` 可以推得 `ex:A ex:bloodRelatedTo ex:B`，並進一步推得較一般的親屬關係。RDFS 本身不會自動實現對稱、共同修課的跨邊推導、權重繼承或距離運算；這些規則需由應用程式、查詢或其他適當的語意規則明確實現。`rdfs:domain` 和 `rdfs:range` 用於型別推論，不等同於資料驗證限制。
 
 | 推導項目 | 初期候選處理方式 |
 | --- | --- |
@@ -336,7 +337,9 @@ ex:Group1 a foaf:Group ;
 | `ex:personRelation` | `rdfs:domain foaf:Person`、`rdfs:range foaf:Person` | 由人物間關係推得兩端都是人物 |
 | R1–R4 及生物學手足、親子 | 第 4 章的 `rdfs:subPropertyOf` 階層 | 由具體人物關係推得上位關係 |
 
-交付包含版控的 Turtle Schema、詞彙對照、公理清單、外部依賴紀錄與推理測試資料。第一輪只載入研究需要的外部公理，逐項記錄來源及版本，包含 `rel:friendOf rdfs:subPropertyOf foaf:knows`。第 5、9 章的原文 Turtle 為歷史參考。
+交付包含版控的 Turtle Schema、詞彙對照、公理清單、外部依賴紀錄與推理測試資料。第一輪只載入研究需要的外部公理，逐項記錄來源及版本，包含 `rel:friendOf rdfs:subPropertyOf foaf:knows`。第 5、9 章的 Turtle 使用示意命名空間，詞彙與公理以第 4、10.1 節為準。
+
+正式推理 Schema 為 [`standard-rdfs-v1.ttl`](../backend/app/ontology/standard-rdfs-v1.ttl)，版本由 [`standard-rdfs-v1.json`](../backend/app/ontology/standard-rdfs-v1.json) 的 `university-rdfs/1` 識別。專案另保留 [`schema.ttl`](../backend/app/ontology/schema.ttl) 作為現行資料與即時查看的 Schema；其 `ex:enrolledIn`、`ex:teachesCourse` 的 domain 為 `foaf:Person`，不推得學生或教師身分。推理工作固定載入正式推理 Schema；`/api/schema` 回傳 `schema.ttl`，`/api/inference-schemas` 列出 `standard-rdfs-v*`。兩份 Schema 不混用，避免 `rdfs:domain` 公理衝突。
 
 RDFS 的 `domain`／`range` 是推理公理而非輸入限制。若將一位原始資料僅標為教師的人放入修課關係，推理會增加學生型別，而不會自動報錯。是否符合資料產生規則，須由既有驗證程式另行檢查；學生與教師可兼具，不應直接把雙身分當成錯誤。原始型別缺失與明確違反生成規格應分開處理。
 
@@ -416,7 +419,7 @@ RDFS 閉包可能含 `rdf:Property`、`rdfs:Resource` 等通用型別及 Schema 
 
 ### 10.4 推理結果介面與驗收案例（MVP）
 
-**需求 RDFS-04：** 研究者選擇資料集、Schema 版本與模式（僅標準 RDFS／RDFS 加自訂規則），送出背景工作。Vue 顯示執行狀態、原始及新增三元組數、來源分類與三元組清單；可依實體、Property、來源查詢。FastAPI 負責工作管理、結果查詢及取消；實際 API 路徑待設計。初期可使用版本化 Turtle 檔案而非完整 Ontology 編輯器；本體階層視覺化列為後續功能。
+**需求 RDFS-04：** 研究者選擇資料集、Schema 版本與模式（僅標準 RDFS／RDFS 加自訂規則），送出背景工作。Vue 顯示執行狀態、原始及新增三元組數、來源分類與三元組清單；可依實體、Property、來源查詢。FastAPI 負責工作管理、結果查詢及取消；實際路徑見 [`backend/app/http/inference_routes.py`](../backend/app/http/inference_routes.py)。初期可使用版本化 Turtle 檔案而非完整 Ontology 編輯器；本體階層視覺化列為後續功能。
 
 選擇「僅標準 RDFS」時，同一工作提供 S0、S1 比較。選擇「RDFS 加自訂規則」時，同一工作提供 S0、S1、S2 比較，三組使用同一資料版本及 Schema 版本。
 
@@ -441,7 +444,7 @@ RDFS 閉包可能含 `rdf:Property`、`rdfs:Resource` 等通用型別及 Schema 
 
 ## 11. 推理資料與 Formal Context／Relational Context 整合
 
-**需求 RDFS-05：** 在不破壞既有三張形式及三張關係脈絡的前提下，提供分析來源設定：原始 RDF、原始＋標準 RDFS 推理、原始＋RDFS＋自訂規則及後續推理。每次分析結果保存來源模式及 Schema／規則版本。
+**需求 RDFS-05：** 在不破壞既有三張形式及三張關係脈絡的前提下，提供分析來源設定：原始 RDF、原始＋標準 RDFS 推理、原始＋RDFS＋自訂規則及後續推理。第一輪的固定脈絡比較隨推理結果一併保存；階段權重與階段社群比較由已保存的推理工作即時重建，回應附資料集、Schema 及規則版本。獨立保存的分析產物另有正式權重實驗，保存階段、資料版本、Schema、規則及權重版本。
 
 - 比較前固定人物、課程、社團的物件集合與屬性欄位（或明確另報推理發現新物件的實驗）；避免把物件集合改變誤認為推理新增屬性的效果。
 - Formal Context 可從選定的領域類型取得二元屬性；通用 `foaf:Person` 若對全部人物皆為真，可能不提供區分能力，可作為控制案例，不必強制作為正式特徵。
@@ -506,7 +509,7 @@ RDFS 閉包可能含 `rdf:Property`、`rdfs:Resource` 等通用型別及 Schema 
 
 ### 13.4 待完成或確認事項（原第 10.2 節）
 
-完整推理證明鏈、本體階層視覺化、Ontology 編輯器及推導 RDF 匯出留待後續，詳見 [開發規格](../.scratch/ontology-semantic-modeling/spec.md#後續範圍)。
+完整推理證明鏈、本體階層視覺化、Ontology 編輯器、推導 RDF 匯出，以及階段權重與階段社群比較結果的獨立保存與匯出留待後續，詳見 [開發規格](../.scratch/ontology-semantic-modeling/spec.md#後續範圍)。
 
 <a id="sec-13-5"></a>
 
@@ -519,6 +522,8 @@ RDFS 閉包可能含 `rdf:Property`、`rdfs:Resource` 等通用型別及 Schema 
 ## 14. v0.5 相較 v0.4 的變更紀錄
 
 v0.5 補入版本化 Schema、RDFS 工作、S0–S2 比較與獨立驗收。依 2026-12-04 訪談及實際驗收更新，整體變更見 [Section 5 歷史版本紀錄](./Section5_多重關係重疊社群發現_下次會議交付文件_v0.5_含目錄.md#sec-12)。
+
+2026-12-11 補充：明定現行資料 Schema 與正式推理 Schema 的分工，並說明固定脈絡比較隨推理結果保存、階段權重與階段社群比較即時重建，獨立分析產物以正式權重實驗為範圍。
 
 ## 銜接下一節
 
