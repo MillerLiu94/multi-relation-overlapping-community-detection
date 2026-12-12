@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 交付說明指出既有案例的 RDF 與資料集設定的取用方式，使用現存案例及其人物 URI。
 - [x] 驗證 RDF 與資料集設定可一起載入，並辨識案例中的 A、B、C、D、E 五人。
