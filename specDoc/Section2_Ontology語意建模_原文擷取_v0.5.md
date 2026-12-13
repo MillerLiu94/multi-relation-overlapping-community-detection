@@ -373,6 +373,8 @@ WHERE {
 }
 ```
 
+> R1 示意規則對修課端只檢查 `foaf:Person`，不要求原始 `ex:Student`。標準 RDFS 階段會由 `ex:enrolledIn` 的 `rdfs:domain ex:Student` 補出學生型別；即時分析若原始資料缺少 `ex:Student`，由驗證列為資料問題，不直接視為 R1 成立。
+
 **自訂規則 R2（共同社團）** 從同一 `foaf:Group` 的 `foaf:member` 配對已確認為人物的不同成員，產生 `ex:sharedCommunityWith`。R1、R2 均寫入兩個方向的三元組，比較表以無序人物配對及關係類型計一次，並保存每門共同課程或每個共同社團的證據。好友與血緣的既有來源定義見第 4 章。
 
 <a id="sec-10-3"></a>
