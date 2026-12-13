@@ -78,7 +78,7 @@ RCA 可使用資料足夠的所選類型進行二元分析並標明實際使用�
 
 | ID | 人物間分析關係 | RDF 述詞 | 關係證據 | 現階段權重 |
 | --- | --- | --- | --- | ---: |
-| R1 | 共同修課 | `ex:sharedCourseWith` | 共同課程及兩項 `ex:enrolledIn` 事實。修課端須為具學生身分的人物，另一端須為課程。 | 1 |
+| R1 | 共同修課 | `ex:sharedCourseWith` | 共同課程及兩項 `ex:enrolledIn` 事實。修課端須具 `ex:Student` 型別（僅有 `foaf:Person` 時列為資料問題），另一端須為課程。 | 1 |
 | R2 | 共同社團 | `ex:sharedCommunityWith` | 共同社團及兩項 `foaf:member` 事實，保留由社團指向人物的 RDF 方向。 | 2 |
 | R3 | 好友 | `rel:friendOf` | 獨立的好友事實，表示一般互為朋友。 | 3 |
 | R4 | 血緣 | `ex:bloodRelatedTo` | 一般血緣、生物學手足 `ex:biologicalSiblingOf` 或生物學親子 `ex:biologicalParentOf`。親子證據保留父母指向子女的方向。 | 5 |
@@ -130,7 +130,7 @@ RCA 可使用資料足夠的所選類型進行二元分析並標明實際使用�
 
 ## Testing Decisions
 
-- 正式權重實驗沿用既有獨立小案例及固定種子合成資料。核對 A、B 的 S0 無可計權重的事實、S1 計入 R4、S2 再計入 R1 與 R2，權重合計依序為 0、5、8。核對全資料集逐類摘要及 S0 到 S1 沒有新增有效配對的合成案例。另驗證舊資料涵蓋標示、證據不足的共同關係，以及正式結果保存後查閱與下載的一致性。 [第一輪推理對照驗收紀錄](../ontology-semantic-modeling/acceptance/issue-15-first-round-records.md)
+- 正式權重實驗沿用 [Section 1 §6.4 的獨立驗收資料](../../specDoc/Section1_資料集與資料產生器_原文擷取_v0.5.md#dataset-6-4) 及固定種子合成資料；固定副本為 `backend/tests/fixtures/rdfs-v05/standard-acceptance.ttl`。核對 A、B 的 S0 無可計權重的事實、S1 計入 R4、S2 再計入 R1 與 R2，權重合計依序為 0、5、8。另依 [Section 2 RDFS-T08](../../specDoc/Section2_Ontology語意建模_原文擷取_v0.5.md#sec-10-4) 核對 R1、R2、R4 權重合計 8 與無頻率距離 1/8；手足及親屬上位關係只作證據，不另加權重。核對全資料集逐類摘要及 S0 到 S1 沒有新增有效配對的合成案例。另驗證舊資料涵蓋標示、證據不足的共同關係，以及正式結果保存後查閱與下載的一致性。 [第一輪推理對照驗收紀錄](../ontology-semantic-modeling/acceptance/issue-15-first-round-records.md)
 - 以既有分析 HTTP/JSON 為主要驗收入口。用可手算的資料驗證 API 與 JSON、關係與版本重算、下游讀取及距離結果。瀏覽器測試補充研究者操作流程。檢查對外可觀察的證據、判讀、版本與結果，避免依賴內部模組拆分或儲存細節。
 - 先例為後端多重關係分析 API、歷史規則 API、親屬語意測試，以及 Playwright 的多重關係分析流程。用同一份可控 RDF 同時驗證反向去重、多種關係、多門課、多個社團、親子方向、同名人物、孤立人物、來源端點驗證、無證據的共同關係與自我關係。
 - 驗證涵蓋完整且零配對、未生成、涵蓋未知三種情況。加入只影響一類與影響範圍無法確認的資料問題，核對逐類的 0 或未知、仍成立的配對，以及整份結果的完整性。
@@ -145,7 +145,7 @@ RCA 可使用資料足夠的所選類型進行二元分析並標明實際使用�
 ## Out of Scope
 
 - Sec1 資料集與資料產生器、Sec2 Ontology 的重新設計，以及原有六張二元表的語意調整。
-- R1–R4 之外的分析類型、親屬子類分開加權，以及以互動頻率推定關係成立。
+- R1–R4 之外的分析類型、親屬子類分開加權、收養與繼親等其他親屬語意，以及以互動頻率推定關係成立。 [Section 3 §4](../../specDoc/Section3_多重關係建模與權重定義_原文擷取_v0.5.md#section-4)
 - RCA 關係縮放、迭代與收斂、分群、知識圖譜及研究成效驗證。S0–S2 對 RCA 與人物社群的影響留待另行評估。
 - 互動事件的資料來源選型、自動生成、網頁匯入與編輯介面，以及距離查詢的畫面設計。初版交付結構化事件資料的後端驗證、保存版本及正式實驗引用。
 
@@ -154,4 +154,5 @@ RCA 可使用資料足夠的所選類型進行二元分析並標明實際使用�
 - Sec3 已交付可操作功能與交付核對。原交付於 2026-11-28 記錄後端全量 192 項與 Chromium 22 項通過，正式建置完成並有 Vite 主套件超過 500 kB 的提示，當時核對的 125 個來源檔案符合 200 行上限。Sec1、Sec2 的驗證結果、文件落差及歷史追溯邊界見既有紀錄。 [Sec3 訪談決議](./discussion.md) · [Sec1、Sec2 交付核對](./sec1-sec2-verification.md)
 - 現行即時分析支援 RDF、相容規則、策略與權重版本選擇，並匯出逐類缺席判讀。歷史快照的涵蓋判定可取用快照後設資料或相符的舊匯出。Section 3 v0.5 的正式權重實驗在上述獨立小節記錄本輪設計。 [Section 4 討論紀錄](./section-4-discussion.md)
 - 研究主方法採頻率加權距離。二元距離與無頻率加權距離的對照依 E1–E5 正式比較規格。 [Section 4 距離討論 Q6–Q16](./section-4-discussion.md#距離公式延伸討論) · [E1–E5 正式比較](../overlapping-community-detection/spec.md#e1e5-正式比較)
+- 權重敏感度列為後續實驗，固定資料、觀察期間、距離規則、門檻及群規模，每次只改一類權重。 [Section 3 §10.2](../../specDoc/Section3_多重關係建模與權重定義_原文擷取_v0.5.md#section-10-2) · [重疊社群的後續實驗](../overlapping-community-detection/spec.md#further-notes)
 - 領域詞彙與架構依據。 [領域詞彙](../../CONTEXT.md) · [前後端分工](../../docs/adr/0001-frontend-backend-deployment-units.md) · [合成資料閉世界](../../docs/adr/0002-synthetic-data-closed-world.md) · [固定人物間分析關係與權重版本](../../docs/adr/0003-fixed-relationship-analysis.md)
