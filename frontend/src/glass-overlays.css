@@ -1,0 +1,181 @@
+/* Element Plus 浮層與控制項：同一套玻璃材質。 */
+.el-overlay {
+  background-color: rgba(24, 37, 51, .36);
+}
+
+.el-dialog {
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .94), rgba(247, 251, 255, .88));
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 0 0 1px rgba(53, 95, 122, .1), 0 40px 90px -40px rgba(25, 45, 65, .55), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+.el-dialog__header { padding-bottom: 12px; }
+.el-dialog__body { background: transparent; }
+
+.el-drawer {
+  background: linear-gradient(180deg, rgba(252, 254, 255, .95), rgba(247, 251, 255, .9));
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border-left: 1px solid rgba(53, 95, 122, .12);
+  box-shadow: -30px 0 80px -30px rgba(20, 36, 52, .55), inset 1px 0 0 rgba(255, 255, 255, .85);
+}
+
+.el-drawer__header { margin-bottom: 0; }
+
+@keyframes glass-settle {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.el-dialog__body,
+.el-drawer__body { animation: glass-settle .24s cubic-bezier(.2, .8, .2, 1) both; }
+
+.el-collapse,
+.el-collapse-item__header,
+.el-collapse-item__wrap { background: transparent; }
+
+.el-popper.is-light {
+  background: rgba(255, 255, 255, .8) !important;
+  border: 1px solid rgba(255, 255, 255, .8) !important;
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: 0 30px 70px -34px rgba(25, 45, 65, .45), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+.el-popper.is-light .el-popper__arrow::before {
+  background: rgba(255, 255, 255, .82) !important;
+  border-color: rgba(255, 255, 255, .8) !important;
+}
+
+.el-popover.dataset-popover { border-radius: 18px; }
+.el-popover.dataset-popover .dataset-option { transition: background-color .18s ease, transform .18s ease; }
+.el-popover.dataset-popover .dataset-option:hover { transform: translateX(2px); }
+
+.el-message {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .82);
+  border-color: rgba(255, 255, 255, .8);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 18px 40px -24px rgba(30, 54, 80, .45), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+.el-tag.el-tag--success {
+  --el-tag-text-color: #2f6b50;
+  --el-tag-bg-color: rgba(47, 107, 80, .1);
+  --el-tag-border-color: rgba(47, 107, 80, .22);
+}
+.el-tag.el-tag--warning {
+  --el-tag-text-color: #7d5210;
+  --el-tag-bg-color: rgba(197, 139, 56, .12);
+  --el-tag-border-color: rgba(197, 139, 56, .28);
+}
+.el-tag.el-tag--info {
+  --el-tag-text-color: #51606c;
+  --el-tag-bg-color: rgba(92, 107, 120, .1);
+  --el-tag-border-color: rgba(92, 107, 120, .2);
+}
+.el-tag.el-tag--danger {
+  --el-tag-text-color: #9a3030;
+  --el-tag-bg-color: rgba(184, 63, 63, .1);
+  --el-tag-border-color: rgba(184, 63, 63, .22);
+}
+
+.el-loading-mask {
+  background-color: rgba(238, 244, 249, .5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  background-color: rgba(255, 255, 255, .62);
+  box-shadow: inset 0 0 0 1px rgba(35, 58, 82, .1), inset 0 1px 0 rgba(255, 255, 255, .8);
+  border-radius: 10px;
+}
+
+.el-button {
+  border-radius: 10px;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.el-button--primary {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #47728e, #355f7a);
+  border-color: rgba(53, 95, 122, .9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 24px -14px rgba(53, 95, 122, .65);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.el-button--primary:hover {
+  background: linear-gradient(180deg, #527d99, #3f6a86);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 14px 28px -14px rgba(53, 95, 122, .7);
+}
+.el-button--primary:active { transform: translateY(0); }
+
+.el-button--danger.is-disabled {
+  --el-button-disabled-text-color: #8a5b5b;
+  --el-button-disabled-bg-color: rgba(184, 63, 63, .07);
+  --el-button-disabled-border-color: rgba(184, 63, 63, .16);
+}
+.el-button--danger.is-plain.is-disabled {
+  color: #8a5b5b !important;
+  background-color: rgba(184, 63, 63, .06) !important;
+  border-color: rgba(184, 63, 63, .16) !important;
+}
+
+/* 實體類型的膠囊分段控制 */
+.entity-heading .el-radio-group {
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .5);
+  box-shadow: inset 0 1px 2px rgba(30, 54, 80, .08);
+}
+.entity-heading .el-radio-button__inner {
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent;
+  box-shadow: none !important;
+  color: var(--muted);
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.entity-heading .el-radio-button.is-active .el-radio-button__inner {
+  background: rgba(255, 255, 255, .92);
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgba(30, 54, 80, .14), inset 0 1px 0 #fff !important;
+}
+
+@media (max-width: 720px) {
+  .dataset-popover .el-input__inner { font-size: 16px; }
+  .dataset-popover .el-input__wrapper { min-height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-button,
+  .el-popover.dataset-popover .dataset-option,
+  .entity-heading .el-radio-button__inner { transition: none; }
+  .el-dialog__body,
+  .el-drawer__body { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .el-dialog,
+  .el-drawer,
+  .el-popper.is-light,
+  .el-message {
+    background: #fff !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .el-dialog,
+  .el-drawer,
+  .el-popper.is-light,
+  .el-message { background: rgba(255, 255, 255, .97) !important; }
+}

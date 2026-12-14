@@ -12,7 +12,22 @@ const open = ref(false)
 const search = ref('')
 watch(open, value => { if (value) search.value = '' })
 const active = computed(() => props.items.find(item => item.id === props.activeId))
-const summary = item => `${item.config.students} 學生 · ${item.config.teachers} 教師`
+const configOf = item => item.config || {}
+const peopleCount = item => {
+  const config = configOf(item)
+  const students = Number(config.students) || 0
+  const teachers = Number(config.teachers) || 0
+  const overlap = Number(config.overlapping_people) || 0
+  return Math.max(0, students + teachers - overlap)
+}
+const summary = item => {
+  const config = configOf(item)
+  return `${peopleCount(item)} 人 · ${Number(config.students) || 0} 學生 · ${Number(config.teachers) || 0} 教師`
+}
+const overlapNote = item => {
+  const overlap = Number(configOf(item).overlapping_people) || 0
+  return overlap ? `${overlap} 人重疊 · ` : ''
+}
 const date = item => {
   const value = new Date(item.created_at)
   const pad = number => String(number).padStart(2, '0')
@@ -24,9 +39,11 @@ const filtered = computed(() => {
   const query = search.value.trim().toLowerCase()
   return query ? props.items.filter(item => searchable(item).includes(query)) : props.items
 })
-const triggerLabel = computed(() => active.value
-  ? `${active.value.id.slice(0, 4)} · ${summary(active.value)}`
-  : '選擇資料集')
+const triggerLabel = computed(() => {
+  if (!active.value) return '選擇資料集'
+  const courses = Number(configOf(active.value).courses)
+  return `${active.value.id.slice(0, 4)} · ${peopleCount(active.value)} 人${Number.isFinite(courses) ? ` · ${courses} 課程` : ''}`
+})
 
 function choose(item) {
   emit('open', item.id)
@@ -57,7 +74,7 @@ function act(name) {
           :data-dataset-id="item.id" :aria-selected="item.id === activeId" @click="choose(item)">
           <span class="dataset-option-meta">
             <strong>{{ summary(item) }}</strong>
-            <small>{{ item.id.slice(0, 8) }} · seed {{ seed(item) }} · {{ date(item) }}</small>
+            <small>{{ overlapNote(item) }}{{ item.id.slice(0, 8) }} · seed {{ seed(item) }} · {{ date(item) }}</small>
           </span>
           <el-icon v-if="item.id === activeId" class="dataset-check"><Check /></el-icon>
         </button>

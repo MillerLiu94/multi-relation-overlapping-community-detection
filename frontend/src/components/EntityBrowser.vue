@@ -4,9 +4,7 @@ import { ArrowRight, User, Reading, School } from '@element-plus/icons-vue'
 
 const props = defineProps({
   entities: { type: Array, required: true },
-  detail: { type: Boolean, default: true },
 })
-const emit = defineEmits(['select'])
 const types = [
   { key: 'person', label: '人物', icon: User },
   { key: 'course', label: '課程', icon: Reading },
@@ -22,7 +20,6 @@ const grouped = computed(() => {
 const items = computed(() => grouped.value[category.value])
 function selectEntity(item) {
   selected.value = item
-  emit('select', item)
 }
 </script>
 
@@ -38,7 +35,7 @@ function selectEntity(item) {
       </el-radio-group>
     </div>
     <el-empty v-if="!items.length" description="此類型沒有資料" :image-size="60" />
-    <div v-else class="entity-browser" :class="{ 'single-column': !detail }">
+    <div v-else class="entity-browser">
       <el-scrollbar :key="category" max-height="min(52vh, 480px)">
         <ul class="entity-list">
           <li v-for="item in items" :key="item.id">
@@ -53,7 +50,7 @@ function selectEntity(item) {
           </li>
         </ul>
       </el-scrollbar>
-      <section v-if="selected && detail" class="property-card" aria-live="polite">
+      <section v-if="selected" class="property-card" aria-live="polite">
         <h3>{{ selected.label }}</h3>
         <el-descriptions v-if="Object.keys(selected.properties).length" :column="1" border>
           <el-descriptions-item v-for="(values, name) in selected.properties" :key="name" :label="name">
@@ -62,7 +59,7 @@ function selectEntity(item) {
         </el-descriptions>
         <p v-else>此實體沒有屬性。</p>
       </section>
-      <p v-else-if="!selected && detail" class="entity-hint">選取一筆實體以檢視屬性。</p>
+      <p v-else class="entity-hint">選取一筆實體以檢視屬性。</p>
     </div>
   </section>
 </template>
@@ -72,7 +69,6 @@ function selectEntity(item) {
 .entity-heading h2 { margin: 0; }
 .entity-heading :deep(.el-radio-button__inner) { display: flex; align-items: center; gap: 4px; padding-inline: clamp(7px, 1.2vw, 14px); }
 .entity-browser { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); align-items: start; gap: 28px; }
-.entity-browser.single-column { grid-template-columns: minmax(0, 1fr); }
 .entity-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .entity-list li { border-bottom: 1px solid var(--line); }
 .entity-list .entity-item { width: 100%; min-height: 46px; padding: 8px; border-radius: 0; text-align: start; }
