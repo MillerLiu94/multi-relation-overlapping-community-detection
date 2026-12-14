@@ -14,7 +14,7 @@ from .vocabulary import (ACTIVITY, AIISO, COMMUNITY, COMMUNITY_TYPE, DIFFICULTY,
                          OPTIONS, STUDENT, TEACHER, TEACHES_COURSE,
                          TEACHING_METHOD, THEME, BLOOD_RELATED_TO)
 
-GENERATOR_VERSION = "1.5.0"
+GENERATOR_VERSION = "1.6.0"
 PREDICATES = {"person_interests": INTEREST, "person_expertise": EXPERTISE,
               "course_fields": FIELD, "course_methods": TEACHING_METHOD,
               "community_themes": THEME, "community_activities": ACTIVITY}

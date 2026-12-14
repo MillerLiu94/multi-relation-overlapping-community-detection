@@ -31,9 +31,9 @@ def test_new_generation_rejects_duplicate_mismatched_or_non_neutral_names(names,
 
 
 @pytest.mark.parametrize("names,fields", [
-    (("人工智慧導論", "人工智慧：基礎概念探究"), ("人工智慧",)),
+    (("人工智慧導論", "人工智慧基礎概念研習"), ("人工智慧",)),
     (("音樂欣賞導論",), ("人工智慧", "音樂")),
-    (("綜合研習課程", "綜合研習：基礎概念探究"), ()),
+    (("綜合研習課程", "綜合研習基礎概念研習"), ()),
 ])
 def test_new_generation_accepts_recorded_field_or_neutral_course_names(names, fields):
     graph = course_graph(names, fields)

@@ -5,37 +5,37 @@ from itertools import chain, count, product
 import json
 from typing import Iterator
 
-RULE_VERSION = "composed-names-v1"
+RULE_VERSION = "composed-names-v2"
 
 
 @dataclass(frozen=True)
 class NamingRule:
     initial: tuple[str, ...]
     stem: str
-    qualifiers: tuple[str, ...]
-    focuses: tuple[str, ...]
+    topics: tuple[str, ...]
     forms: tuple[str, ...]
 
     def candidates(self) -> Iterator[str]:
         yield from self.initial
-        # Increasing phrase length avoids a catalog-size or entity-count limit.
+        # Compose complete phrases, keeping neighbouring topics distinct.
         for depth in count(1):
-            for qualifiers, focus, form in product(
-                    product(self.qualifiers, repeat=depth), self.focuses, self.forms):
-                yield f"{self.stem}：{'與'.join(qualifiers)}{focus}{form}"
+            for topics, form in product(product(self.topics, repeat=depth), self.forms):
+                if any(left == right for left, right in zip(topics, topics[1:])):
+                    continue
+                yield f"{self.stem}{'與'.join(topics)}{form}"
 
     def accepts(self, name: str) -> bool:
         if name in self.initial:
             return True
-        prefix = f"{self.stem}："
+        prefix = self.stem
         if not name.startswith(prefix):
             return False
         phrase = name[len(prefix):]
-        for focus, form in product(self.focuses, self.forms):
-            suffix = focus + form
-            if phrase.endswith(suffix):
-                qualifiers = phrase[:-len(suffix)].split("與")
-                if all(value in self.qualifiers for value in qualifiers):
+        for form in self.forms:
+            if phrase.endswith(form):
+                topics = phrase[:-len(form)].split("與")
+                if (all(value in self.topics for value in topics)
+                        and all(left != right for left, right in zip(topics, topics[1:]))):
                     return True
         return False
 

@@ -7,32 +7,36 @@ from rdflib.term import Node
 from .naming import NamingRule, UniqueNames, resource_metadata
 from .vocabulary import COMMUNITY_TYPE, EX, FOAF, THEME
 
-RESOURCE_VERSION = "synthetic-community-names-v2"
-QUALIFIERS = ("協作", "開放", "跨域", "互動", "多元", "自主",
-              "共同", "創新", "持續", "在地", "新銳", "整合")
-FOCUSES = ("知識", "創意", "經驗", "構想", "觀點", "成果", "心得", "計畫")
-FORMS = ("交流社", "研習會", "探索社", "實踐社群")
-RESEARCH_FOCUSES = ("方法", "理論", "模型", "策略", "觀點", "成果", "工具", "架構")
-RESEARCH_FORMS = ("研究團隊", "研究小組", "研究協作團隊", "研究專題組")
+RESOURCE_VERSION = "synthetic-community-names-v3"
+TOPICS = ("入門學習", "進階學習", "實作交流", "經驗分享", "主題探索", "同好交流",
+          "創作分享", "生活應用", "作品欣賞", "技巧交流", "主題討論", "跨域交流",
+          "共同學習", "成果分享", "興趣探索", "技能練習", "入門體驗", "進階練習",
+          "合作創作", "知識分享", "創意交流", "活動交流", "實作體驗", "專題交流")
+FORMS = ("社", "同好會", "社群")
+RESEARCH_TOPICS = ("基礎理論", "應用技術", "方法驗證", "模型設計", "系統開發", "實驗設計",
+                   "資料分析", "案例分析", "跨域應用", "專題實作", "技術整合", "創新應用",
+                   "理論驗證", "方法比較", "工具開發", "實務應用", "問題分析", "成果應用",
+                   "文獻分析", "趨勢分析", "專案合作", "技術評估", "應用設計", "議題探討")
+RESEARCH_FORMS = ("研究團隊", "研究小組", "專題小組")
 
 
 def _rule(stem: str, titles: tuple[str, ...]) -> NamingRule:
-    return NamingRule(titles, stem, QUALIFIERS, FOCUSES, FORMS)
+    return NamingRule(titles, stem, TOPICS, FORMS)
 
 
 INTEREST_RULES = MappingProxyType({
-    EX["value/人工智慧"]: _rule("人工智慧", ("人工智慧研習社", "人工智慧探索社", "人工智慧：協作知識交流社")),
-    EX["value/資料科學"]: _rule("資料科學", ("資料科學研習社", "資料科學探索社", "資料科學：協作知識交流社")),
-    EX["value/網路安全"]: _rule("網路安全", ("網路安全研習社", "網路安全探索社", "網路安全：協作知識交流社")),
-    EX["value/音樂"]: _rule("音樂", ("音樂欣賞社", "音樂創作社", "音樂：協作知識交流社")),
-    EX["value/攝影"]: _rule("攝影", ("攝影欣賞社", "攝影探索社", "攝影：協作知識交流社")),
-    EX["value/運動"]: _rule("運動", ("運動交流社", "運動探索社", "運動：協作知識交流社")),
+    EX["value/人工智慧"]: _rule("人工智慧", ("人工智慧研習社", "人工智慧探索社", "人工智慧入門學習社")),
+    EX["value/資料科學"]: _rule("資料科學", ("資料科學研習社", "資料科學探索社", "資料科學入門學習社")),
+    EX["value/網路安全"]: _rule("網路安全", ("網路安全研習社", "網路安全探索社", "網路安全入門學習社")),
+    EX["value/音樂"]: _rule("音樂", ("音樂欣賞社", "音樂創作社", "音樂入門學習社")),
+    EX["value/攝影"]: _rule("攝影", ("攝影欣賞社", "攝影探索社", "攝影入門學習社")),
+    EX["value/運動"]: _rule("運動", ("運動交流社", "運動探索社", "運動入門學習社")),
 })
 
 
 def _research_rule(stem: str) -> NamingRule:
-    titles = (f"{stem}研究團隊", f"{stem}探索研究團隊", f"{stem}：協作方法研究團隊")
-    return NamingRule(titles, stem, QUALIFIERS, RESEARCH_FOCUSES, RESEARCH_FORMS)
+    titles = (f"{stem}研究團隊", f"{stem}探索研究團隊", f"{stem}基礎理論研究團隊")
+    return NamingRule(titles, stem, RESEARCH_TOPICS, RESEARCH_FORMS)
 
 
 COMMUNITY_RULES = MappingProxyType({
@@ -42,7 +46,7 @@ COMMUNITY_RULES = MappingProxyType({
 })
 NEUTRAL_RULES = MappingProxyType({
     EX["研究團隊"]: _research_rule("探索交流"),
-    EX["興趣社團"]: _rule("探索交流", ("探索交流社", "探索交流同好社", "探索交流：協作知識交流社")),
+    EX["興趣社團"]: _rule("探索交流", ("探索交流社", "探索交流同好社", "探索交流入門學習社")),
 })
 
 

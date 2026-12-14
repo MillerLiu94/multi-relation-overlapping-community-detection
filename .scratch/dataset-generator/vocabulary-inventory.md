@@ -80,7 +80,15 @@ Ticket01 核對：六欄容量依序為人物興趣 6、人物專長 5、課程�
 
 表格依 URI 排序並保留 URI 與顯示標籤；名稱不成為身分或 Formal Context 屬性欄。各格依三元組有無填 1／0，未出現的候選屬性仍保留欄位（`backend/app/formal_contexts/tables.py` 的 `_entities`、`_identities`、`_attribute_table`、`_relation`）。`backend/app/http/projections.py` 的 `dataset_entities` 與 `dataset_graph` 均讀取同一保存圖的 `foaf:name` 作為顯示名稱。
 
-## Ticket02：課程命名資源與生成檢查
+## 現行命名更新（2026-12-14）
+
+產生器 `1.6.0` 改以完整片語組合較符合臺灣慣用說法的課程、社團及研究團隊名稱。
+規則為 `composed-names-v2`，課程資源為 `synthetic-course-names-v2`，社團資源為 `synthetic-community-names-v3`。
+完整片語不足時以「與」串接，排除相鄰片語重複；不再堆疊單獨修飾詞。
+修改前後全部詞庫、例子與規模限制見 [命名詞庫](../../docs/generator-naming.md)。
+以下 Ticket02／03 保留導入時的歷史紀錄；新版仍保留屬性及關係抽樣結果，舊 RDF 不重新命名。
+
+## Ticket02：課程命名資源與生成檢查（歷史紀錄）
 
 - Ticket02 於產生器 `1.2.0` 導入課程命名；現行 `1.3.1` 仍在完成既有屬性及關係抽樣後才命名課程（`backend/app/generation/generator.py` 的 `generate_rdf`）；不消耗原有亂數，不改領域、難度、人物姓名或關係策略。
 - 合成課程清單 `synthetic-course-names-v1` 含六個既有領域與零領域中性名稱；使用不可變規則與清單，不代表真實學校課程或外部語意查證（`backend/app/generation/course_names.py`）。
@@ -88,7 +96,7 @@ Ticket01 核對：六欄容量依序為人物興趣 6、人物專長 5、課程�
 - 每份新資料集 metadata 的 `naming_resources.courses` 保存清單版本、規則版本與清單／模板內容 SHA-256，連同原有完整設定、seed 與產生器版本追溯（`backend/app/datasets/store.py` 的 `DatasetStore.create`、`backend/app/generation/course_names.py` 的 `naming_resources`）。Ticket03 將雜湊計算抽至 `naming.py` 的 `resource_metadata`，課程清單、模板、規則版本與資源雜湊維持不變。
 - `backend/app/generation/name_checks.py` 的 `validate_generated_names` 在新生成階段保留課程名稱單值、唯一及對應已生成領域／零領域中性規則檢查；Ticket03 經同一 `validate_names` 擴充社團檢查。
 
-## Ticket03：社團命名與共同生成
+## Ticket03：社團命名與共同生成（歷史紀錄）
 
 - 產生器版本為 `1.3.1`（`backend/app/generation/generator.py` 的 `GENERATOR_VERSION`）。`generate_rdf` 完成原屬性與三種關係抽樣後依次呼叫 `assign_course_names`、`assign_community_names`，不使用原抽樣亂數，不改人物姓名、學生／教師身分、屬性取值、固定單值或關係分配策略，也不強制兩種社團類型均須出現。
 - `backend/app/generation/community_names.py` 的 `COMMUNITY_RULES` 先按已記錄的 `COMMUNITY_TYPE` 分為研究團隊與興趣社團，各自包含人工智慧、資料科學、網路安全、音樂、攝影、運動六個既有主題清單。`rules_for_community` 先核對恰一個支援的類型 URI，再依已記錄的 `THEME` URI 排序選規則；零主題改用同類型的 `NEUTRAL_RULES`，兩類皆使用「探索交流」中性詞幹。不增加、刪除或重抽類型與主題。
