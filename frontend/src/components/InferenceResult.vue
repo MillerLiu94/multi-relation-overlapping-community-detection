@@ -1,41 +1,46 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import InferenceEvidence from './InferenceEvidence.vue'
 import InferenceComparison from './InferenceComparison.vue'
-import { inferenceSourceLabels as sources, stageLabels } from '../inferenceLabels'
+import InferenceFactsTable from './InferenceFactsTable.vue'
+import InferenceWorkLog from './InferenceWorkLog.vue'
+import { formatInferenceTime, inferenceModeLabels as modeLabels, stageLabels } from '../inferenceLabels'
 
 const props = defineProps({
   job: { type: Object, required: true },
   result: { type: Object, required: true },
+  entities: { type: Array, default: () => [] },
 })
 const stage = ref('S1')
 const view = ref('domain')
-const page = ref(1)
-const entityFilter = ref('')
-const predicateFilter = ref('')
-const sourceFilter = ref('')
-const pageSize = 25
-const rows = computed(() => props.result.stages[stage.value][view.value === 'closure' ? 'triples' : 'facts'])
-const matchingRows = computed(() => {
-  const entity = entityFilter.value.trim().toLocaleLowerCase()
-  const predicate = predicateFilter.value.trim().toLocaleLowerCase()
-  return rows.value.filter(row => {
-    const [subject, property, object] = row.triple.map(term => term.toLocaleLowerCase())
-    return (!entity || subject.includes(entity) || object.includes(entity)) &&
-      (!predicate || property.includes(predicate)) &&
-      (!sourceFilter.value || row.source === sourceFilter.value)
-  })
-})
-const visibleFacts = computed(() => matchingRows.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 const stats = computed(() => props.job.statistics)
 const isCustom = computed(() => props.job.mode === 'rdfs-with-custom-rules')
-watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.value = 1 })
+const rows = computed(() => props.result.stages[stage.value][view.value === 'closure' ? 'triples' : 'facts'])
+const vocabulary = computed(() => props.job.schema?.vocabulary || {})
+const number = value => Number(value).toLocaleString('zh-TW')
+const summary = computed(() => {
+  const { S0, S1, S2 } = stats.value
+  const parts = [
+    `S1 在 ${number(S0.raw_triples)} 條原始事實上新增 ${number(S1.domain_added)} 條領域事實、` +
+    `${number(S1.inferred_triples)} 條推論三元組；閉包共 ${number(S1.closure_triples)} 條。`,
+  ]
+  if (isCustom.value && S2) {
+    parts.push(`S2 再新增 ${number(S2.domain_added)} 條領域事實（自訂規則 ${number(S2.custom_rule_triples)}、` +
+      `規則後 RDFS ${number(S2.post_rules_inferred_triples)}）；閉包共 ${number(S2.closure_triples)} 條。`)
+  }
+  return parts.join(' ')
+})
+const jobLine = computed(() => [
+  `#${props.job.id.slice(0, 8)}`, modeLabels[props.job.mode],
+  formatInferenceTime(props.job.created_at),
+].filter(Boolean).join(' · '))
 </script>
 
 <template>
   <section aria-label="推論結果">
     <h3>推論結果</h3>
-    <el-alert v-if="result.replay_comparison"
+    <p class="result-job">{{ jobLine }}</p>
+    <el-alert v-if="result.replay_comparison" class="replay-alert"
       :type="result.replay_comparison.equivalent ? 'success' : 'warning'"
       :title="result.replay_comparison.equivalent ? '重跑結果與原工作 RDF 圖等價' : '重跑結果與原工作 RDF 圖不等價'"
       :closable="false">
@@ -44,105 +49,64 @@ watch([stage, view, entityFilter, predicateFilter, sourceFilter], () => { page.v
         {{ name }} {{ equivalent ? '等價' : '不等價' }}；
       </span>
     </el-alert>
-    <ul>
-      <li>S0 原始 RDF {{ stats.S0.raw_triples }} 筆，領域事實 {{ stats.S0.domain_facts }} 筆</li>
-      <li>S1 領域事實共 {{ stats.S1.domain_facts }} 筆</li>
-      <li>完整閉包共 {{ stats.S1.closure_triples }} 筆；標準 RDFS 新增三元組 {{ stats.S1.inferred_triples }} 筆</li>
-      <li>標準 RDFS 新增領域事實 {{ stats.S1.domain_added }} 筆（使用此工作的白名單）</li>
-      <template v-if="isCustom">
-        <li>S2 領域事實共 {{ stats.S2.domain_facts }} 筆；相較 S1 新增 {{ stats.S2.domain_added }} 筆</li>
-        <li>自訂規則新增 {{ stats.S2.custom_rule_triples }} 個三元組；規則後 RDFS 新增 {{ stats.S2.post_rules_inferred_triples }} 個</li>
-        <li>共同參與配對：R1 {{ stats.S2.relationship_counts.R1 }} 組、R2 {{ stats.S2.relationship_counts.R2 }} 組</li>
-      </template>
-    </ul>
-    <el-radio-group v-model="stage" aria-label="比較階段" @change="page = 1">
-      <el-radio-button value="S0">{{ stageLabels.S0 }}</el-radio-button>
-      <el-radio-button value="S1">{{ stageLabels.S1 }}</el-radio-button>
-      <el-radio-button v-if="isCustom" value="S2">{{ stageLabels.S2 }}</el-radio-button>
-    </el-radio-group>
-    <el-radio-group v-model="view" aria-label="結果範圍" @change="page = 1">
-      <el-radio-button value="domain">領域事實</el-radio-button>
-      <el-radio-button value="closure">完整閉包</el-radio-button>
-    </el-radio-group>
-    <div class="filters">
-      <el-input v-model="entityFilter" aria-label="實體 URI" placeholder="篩選主詞或受詞 URI" clearable />
-      <el-input v-model="predicateFilter" aria-label="RDF 屬性" placeholder="篩選 RDF 屬性 URI" clearable />
-      <el-select v-model="sourceFilter" aria-label="來源階段" placeholder="所有來源階段" clearable>
-        <el-option v-for="(label, source) in sources" :key="source" :value="source" :label="label" />
-      </el-select>
+    <p class="result-summary">{{ summary }}</p>
+    <details class="result-stats">
+      <summary>完整統計</summary>
+      <ul>
+        <li>S0 原始 RDF {{ stats.S0.raw_triples }} 筆，領域事實 {{ stats.S0.domain_facts }} 筆</li>
+        <li>S1 領域事實共 {{ stats.S1.domain_facts }} 筆</li>
+        <li>完整閉包共 {{ stats.S1.closure_triples }} 筆；標準 RDFS 新增三元組 {{ stats.S1.inferred_triples }} 筆</li>
+        <li>標準 RDFS 新增領域事實 {{ stats.S1.domain_added }} 筆（使用此工作的白名單）</li>
+        <template v-if="isCustom">
+          <li>S2 領域事實共 {{ stats.S2.domain_facts }} 筆；相較 S1 新增 {{ stats.S2.domain_added }} 筆</li>
+          <li>自訂規則新增 {{ stats.S2.custom_rule_triples }} 個三元組；規則後 RDFS 新增 {{ stats.S2.post_rules_inferred_triples }} 個</li>
+          <li>共同參與配對：R1 {{ stats.S2.relationship_counts.R1 }} 組、R2 {{ stats.S2.relationship_counts.R2 }} 組</li>
+        </template>
+      </ul>
+    </details>
+    <div class="control-group">
+      <span class="control-label">檢視階段</span>
+      <el-radio-group v-model="stage" aria-label="檢視階段">
+        <el-radio-button value="S0">{{ stageLabels.S0 }}</el-radio-button>
+        <el-radio-button value="S1">{{ stageLabels.S1 }}</el-radio-button>
+        <el-radio-button v-if="isCustom" value="S2">{{ stageLabels.S2 }}</el-radio-button>
+      </el-radio-group>
     </div>
-    <p v-if="!matchingRows.length">沒有符合的三元組</p>
-    <el-table :data="visibleFacts" aria-label="推論三元組">
-      <el-table-column label="主詞" min-width="160">
-        <template #default="{ row }"><code>{{ row.triple[0] }}</code></template>
-      </el-table-column>
-      <el-table-column label="述詞" min-width="160">
-        <template #default="{ row }"><code>{{ row.triple[1] }}</code></template>
-      </el-table-column>
-      <el-table-column label="受詞" min-width="160">
-        <template #default="{ row }"><code>{{ row.triple[2] }}</code></template>
-      </el-table-column>
-      <el-table-column label="來源" width="125">
-        <template #default="{ row }">{{ sources[row.source] }}</template>
-      </el-table-column>
-    </el-table>
-    <el-pagination v-model:current-page="page" :page-size="pageSize" :total="matchingRows.length"
-      layout="prev, pager, next" :pager-count="5" />
-
+    <p class="control-hint">S0 原始資料 → S1 標準 RDFS → S2 自訂規則後 RDFS。領域事實只含白名單詞彙；完整閉包含 Schema 與型別三元組。</p>
+    <InferenceFactsTable v-model:view="view" :rows="rows" :stage="stage"
+      :entities="entities" :vocabulary="vocabulary" />
     <InferenceEvidence v-if="isCustom" :relationships="result.rule_relationships" />
     <InferenceComparison v-if="result.comparison" :comparison="result.comparison" />
 
-    <h4>原始 RDF 驗證</h4>
-    <p v-if="!result.validation.issues.length">無驗證發現</p>
-    <ul v-else>
-      <li v-for="(issue, index) in result.validation.issues" :key="index">
-        {{ issue.message }}
-        <code>{{ issue.source || issue.entity }} {{ issue.predicate }} {{ issue.target }}
-          {{ issue.required_role || issue.value }}</code>
-      </li>
-    </ul>
-
-    <details>
-      <summary>工作紀錄與確切輸入</summary>
-      <dl>
-        <dt>工作 ID</dt><dd><code>{{ job.id }}</code></dd>
-        <template v-if="job.replay_of"><dt>重跑來源工作 ID</dt><dd><code>{{ job.replay_of }}</code></dd></template>
-        <dt>資料集 ID／版本</dt><dd><code>{{ job.dataset_id }} / {{ job.data_version }}</code></dd>
-        <dt>資料集基底 IRI</dt><dd><code>{{ job.data_base_iri }}</code></dd>
-        <dt>Schema ID／版本</dt><dd><code>{{ job.schema_id }} / {{ job.schema_version }}</code></dd>
-        <dt>Schema SHA-256</dt><dd><code>{{ job.schema.sha256 }}</code></dd>
-        <dt>外部公理</dt>
-        <dd v-for="dependency in job.schema.external_axioms" :key="dependency.axiom">
-          <code>{{ dependency.axiom }}</code>
-          <a :href="dependency.source">{{ dependency.version }}</a>
-        </dd>
-        <dt>引擎與設定</dt><dd><code>{{ job.engine }}</code></dd>
-        <dt>模式與規則版本</dt><dd>{{ isCustom ? `RDFS 加自訂規則 · ${job.rule_version}` : '僅標準 RDFS · 未使用自訂規則' }}</dd>
-        <dt>開始與完成時間</dt><dd>{{ job.started_at }} → {{ job.finished_at }}</dd>
-        <dt>結果位置</dt><dd><code>{{ job.result_location }}</code></dd>
-      </dl>
-      <details>
-        <summary>領域詞彙白名單</summary>
-        <pre>{{ job.whitelist }}</pre>
-      </details>
-      <details>
-        <summary>原始 RDF</summary>
-        <pre>{{ result.raw_turtle }}</pre>
-      </details>
-      <details>
-        <summary>Schema 公理與詞彙對照</summary>
-        <pre>{{ result.schema_turtle }}</pre>
-        <pre>{{ job.schema.vocabulary }}</pre>
-      </details>
+    <details class="validation-details">
+      <summary>原始 RDF 驗證：{{ result.validation.issues.length ? result.validation.issues.length + ' 項' : '無發現' }}</summary>
+      <p v-if="!result.validation.issues.length">無驗證發現</p>
+      <ul v-else>
+        <li v-for="(issue, index) in result.validation.issues" :key="index">
+          {{ issue.message }}
+          <code>{{ issue.source || issue.entity }} {{ issue.predicate }} {{ issue.target }}
+            {{ issue.required_role || issue.value }}</code>
+        </li>
+      </ul>
     </details>
+
+    <InferenceWorkLog :job="job" :result="result" :is-custom="isCustom" />
   </section>
 </template>
 
 <style scoped>
-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
-.filters .el-input, .filters .el-select { flex: 1 1 16rem; }
-dt { font-weight: 600; }
-dd { margin-inline-start: 0; margin-block-end: 8px; }
-details details { margin-block-start: 8px; }
+.result-job { margin: -8px 0 12px; color: var(--muted); font-size: var(--text-sm); }
+.replay-alert.el-alert--success.is-light { color: #1f6b4a; background-color: #e5f3ec; }
+.replay-alert.el-alert--warning.is-light { color: #7a5200; background-color: #fdf1d9; }
+.replay-alert :deep(.el-alert__title),
+.replay-alert :deep(.el-alert__description),
+.replay-alert :deep(.el-alert__description code) { color: inherit; }
+.result-summary { margin: 0 0 8px; }
+.result-stats { margin-block: 8px 12px; color: var(--muted); font-size: var(--text-sm); }
+.result-stats summary { cursor: pointer; width: fit-content; }
+.control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.control-label { color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
+.control-hint { margin: 6px 0 12px; color: var(--muted); font-size: var(--text-sm); }
+.validation-details { margin-block: 12px; }
+.validation-details summary { cursor: pointer; width: fit-content; }
 </style>

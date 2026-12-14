@@ -59,7 +59,7 @@ const rows = computed(() => Object.entries(props.types).map(([kind, type]) => ({
 </template>
 
 <style scoped>
-.stage-pair { border: 1px solid var(--line); border-radius: 7px; padding: .7rem; }
+.stage-pair { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: .7rem 0 0; }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; }
 h5 { margin: 0; font-size: var(--text-md); }
 p, .people, .relationships { margin: .35rem 0 0; }

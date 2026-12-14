@@ -36,14 +36,14 @@ watch(stage, async (name, _, onCleanup) => {
 </script>
 
 <template>
-  <section class="stage-weights" aria-label="單一推理階段的正式權重" :aria-busy="loading">
-    <h3>單一推理階段的正式權重</h3>
+  <section class="stage-weights" aria-label="單一推論階段的正式權重" :aria-busy="loading">
+    <h3>單一推論階段的正式權重</h3>
     <el-radio-group v-if="available.length" v-model="stage" aria-label="正式權重階段">
       <el-radio-button v-for="name in available" :key="name" :value="name">
         {{ stageLabels[name] }}
       </el-radio-button>
     </el-radio-group>
-    <p v-else>此工作沒有可用的推理來源階段</p>
+    <p v-else>此工作沒有可用的推論來源階段</p>
     <p v-if="loading" role="status">正在讀取階段權重</p>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <div v-if="result" v-show="!loading && !error" class="stage-output">
@@ -79,7 +79,7 @@ watch(stage, async (name, _, onCleanup) => {
 <style scoped>
 .stage-weights {
   display: grid; gap: .75rem; margin-block: 1rem; padding: clamp(.75rem, 2vw, 1rem);
-  border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+  border: 0; border-radius: 9px; background: var(--page);
   overflow-wrap: anywhere;
 }
 .stage-weights h3, .stage-weights h4, .stage-weights p { margin: 0; }
@@ -89,7 +89,7 @@ watch(stage, async (name, _, onCleanup) => {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
   gap: .45rem; margin: .45rem 0 0; padding: 0; list-style: none;
 }
-.coverage li { display: grid; gap: .15rem; border: 1px solid var(--line); padding: .5rem; border-radius: 6px; }
+.coverage li { display: grid; gap: .15rem; border: 0; padding: .5rem; border-radius: 6px; background: var(--surface); }
 .coverage span, .version, .notice { color: var(--muted); font-size: var(--text-sm); }
 summary { cursor: pointer; width: fit-content; }
 details li code { display: block; }

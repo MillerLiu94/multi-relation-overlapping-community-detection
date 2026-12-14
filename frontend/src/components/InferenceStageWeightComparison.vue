@@ -52,8 +52,8 @@ watch(() => [selectedStages.value.join(','), selectedPair.value.join(','), props
 </script>
 
 <template>
-  <section class="stage-comparison" aria-label="並排比較推理階段權重" :aria-busy="loading">
-    <h3>並排比較推理階段權重</h3>
+  <section class="stage-comparison" aria-label="並排比較推論階段權重" :aria-busy="loading">
+    <h3>並排比較推論階段權重</h3>
     <el-select v-model="selectedStages" multiple aria-label="並排比較階段" placeholder="至少選擇兩個階段">
       <el-option v-for="stage in available" :key="stage" :value="stage" :label="stageLabels[stage]" />
     </el-select>
@@ -114,13 +114,13 @@ watch(() => [selectedStages.value.join(','), selectedPair.value.join(','), props
 </template>
 
 <style scoped>
-.stage-comparison { display: grid; gap: .75rem; margin-block: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 9px; }
+.stage-comparison { display: grid; gap: .75rem; margin-block: 1rem; padding: 1rem; border: 0; border-radius: 9px; background: var(--page); }
 .stage-comparison h3, .stage-comparison h4, .stage-comparison p { margin: 0; }
 .stage-comparison > .el-select { max-width: 40rem; }
 .pair-filters { display: flex; flex-wrap: wrap; gap: .6rem; }
 .pair-filters .el-select { flex: 1 1 16rem; max-width: 30rem; }
 .stage-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .75rem; }
-.stage-result { display: grid; gap: .5rem; min-width: 0; padding: .75rem; border: 1px solid var(--line); border-radius: 7px; overflow-wrap: anywhere; }
+.stage-result { display: grid; gap: .5rem; min-width: 0; padding: .75rem; border: 0; border-radius: 7px; background: var(--surface); overflow-wrap: anywhere; }
 .coverage { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; list-style: none; }
 .notice, .version { color: var(--muted); font-size: var(--text-sm); }
 .change ul { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .35rem 0; padding-left: 1.25rem; }

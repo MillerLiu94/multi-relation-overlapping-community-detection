@@ -53,52 +53,56 @@ const kinshipEvidence = computed(() => tableKey.value === 'person_pairs'
 </script>
 
 <template>
-  <section aria-label="固定欄位脈絡比較" class="inference-comparison">
-    <h4>固定欄位脈絡比較</h4>
-    <p>所有階段共用同一份人物、課程、社團與欄位清單；格值只讀取所選階段的 RDF。</p>
-    <div class="comparison-controls">
-      <el-select v-model="stage" aria-label="比較階段">
-        <el-option v-for="item in stages" :key="item" :value="item" :label="item" />
-      </el-select>
-      <el-select v-model="tableKey" aria-label="比較脈絡">
-        <el-option v-for="(labels, key) in tableLabels" :key="key" :value="key" :label="labels[0]" />
-      </el-select>
-    </div>
-    <p role="status" class="comparison-counts">
-      {{ stage }}：{{ oneCount }} 個 1 / {{ cellCount }} 格
-      <template v-if="previousStage">；較 {{ previousStage }} 新增 {{ delta.gained }} 格、移除 {{ delta.lost }} 格</template>
-      <template v-else>；基準階段</template>
-    </p>
-    <p v-if="tableKey === 'person_pairs'" class="relation-counts">
-      <span v-for="item in relationCounts" :key="item.column">
-        {{ item.column }} {{ relationLabels[item.column] }}：{{ item.count }} 組
-        <template v-if="previousStage">（新增 {{ item.gained }}、移除 {{ item.lost }}）</template>
-      </span>
-    </p>
-    <p v-if="previousStage" class="change-legend">綠色表示此階段新增的 1，紅色表示從 1 變為 0。</p>
-    <BinaryTable v-if="displayTable" :table="displayTable" :title="tableLabels[tableKey][0]"
-      :row-axis="tableLabels[tableKey][1]" :column-axis="tableLabels[tableKey][2]"
-      :previous-table="previous"
-      :relation="tableKey === 'enrollment' || tableKey === 'teaching' || tableKey === 'membership'" />
-    <template v-if="tableKey === 'person_pairs'">
-      <h5>R4 親屬關係方向證據</h5>
-      <p v-if="!kinshipEvidence.length">此階段沒有具體親屬關係證據。</p>
-      <el-table v-else :data="kinshipEvidence" aria-label="親屬方向證據">
-        <el-table-column prop="pair" label="無序人物配對" min-width="180" />
-        <el-table-column label="原始主體" min-width="240">
-          <template #default="{ row }">{{ row.subject.label }} <code>{{ row.subject.uri }}</code></template>
-        </el-table-column>
-        <el-table-column prop="predicate" label="關係 URI" min-width="200" />
-        <el-table-column label="原始客體" min-width="240">
-          <template #default="{ row }">{{ row.object.label }} <code>{{ row.object.uri }}</code></template>
-        </el-table-column>
-      </el-table>
-    </template>
-  </section>
+  <details class="inference-comparison">
+    <summary>固定欄位脈絡比較 <span class="summary-meta">{{ stage }} · {{ tableLabels[tableKey][0] }}</span></summary>
+    <section aria-label="固定欄位脈絡比較">
+      <p>所有階段共用同一份人物、課程、社團與欄位清單；格值只讀取所選階段的 RDF。</p>
+      <div class="comparison-controls">
+        <el-select v-model="stage" aria-label="比較階段">
+          <el-option v-for="item in stages" :key="item" :value="item" :label="item" />
+        </el-select>
+        <el-select v-model="tableKey" aria-label="比較脈絡">
+          <el-option v-for="(labels, key) in tableLabels" :key="key" :value="key" :label="labels[0]" />
+        </el-select>
+      </div>
+      <p role="status" class="comparison-counts">
+        {{ stage }}：{{ oneCount }} 個 1 / {{ cellCount }} 格
+        <template v-if="previousStage">；較 {{ previousStage }} 新增 {{ delta.gained }} 格、移除 {{ delta.lost }} 格</template>
+        <template v-else>；基準階段</template>
+      </p>
+      <p v-if="tableKey === 'person_pairs'" class="relation-counts">
+        <span v-for="item in relationCounts" :key="item.column">
+          {{ item.column }} {{ relationLabels[item.column] }}：{{ item.count }} 組
+          <template v-if="previousStage">（新增 {{ item.gained }}、移除 {{ item.lost }}）</template>
+        </span>
+      </p>
+      <p v-if="previousStage" class="change-legend">綠色表示此階段新增的 1，紅色表示從 1 變為 0。</p>
+      <BinaryTable v-if="displayTable" :table="displayTable" :title="tableLabels[tableKey][0]"
+        :row-axis="tableLabels[tableKey][1]" :column-axis="tableLabels[tableKey][2]"
+        :previous-table="previous"
+        :relation="tableKey === 'enrollment' || tableKey === 'teaching' || tableKey === 'membership'" />
+      <template v-if="tableKey === 'person_pairs'">
+        <h5>R4 親屬關係方向證據</h5>
+        <p v-if="!kinshipEvidence.length">此階段沒有具體親屬關係證據。</p>
+        <el-table v-else :data="kinshipEvidence" aria-label="親屬方向證據">
+          <el-table-column prop="pair" label="無序人物配對" min-width="180" />
+          <el-table-column label="原始主體" min-width="240">
+            <template #default="{ row }">{{ row.subject.label }} <code>{{ row.subject.uri }}</code></template>
+          </el-table-column>
+          <el-table-column prop="predicate" label="關係 URI" min-width="200" />
+          <el-table-column label="原始客體" min-width="240">
+            <template #default="{ row }">{{ row.object.label }} <code>{{ row.object.uri }}</code></template>
+          </el-table-column>
+        </el-table>
+      </template>
+    </section>
+  </details>
 </template>
 
 <style scoped>
 .inference-comparison { margin-block: 20px; }
+.inference-comparison summary { cursor: pointer; font-weight: 600; width: fit-content; }
+.summary-meta { color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
 .comparison-controls { display: flex; flex-wrap: wrap; gap: 10px; }
 .comparison-controls .el-select { flex: 1 1 16rem; max-width: 28rem; }
 .comparison-counts { font-weight: 600; }

@@ -77,7 +77,7 @@ watch(() => [props.job.dataset_id, props.job.id], () => {
     <p v-if="loading" role="status">正在讀取保存紀錄</p>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <template v-if="saved">
-      <p>保存階段 {{ saved.config.stages.join('、') }}；推理工作 <code>{{ saved.job_id }}</code>；
+      <p>保存階段 {{ saved.config.stages.join('、') }}；推論工作 <code>{{ saved.job_id }}</code>；
         資料版本 <code>{{ saved.config.data_version }}</code></p>
       <p>Schema {{ saved.config.schema_id }} / {{ saved.config.schema_version }}；
         規則版本 {{ saved.config.rule_version || '未使用自訂規則' }}；

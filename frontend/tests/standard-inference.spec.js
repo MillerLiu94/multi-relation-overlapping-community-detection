@@ -4,6 +4,12 @@ import path from 'node:path'
 
 import { openDatasetTab } from './dataset-helpers.js'
 
+async function openRunForm(page) {
+  const panel = page.getByRole('region', { name: 'RDFS 推論' })
+  await panel.getByRole('button', { name: '開始新推論' }).click()
+  return page.getByRole('dialog', { name: '開始新推論' })
+}
+
 test('researcher can submit and reopen a standard RDFS result alongside original findings', async ({ page }) => {
   const id = 'standardrdfsacceptance'
   const directory = process.env.E2E_DATASET_DIR
@@ -27,13 +33,25 @@ test('researcher can submit and reopen a standard RDFS result alongside original
     try {
       await openDatasetTab(page, id, 'RDFS 推論')
       const panel = page.getByRole('region', { name: 'RDFS 推論' })
-      await expect(panel.getByText(/^[a-f0-9]{64}$/).filter({ visible: true })).toBeVisible()
-      await expect(panel.getByText('university-rdfs / 1', { exact: true }).filter({ visible: true })).toBeVisible()
-      await panel.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
+      const drawer = await openRunForm(page)
+      await expect(drawer.getByText(/^[a-f0-9]{12}（目前版本）$/).filter({ visible: true })).toBeVisible()
+      await expect(drawer.getByText('university-rdfs / 1', { exact: true }).filter({ visible: true })).toBeVisible()
+      await drawer.getByText('完整版本').click()
+      await expect(drawer.getByText(/^[a-f0-9]{64}$/).filter({ visible: true })).toBeVisible()
+      await drawer.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
       await expect(panel.getByRole('status').filter({ hasText: '已完成' })).toBeVisible()
+      await expect(panel.getByRole('row').filter({ hasText: 'Alice' }).first()).toBeVisible()
+      await expect(panel.getByRole('row').filter({ hasText: 'foaf:name' })).toHaveCount(0)
+      const display = panel.locator('.display-mode .el-select__wrapper')
+      await expect(display).toContainText('只看新增')
+      await display.click()
+      await page.getByRole('option', { name: '顯示全部' }).click()
+      await expect(panel.getByRole('row').filter({ hasText: 'foaf:name' }).first()).toBeVisible()
+      await panel.getByText('顯示完整 URI').click()
       const inferred = panel.getByRole('row').filter({ hasText: base + 'Alice' })
         .filter({ hasText: base + 'Student' })
       await expect(inferred).toContainText('標準 RDFS')
+      await panel.locator('summary').filter({ hasText: '原始 RDF 驗證' }).click()
       await expect(panel.getByText('關係起點缺少必要身分').first()).toBeVisible()
       await panel.getByText('S0 原始 RDF', { exact: true }).click()
       await expect(inferred).toHaveCount(0)
@@ -42,7 +60,7 @@ test('researcher can submit and reopen a standard RDFS result alongside original
       await panel.getByText('完整閉包', { exact: true }).click()
       await panel.getByRole('textbox', { name: '實體 URI' }).fill('Alice')
       await panel.getByRole('textbox', { name: 'RDF 屬性' }).fill('rdf-syntax-ns#type')
-      await panel.locator('.filters .el-select__wrapper').click()
+      await panel.locator('.filters .filter-field').nth(2).locator('.el-select__wrapper').click()
       await page.getByRole('option', { name: '標準 RDFS' }).click()
       const rows = panel.getByRole('row')
       await expect(rows.filter({ hasText: 'alpha/Alice' }).first()).toBeVisible()
@@ -50,7 +68,8 @@ test('researcher can submit and reopen a standard RDFS result alongside original
       await expect(rows.filter({ hasText: 'enrolledIn' })).toHaveCount(0)
 
       await openDatasetTab(page, id, 'RDFS 推論')
-      await expect(inferred).toContainText('標準 RDFS')
+      await expect(panel.getByRole('row').filter({ hasText: 'Alice' })
+        .filter({ hasText: '標準 RDFS' }).first()).toBeVisible()
       await panel.getByText('工作紀錄與確切輸入').click()
       await expect(panel.getByText('僅標準 RDFS · 未使用自訂規則')).toBeVisible()
     } finally {
@@ -95,7 +114,8 @@ test('researcher can cancel an inference job and confirm its status after reopen
     })
     await openInference()
     const panel = page.getByRole('region', { name: 'RDFS 推論' })
-    await panel.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
+    const drawer = await openRunForm(page)
+    await drawer.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
     await expect(panel.getByRole('status')).toContainText('執行中')
     await panel.getByRole('button', { name: '取消工作' }).click()
     await expect(panel.getByRole('status')).toContainText('已取消')
@@ -136,7 +156,8 @@ test('researcher can submit and reopen a controlled failure without exposing res
     })
     await openInference()
     const panel = page.getByRole('region', { name: 'RDFS 推論' })
-    await panel.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
+    const drawer = await openRunForm(page)
+    await drawer.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
     await expect(panel.getByRole('status')).toContainText('失敗')
     await expect(panel.getByRole('status')).toContainText('受控推理失敗')
     await expect(panel.getByText('工作紀錄與確切輸入')).toHaveCount(0)

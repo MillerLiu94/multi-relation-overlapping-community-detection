@@ -1,4 +1,7 @@
 .lattice-panel code{overflow-wrap:anywhere}
+.lattice-check-link{padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.lattice-check-link:hover{color:var(--el-color-primary-dark-2)}
+.lattice-check-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
 .lattice-panel .el-alert{margin-top:12px}
 .lattice-concept-list{max-height:400px;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
 .lattice-concept-list:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
