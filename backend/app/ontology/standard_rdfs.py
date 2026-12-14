@@ -63,6 +63,15 @@ def schema_for(identifier, version):
     raise FileNotFoundError(version)
 
 
+def same_inference_schema(current, saved):
+    if not isinstance(saved, dict):
+        return False
+    # Vocabulary translations are display metadata. Match the Turtle hash and axiom metadata.
+    current_inputs = {key: value for key, value in current.items() if key != "vocabulary"}
+    saved_inputs = {key: value for key, value in saved.items() if key != "vocabulary"}
+    return current_inputs == saved_inputs
+
+
 def _domain_triples(triples, whitelist):
     predicates = set(map(URIRef, whitelist["predicates"]))
     rdf_types = set(map(URIRef, whitelist["rdf_types"]))

@@ -57,6 +57,7 @@ def test_standard_job_pins_inputs_and_preserves_raw_findings(monkeypatch, tmp_pa
     assert job["mode"] == "standard-rdfs" and job["rule_version"] is None
     assert job["started_at"] <= job["finished_at"]
     assert job["schema"]["external_axioms"][0]["axiom"] == "rel:friendOf rdfs:subPropertyOf foaf:knows"
+    assert job["schema"]["vocabulary"]["ex:biologicalSiblingOf"] == "親兄弟姊妹"
     assert client.get(jobs).json() == [job]
 
     # Reopen without access to the original dataset store entry.

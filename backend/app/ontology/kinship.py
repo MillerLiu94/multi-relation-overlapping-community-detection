@@ -3,6 +3,8 @@ from ..generation.vocabulary import (BIOLOGICAL_PARENT_OF, BIOLOGICAL_SIBLING_OF
                                      BLOOD_RELATED_TO, EX, FOAF)
 from .blood import blood_relationships
 
+SIBLING_LABEL = "親兄弟姊妹"
+
 
 def _identity(graph, person):
     return {"id": str(person), "label": str(graph.value(person, FOAF.name) or person)}
@@ -51,7 +53,7 @@ def kinship_relationships(graph, people):
     for pair, facts in sorted(siblings.items(), key=lambda item: tuple(map(str, item[0]))):
         first, second = pair
         relationships.append(_specific_relation(
-            graph, first, second, BIOLOGICAL_SIBLING_OF, "生物學手足", "symmetric", facts))
+            graph, first, second, BIOLOGICAL_SIBLING_OF, SIBLING_LABEL, "symmetric", facts))
     for parent, child in sorted(parents, key=lambda pair: tuple(map(str, pair))):
         relationships.append(_specific_relation(
             graph, parent, child, BIOLOGICAL_PARENT_OF, "生物學父母", "directed",

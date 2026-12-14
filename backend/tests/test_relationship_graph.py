@@ -48,10 +48,10 @@ def test_graph_includes_seven_kinds_and_deduplicates_symmetric_pairs():
     kinship = [edge for edge in result["edges"] if {edge["from"], edge["to"]} == {str(a), str(teacher)}]
     assert len(kinship) == 2
     assert len({edge["id"] for edge in kinship}) == 2
-    assert {edge["label"] for edge in kinship} == {"生物學手足", "生物學父母"}
+    assert {edge["label"] for edge in kinship} == {"親兄弟姊妹", "生物學父母"}
     parent = next(edge for edge in kinship if edge["label"] == "生物學父母")
     assert (parent["from"], parent["to"], parent["arrows"]) == (str(a), str(teacher), "to")
-    sibling = next(edge for edge in kinship if edge["label"] == "生物學手足")
+    sibling = next(edge for edge in kinship if edge["label"] == "親兄弟姊妹")
     assert "arrows" not in sibling
     assert result["generation_status"] == {"friends": "generated", "blood": "generated"}
 

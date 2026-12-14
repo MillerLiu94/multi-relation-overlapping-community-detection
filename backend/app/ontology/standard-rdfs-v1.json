@@ -21,7 +21,7 @@
     "ex:sharedCommunityWith": "R2 共同社團",
     "rel:friendOf": "R3 好友",
     "ex:bloodRelatedTo": "R4 血緣",
-    "ex:biologicalSiblingOf": "生物學手足",
+    "ex:biologicalSiblingOf": "親兄弟姊妹",
     "ex:biologicalParentOf": "生物學父母（父母 → 子女）",
     "ex:sharedParticipationWith": "共同參與",
     "ex:socialRelationshipWith": "社會關係",

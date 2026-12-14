@@ -48,6 +48,6 @@ ex:d a foaf:Person ; foaf:name "David" .
   const panel = page.getByRole('region', { name: '人物間關係' })
   const siblings = panel.locator('.relationship-item').filter({ hasText: 'Alice ↔ Bob' })
   await expect(siblings).toHaveCount(1)
-  await expect(siblings).toContainText('生物學手足 · 血緣')
+  await expect(siblings).toContainText('親兄弟姊妹 · 血緣')
   await expect(panel).toContainText('血緣已生成（3 組配對）', { timeout: 5000 })
 })

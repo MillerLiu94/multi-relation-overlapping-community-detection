@@ -3,6 +3,7 @@ from ..generation.vocabulary import (
     BIOLOGICAL_PARENT_OF, BIOLOGICAL_SIBLING_OF, BLOOD_RELATED_TO, EX,
 )
 from ..ontology.friends import FRIEND_OF
+from ..ontology.kinship import SIBLING_LABEL
 
 STRATEGY_VERSION = "fixed-r1-r4-v1"
 ANALYSIS_STRATEGIES = {STRATEGY_VERSION: ("R1", "R2", "R3", "R4")}
@@ -23,6 +24,6 @@ ASSERTED_TYPES = {
 PREDICATE_LABELS = {
     FRIEND_OF: "好友",
     BLOOD_RELATED_TO: "血緣",
-    BIOLOGICAL_SIBLING_OF: "生物學手足",
+    BIOLOGICAL_SIBLING_OF: SIBLING_LABEL,
     BIOLOGICAL_PARENT_OF: "生物學父母",
 }

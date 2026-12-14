@@ -29,8 +29,11 @@ def submit(store, dataset_id, data_version, schema_id, schema_version, mode="sta
     directory = _directory(store, dataset_id)
     raw = store.read_snapshot(dataset_id, data_version)
     schema, turtle = standard_rdfs.schema_for(schema_id, schema_version)
-    if replay and schema != replay.get("schema"):
-        raise ValueError(f"缺少相符的 Schema 版本 {schema_id}/{schema_version}。")
+    if replay:
+        saved_schema = replay.get("schema")
+        if not standard_rdfs.same_inference_schema(schema, saved_schema):
+            raise ValueError(f"缺少相符的 Schema 版本 {schema_id}/{schema_version}。")
+        schema = deepcopy(saved_schema)
     job_id = uuid4().hex
     job_directory = directory / job_id
     job_directory.mkdir(parents=True)

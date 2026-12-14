@@ -170,7 +170,7 @@ flowchart TD
 | 共同社團（R2） | `ex:sharedCommunityWith` | 共同參與 `ex:sharedParticipationWith` | 由共同社團成員推導，對稱 |
 | 好友（R3） | `rel:friendOf` | 社會關係 `ex:socialRelationshipWith`、相識 `foaf:knows` | 另行記錄或生成，對稱 |
 | 血緣（R4） | `ex:bloodRelatedTo` | 生物學親屬 `ex:biologicalKinshipWith` | 由獨立血緣事實或生物學親屬細分類支持，對稱 |
-| 生物學手足 | `ex:biologicalSiblingOf` | 血緣 `ex:bloodRelatedTo` | 另行記錄，對稱 |
+| 親兄弟姊妹 | `ex:biologicalSiblingOf` | 血緣 `ex:bloodRelatedTo` | 另行記錄，對稱 |
 | 生物學親子 | `ex:biologicalParentOf` | 血緣 `ex:bloodRelatedTo` | 另行記錄，父母指向子女 |
 
 生物學親子與手足納入第一輪關係階層與驗收案例，分析時歸入 R4。此處的生物學親屬定義以血緣為依據。其他親屬關係的語意留待後續研究。
@@ -184,7 +184,7 @@ flowchart TD
     P --> R2[共同社團 R2]
     S --> R3[好友 R3]
     K --> R4[血緣 R4]
-    R4 --> K1[生物學手足 延伸]
+    R4 --> K1[親兄弟姊妹 延伸]
     R4 --> K2[生物學親子 延伸]
 ```
 
@@ -335,7 +335,7 @@ ex:Group1 a foaf:Group ;
 | `ex:teachesCourse` | `rdfs:domain ex:Teacher`；`rdfs:range aiiso:Course` | 由授課事實推論教師及課程型別 |
 | `foaf:member` | 重用現行詞彙及所需的外部公理 | RDF 為社團 → 成員 |
 | `ex:personRelation` | `rdfs:domain foaf:Person`、`rdfs:range foaf:Person` | 由人物間關係推得兩端都是人物 |
-| R1–R4 及生物學手足、親子 | 第 4 章的 `rdfs:subPropertyOf` 階層 | 由具體人物關係推得上位關係 |
+| R1–R4 及親兄弟姊妹、生物學親子 | 第 4 章的 `rdfs:subPropertyOf` 階層 | 由具體人物關係推得上位關係 |
 
 交付包含版控的 Turtle Schema、詞彙對照、公理清單、外部依賴紀錄與推理測試資料。第一輪只載入研究需要的外部公理，逐項記錄來源及版本，包含 `rel:friendOf rdfs:subPropertyOf foaf:knows`。第 5、9 章的 Turtle 使用示意命名空間，詞彙與公理以第 4、10.1 節為準。
 
@@ -431,7 +431,7 @@ RDFS 閉包可能含 `rdf:Property`、`rdfs:Resource` 等通用型別及 Schema 
 | --- | --- | --- |
 | RDFS-T01 | B 為 Student；子類別推理 | B 為 `foaf:Person` |
 | RDFS-T02 | A 修課、T 授課；Domain／Range | A 為 Student、T 為 Teacher，兩者皆為 Person，Course1 為 Course |
-| RDFS-T03 | A 對 B 為生物學手足 | 推得 `ex:bloodRelatedTo`、`ex:biologicalKinshipWith`、`ex:personRelation` |
+| RDFS-T03 | A 與 B 是親兄弟姊妹 | 推得 `ex:bloodRelatedTo`、`ex:biologicalKinshipWith`、`ex:personRelation` |
 | RDFS-T04 | 只執行標準 RDFS | 不會因共同修課或同社團自動生成 R1、R2；不自動補好友或逆向關係 |
 | RDFS-T05 | 開啟 R1／R2 自訂規則 | A、B 的 R1、R2 各有雙向三元組、各計一個配對並顯示證據，排除只授課的 T 與自我配對 |
 | RDFS-T06 | 再做標準推理 | 由新增的 R1、R2 推得 `ex:sharedParticipationWith` 及 `ex:personRelation`，同一事實只計一次 |
@@ -451,7 +451,7 @@ RDFS 閉包可能含 `rdf:Property`、`rdfs:Resource` 等通用型別及 Schema 
 - 比較前固定人物、課程、社團的物件集合與屬性欄位（或明確另報推理發現新物件的實驗）；避免把物件集合改變誤認為推理新增屬性的效果。
 - Formal Context 可從選定的領域類型取得二元屬性；通用 `foaf:Person` 若對全部人物皆為真，可能不提供區分能力，可作為控制案例，不必強制作為正式特徵。
 - 修課、授課及成員脈絡沿用既有方向。第一輪以對照表呈現人物身分和人物配對的 R1–R4，需要完整的人物 × 人物關係脈絡時，依 [Section 4 §3.8](./Section4_多重關係資料模型_原文擷取版_v0.5.md#model-3-8) 從同一份配對判讀展開四張表。
-- 每組格值只讀本組 RDF。原始 RDF 若僅有生物學手足三元組，S0 的 R4 為 `0`，S1 推得 `ex:bloodRelatedTo` 時才改為 `1`。即時查看使用獨立的推導流程。
+- 每組格值只讀本組 RDF。原始 RDF 若僅有親兄弟姊妹三元組，S0 的 R4 為 `0`，S1 推得 `ex:bloodRelatedTo` 時才改為 `1`。即時查看使用獨立的推導流程。
 - 合成資料中 0 表示在選定輸入圖中未取得對應事實，不等於 RDF 開放世界語意下已證明為假；真實資料的未知值處理另議。
 - FCA／RCA 可比較概念數、extent／intent、候選社群及品質變化；權重仍由距離模組另行處理，不能直接宣稱標準 RCA 支援加權。
 

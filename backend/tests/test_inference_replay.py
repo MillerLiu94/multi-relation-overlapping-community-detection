@@ -84,6 +84,26 @@ def test_replay_requires_the_saved_external_axiom_record(monkeypatch, tmp_path):
     assert "外部公理版本" in response.json()["detail"]
 
 
+def test_replay_keeps_the_vocabulary_saved_before_a_label_change(monkeypatch, tmp_path):
+    client, inputs = prepare(monkeypatch, tmp_path)
+    path = "/api/datasets/study/inference-jobs"
+    metadata, turtle = next(standard_rdfs.schemas())
+    saved_vocabulary = {**metadata["vocabulary"], "ex:biologicalSiblingOf": "生物學手足"}
+    saved_schema = {**metadata, "vocabulary": saved_vocabulary}
+    with monkeypatch.context() as previous_schema:
+        previous_schema.setattr(standard_rdfs, "schemas", lambda: iter(((saved_schema, turtle),)))
+        original = client.post(path, json=inputs).json()
+        original_url = f'{path}/{original["id"]}'
+        assert wait_for_job(client, original_url)["status"] == "completed"
+
+    response = client.post(f"{original_url}/replay")
+
+    assert response.status_code == 202, response.text
+    replay = wait_for_job(client, f'{path}/{response.json()["id"]}')
+    assert replay["schema"] == saved_schema
+    assert replay["replay_comparison"]["equivalent"] is True
+
+
 def test_replay_reports_unavailable_saved_rule_version(monkeypatch, tmp_path):
     client, inputs = prepare(monkeypatch, tmp_path)
     path = "/api/datasets/study/inference-jobs"

@@ -25,7 +25,7 @@ def replay_completed(store, dataset_id, job_id):
         schema, _ = standard_rdfs.schema_for(source["schema_id"], source["schema_version"])
     except FileNotFoundError as error:
         raise ValueError(f"缺少 Schema 版本 {source['schema_id']}/{source['schema_version']}。") from error
-    if schema != source.get("schema"):
+    if not standard_rdfs.same_inference_schema(schema, source.get("schema")):
         raise ValueError(f"缺少相符的 Schema 與外部公理版本 {source['schema_id']}/{source['schema_version']}。")
     if source.get("engine") != standard_rdfs.ENGINE:
         engine = source.get("engine") or {}
