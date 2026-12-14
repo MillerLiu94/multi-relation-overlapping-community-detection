@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 
-RUNS = Path(__file__).resolve().parents[2] / ".scratch" / "overlapping-community-detection"
+RUNS = Path(__file__).resolve().parents[2] / "data" / "experiments" / "overlapping-community-detection"
 MANIFEST = RUNS / "formal-runs" / "manifest.json"
 SKIP_REASON = "本機尚未產生正式頻率實驗產物；先執行 backend/experiments/run_formal_experiments.py。"
 CASES = (json.loads(MANIFEST.read_text(encoding="utf-8"))["cases"]

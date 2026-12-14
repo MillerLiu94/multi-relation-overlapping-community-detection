@@ -152,9 +152,34 @@ def test_versioned_e4_e5_replay_and_pair_scoped_event_issues(study):
     assert {item["relationship_interpretation"] for item in issues} == {0, "unknown"}
     assert all(item["events"][0]["event_id"] in item["event_ids"] for item in issues)
     assert issue_run["results"][0]["status"] == "insufficient_data"
+    confirmed_only = client.post(EXPERIMENTS, json={**base, "selected_types": ["R1"],
+        "start_date": "2026-01-01", "end_date": "2026-01-15"}).json()
+    assert confirmed_only["results"][0]["status"] == "insufficient_data"
+    assert confirmed_only["results"][0]["event_relationship_issues"][0][
+        "relationship_interpretation"] == 0
 
     version_path = directory / "interaction-data-versions" / "aecommunity" / f"{first_version}.json"
     version_path.unlink()
     missing = client.post(f"{EXPERIMENTS}/{e5['id']}/replay")
     assert missing.status_code == 404
     assert "互動事件資料版本" in missing.json()["detail"]
+
+
+def test_replay_preserves_legacy_result_schema(study):
+    client, directory, data_version, _ = study
+    version = publish(client, data_version, []).json()["id"]
+    base = {"data_version": data_version, "mode": "E4", "thresholds": [0.5],
+            "minimum_size": 3, "selected_types": ["R2"],
+            "interaction_data_version": version,
+            "start_date": "2026-01-01", "end_date": "2026-01-31"}
+    run = client.post(EXPERIMENTS, json=base)
+    assert run.status_code == 201, run.text
+    record = run.json()
+    path = directory / "community-experiments" / "aecommunity" / f"{record['id']}.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    for result in saved["results"]:
+        result.pop("event_relationship_issues", None)
+    path.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
+    replay = client.post(f"{EXPERIMENTS}/{record['id']}/replay")
+    assert replay.status_code == 201, replay.text
+    assert replay.json()["results"] == saved["results"]

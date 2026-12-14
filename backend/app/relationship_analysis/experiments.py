@@ -142,9 +142,16 @@ def replay_experiment(store, dataset_id, run_id):
         raise ValueError("保存的權重版本內容不符，無法重跑。")
     observation = (_versioned_observation(store, dataset_id, analysis, config, original)
                    if config.get("interaction_data_version") else None)
+    results = _results(analysis, config, observation)
+    _preserve_legacy_result_schema(original.get("results") or [], results)
     return save_run(store, dataset_id, _record(
-        dataset_id, analysis, config, _results(analysis, config, observation), run_id,
-        observation))
+        dataset_id, analysis, config, results, run_id, observation))
+
+
+def _preserve_legacy_result_schema(original_results, replay_results):
+    for original, replay in zip(original_results, replay_results):
+        if "event_relationship_issues" not in original:
+            replay.pop("event_relationship_issues", None)
 
 
 def _versioned_observation(store, dataset_id, analysis, config, original=None):
