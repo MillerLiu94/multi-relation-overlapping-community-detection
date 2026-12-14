@@ -41,12 +41,14 @@ def query_versioned_distance(store, dataset_id, payload):
     conflicts = _event_relationship_issues(record, kinds, start, end, established, binary)
     for row in rows:
         issue = next((item for item in conflicts if tuple(item["people"]) == tuple(row["people"])), None)
-        if issue:
-            missing = {item["type"]: item for item in row["missing"]}
-            missing.setdefault(issue["type"], {"type": issue["type"],
-                                                 "information": "event_without_established_relationship"})
+        if issue and issue["relationship_interpretation"] == "unknown":
+            missing = list(row["missing"])
+            detail = {"type": issue["type"],
+                      "information": "event_without_established_relationship"}
+            if detail not in missing:
+                missing.append(detail)
             row.update(status="insufficient_data", status_label="資料不足", distance=None,
-                       distance_display=None, missing=list(missing.values()),
+                       distance_display=None, missing=missing,
                        message="事件配對尚未確認具有此類關係。")
     return {
         "format_version": 1, "dataset_id": dataset_id,

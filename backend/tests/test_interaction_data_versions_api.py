@@ -168,6 +168,32 @@ def test_specific_coverage_conflicts_and_unestablished_event_pairs_are_reported(
     assert response.status_code == 200, response.text
     result = response.json()
     row = next(row for row in result["results"] if row["people"] == people)
-    assert row["status"] == "insufficient_data"
-    assert row["missing"] == [{"type": "R3", "information": "event_without_established_relationship"}]
+    assert row["status"] == "no_direct_relationship"
+    assert row["distance_display"] == "∞"
+    assert row["missing"] == []
     assert result["event_relationship_issues"][0]["relationship_interpretation"] == 0
+
+
+def test_unknown_event_pair_remains_insufficient(api):
+    identifier, data_version, people, export = study(api)
+    unknown_export = deepcopy(export)
+    unknown_export["coverage"]["R3"] = "unknown"
+    unknown_export["absence_interpretation"]["R3"] = "unknown"
+    payload = publish_payload(data_version, people)
+    for event in payload["events"]:
+        event["primary_type"] = "R3"
+    published = api.post(f"/api/datasets/{identifier}/interaction-data-versions",
+                         json=payload).json()
+    response = version_query(api, identifier, published["id"], unknown_export,
+                             "2026-01-01", "2026-01-04", ("R3",))
+    assert response.status_code == 200, response.text
+    result = response.json()
+    row = next(row for row in result["results"] if row["people"] == people)
+    assert row["status"] == "insufficient_data"
+    assert {"type": "R3", "information": "event_without_established_relationship"} in row["missing"]
+    assert result["event_relationship_issues"][0]["relationship_interpretation"] == "unknown"
+    mixed = version_query(api, identifier, published["id"], export,
+                          "2026-01-01", "2026-01-04", ("R1", "R3")).json()
+    mixed_row = next(row for row in mixed["results"] if row["people"] == people)
+    assert mixed_row["status"] == "calculated"
+    assert mixed_row["distance"] == pytest.approx(1.0)
