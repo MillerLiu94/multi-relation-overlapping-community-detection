@@ -34,7 +34,7 @@ test('large relationship results are complete, paged, identifiable, and keep all
       const canvas = page.getByTestId('relationship-graph')
       await expect(canvas).toHaveAttribute('data-edges', '500')
       await expect(canvas).toHaveAttribute('data-total-edges', '666')
-      await expect(page.getByRole('note')).toContainText('圖形僅繪製前 500 / 666 條關係')
+      await expect(page.locator('.graph-limit')).toContainText('圖形僅繪製前 500 / 666 條關係')
       await page.getByRole('button', { name: '人物間關係清單' }).click()
 
       const panel = page.getByRole('region', { name: '人物間關係' })
