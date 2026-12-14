@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 保存並重跑 E3 無頻率加權分群
 
-**Status:** ready-for-human
+**Status:** completed
 
 - [x] 經 HTTP/JSON 對已完成的分群結果計算 McDaid、Greene 與 Hurley 的 ONMI `NMI_max`，採論文式（2）至（5）及（10）。以 RDF 快照的全體人物為共同評分範圍，包含兩組社群皆未涵蓋的人物。 [ONMI 原論文](https://arxiv.org/abs/1110.2515v2)
 - [x] 驗證預期與輸出社群集合相同時為 1，包括兩方皆空。成功空輸出對非空預期為 0。僅找到部分預期社群時可核對分數，資料不足或未完成的執行沒有分群分數。

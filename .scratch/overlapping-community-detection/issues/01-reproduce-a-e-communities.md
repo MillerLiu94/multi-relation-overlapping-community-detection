@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** completed
 
 - [x] 固定案例中兩門獨立課程提供 R1 的 A–B、C–D，三個獨立社團提供 R2 的 A–B、B–C、C–D。好友事實提供 R3 的 A–C、C–E，血緣事實提供 R4 的 D–E。驗證後恰有六個直接配對。相同無序配對的同一類型只計一次，並保留所有適用的關係證據。
 - [x] 以 R1=1、R2=2、R3=3、R4=5 示範，距離為已成立類型的權重總和取倒數。完整對稱矩陣可由結果核對。A–B、A–C、C–D、C–E 為 1/3，B–C 為 1/2，D–E 為 1/5，A–D、A–E、B–D、B–E 為 ∞，自身距離為 0。

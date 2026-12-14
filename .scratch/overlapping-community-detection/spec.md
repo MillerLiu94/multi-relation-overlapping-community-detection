@@ -1,6 +1,6 @@
 # 重疊社群發現與 RCA 實驗比較
 
-Status: ready-for-agent
+Status: completed
 
 ## Problem Statement
 

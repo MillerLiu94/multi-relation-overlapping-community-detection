@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 重現 A–E 人物社群、02 重現一輪 RCA 與候選來源
 
-**Status:** ready-for-human
+**Status:** completed
 
 **Delivered:** [S0–S2 comparison and rerun records](../../../data/experiments/overlapping-community-detection/stage-comparison/runs/20261206T120256Z-9c99900f/manifest.json)
 
