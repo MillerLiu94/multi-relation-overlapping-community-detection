@@ -59,14 +59,19 @@ def _range(item, period, path):
 
 def _reject_conflicts(items):
     grouped = {}
-    for item in items:
+    for index, item in enumerate(items):
         key = (tuple(item["people"]), item["type"])
-        for old in grouped.setdefault(key, []):
+        for old_index, old in grouped.setdefault(key, []):
             overlaps = item["start_date"] <= old["end_date"] and old["start_date"] <= item["end_date"]
             if overlaps and item["state"] != old["state"]:
-                raise ValueError(f"觀察涵蓋例外衝突：配對 {key[0]}、類型 {key[1]}、範圍 "
-                                 f"{item['start_date']}–{item['end_date']}。")
-        grouped[key].append(item)
+                start = max(item["start_date"], old["start_date"])
+                end = min(item["end_date"], old["end_date"])
+                raise ValueError(
+                    f"觀察涵蓋例外衝突：exceptions[{old_index}] "
+                    f"{old['start_date']}–{old['end_date']} 與 exceptions[{index}] "
+                    f"{item['start_date']}–{item['end_date']}，配對 {key[0]}、類型 {key[1]}，"
+                    f"重疊 {start}–{end}。")
+        grouped[key].append((index, item))
 
 
 def _merge_records(items):
@@ -80,7 +85,8 @@ def _merge_ranges(items):
                     for item in items)
     merged = []
     for start, end in ranges:
-        if merged and start <= merged[-1][1] + timedelta(days=1):
+        if merged and (start <= merged[-1][1]
+                       or start - merged[-1][1] <= timedelta(days=1)):
             merged[-1] = (merged[-1][0], max(merged[-1][1], end))
         else:
             merged.append((start, end))
