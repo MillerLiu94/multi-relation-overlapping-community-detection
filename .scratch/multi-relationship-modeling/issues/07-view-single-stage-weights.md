@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** completed
+**Status:** ready-for-human
 
 - [x] 研究者可從已完成的推理工作選擇單一可用階段。僅標準 RDFS 的工作提供 S0、S1，自訂規則的工作可另選 S2。多重關係分析仍可即時查看，推理工作結果仍可查看原有階段對照。
 - [x] API 與畫面逐對列出已計入的 R1–R4、各類權重、合計及所用權重版本。本輪採用 `1／2／3／5`，配對以人物 URI 識別，每個無序配對每類只計一次。
