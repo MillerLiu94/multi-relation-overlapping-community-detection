@@ -6,15 +6,23 @@
   --glass-radius: 20px;
 }
 
-body {
-  min-height: 100vh;
+html { background: var(--page); }
+
+body { min-height: 100vh; }
+
+/* 固定背景用獨立圖層，避免 background-attachment: fixed 在捲動時重繪整個頁面。 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     linear-gradient(115deg, transparent 36%, rgba(255, 255, 255, .4) 46%, rgba(255, 255, 255, .08) 55%, transparent 66%),
     radial-gradient(1100px 760px at 6% -10%, rgba(86, 151, 219, .55), transparent 58%),
     radial-gradient(900px 640px at 98% 4%, rgba(116, 190, 201, .42), transparent 56%),
     radial-gradient(760px 520px at 42% 110%, rgba(126, 173, 219, .36), transparent 60%),
     linear-gradient(168deg, #e6eff9 0%, #e9f2f4 52%, #eef4f9 100%);
-  background-attachment: fixed;
 }
 
 /* 頂欄：唯一會把捲動內容磨掉的玻璃層 */
@@ -42,24 +50,13 @@ body {
 
 @keyframes glass-sheen { to { transform: translateX(130%); } }
 
-#app .workbench-header .dataset-trigger-button {
-  border-radius: 999px;
-  --el-button-bg-color: rgba(255, 255, 255, .7);
-  --el-button-border-color: rgba(53, 95, 122, .14);
-  --el-button-text-color: var(--ink);
-  --el-button-hover-bg-color: rgba(255, 255, 255, .9);
-  --el-button-hover-border-color: rgba(53, 95, 122, .24);
-  --el-button-hover-text-color: var(--accent);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .95) inset, 0 8px 20px -14px rgba(30, 54, 80, .45);
-}
-
 /* 外殼玻璃。資料表格與畫布仍由各自的白色紙面承接。 */
 #app .workbench-rail,
 #app .dataset-bar,
 #app .workbench-main,
 #app .dataset-inspector,
 #app .empty-workspace,
-#app .flow-guide {
+#app .flow-progress {
   background:
     linear-gradient(118deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .1) 34%, rgba(255, 255, 255, 0) 56%),
     linear-gradient(145deg, rgba(255, 255, 255, .54), rgba(224, 238, 250, .26) 55%, rgba(255, 255, 255, .34));
@@ -81,7 +78,7 @@ body {
   background:
     linear-gradient(150deg, rgba(255, 255, 255, .54), rgba(226, 239, 250, .3) 60%, rgba(255, 255, 255, .36));
 }
-#app .flow-guide {
+#app .flow-progress {
   border-radius: 16px;
   background: rgba(236, 245, 251, .55);
 }
@@ -103,21 +100,6 @@ body {
 #app .entity-item { transition: background-color .18s ease, color .18s ease; }
 #app .entity-item:hover { background: rgba(255, 255, 255, .52); }
 #app .el-tabs__item { transition: color .18s ease; }
-#app .inspector-toggle {
-  padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, .75);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .62);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 8px 20px -16px rgba(30, 54, 80, .45);
-  line-height: 1.5;
-  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
-}
-#app .inspector-toggle:hover {
-  background: rgba(255, 255, 255, .86);
-  border-color: rgba(53, 95, 122, .24);
-  color: var(--accent);
-  box-shadow: inset 0 1px 0 #fff, 0 8px 20px -12px rgba(30, 54, 80, .5);
-}
 @media (min-width: 721px) {
   #app .rail-item.active::before { display: none; }
 }
@@ -150,7 +132,6 @@ body {
 
 @media (max-width: 720px) {
   #app .workbench-header { position: static; }
-  #app .workbench-rail .rail-group { display: none; }
   #app .rail-item { min-width: 56px; padding-inline: 2px; }
   #app .entity-hint { min-height: 220px; }
 }
@@ -159,8 +140,7 @@ body {
   #app .workbench-header::after { animation: none; opacity: 0; }
   #app .rail-item,
   #app .entity-item,
-  #app .el-tabs__item,
-  #app .inspector-toggle { transition: none; }
+  #app .el-tabs__item { transition: none; }
   #app .rail-item:hover { transform: none; }
 }
 
@@ -175,7 +155,7 @@ body {
   #app .workbench-main,
   #app .dataset-inspector,
   #app .empty-workspace,
-  #app .flow-guide { background: #fff; }
+  #app .flow-progress { background: #fff; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

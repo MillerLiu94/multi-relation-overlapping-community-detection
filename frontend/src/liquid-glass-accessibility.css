@@ -1,0 +1,72 @@
+/* 無障礙降級：減少動態、降低透明度與不支援 backdrop-filter 時都維持可讀且不位移。 */
+@media (prefers-reduced-motion: reduce) {
+  .el-button,
+  .el-radio-button__inner,
+  #app .inspector-toggle,
+  #app .inspector-close,
+  .el-dialog__headerbtn,
+  .el-drawer__close-btn,
+  .el-message-box__headerbtn,
+  .el-pagination button,
+  .el-pagination .el-pager li,
+  .el-popover.dataset-popover .dataset-actions button,
+  button.lattice-check-link { transition: none !important; }
+  .el-button:hover,
+  .el-button:active,
+  .el-radio-button__inner:hover,
+  .el-radio-button__inner:active,
+  #app .inspector-toggle:hover,
+  #app .inspector-toggle:active,
+  #app .inspector-close:hover,
+  #app .inspector-close:active,
+  .el-dialog__headerbtn:hover,
+  .el-dialog__headerbtn:active,
+  .el-drawer__close-btn:hover,
+  .el-drawer__close-btn:active,
+  .el-message-box__headerbtn:hover,
+  .el-message-box__headerbtn:active,
+  .el-pagination button:hover,
+  .el-pagination button:active,
+  .el-pagination .el-pager li:hover,
+  .el-pagination .el-pager li:active,
+  .el-popover.dataset-popover .dataset-actions button:hover,
+  .el-popover.dataset-popover .dataset-actions button:active,
+  button.lattice-check-link:hover,
+  button.lattice-check-link:active { transform: none !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .el-radio-group:not(:empty) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #f0f5fa !important; }
+  .el-button.el-button--primary:not(.is-text):not(.is-link) { background: linear-gradient(180deg, #3c6785, #284f69) !important; }
+  .el-button.el-button--danger.is-plain:not(.is-text):not(.is-link) { background: linear-gradient(180deg, #ffeeee, #f9dede) !important; color: var(--danger) !important; }
+  .el-radio-button.is-active .el-radio-button__inner { background: linear-gradient(180deg, #3c6785, #284f69) !important; color: #fff !important; }
+  .el-pagination .el-pager li.is-active { background: linear-gradient(180deg, #3c6785, #284f69) !important; color: #fff !important; }
+  :where(.el-button:not(.is-text):not(.is-link),
+    .el-button.is-text:not(.entity-item):not(.dataset-item),
+    .el-button.is-link:not(.entity-item):not(.dataset-item),
+    #app .inspector-toggle, #app .inspector-close,
+    .el-dialog__headerbtn, .el-drawer__close-btn, .el-message-box__headerbtn,
+    .el-pagination button.btn-prev, .el-pagination button.btn-next,
+    .el-pagination .el-pager li,
+    .el-popover.dataset-popover .dataset-actions button,
+    button.lattice-check-link) {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #fff !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .el-radio-group:not(:empty) { background: #eef4fa !important; }
+  .el-button.el-button--primary:not(.is-text):not(.is-link) { background: linear-gradient(180deg, #3c6785, #284f69) !important; }
+  .el-button.el-button--danger.is-plain:not(.is-text):not(.is-link) { background: linear-gradient(180deg, #ffeeee, #f9dede) !important; color: var(--danger); }
+  .el-radio-button.is-active .el-radio-button__inner { background: linear-gradient(180deg, #3c6785, #284f69) !important; }
+  .el-pagination .el-pager li.is-active { background: linear-gradient(180deg, #3c6785, #284f69) !important; }
+  :where(.el-button:not(.is-text):not(.is-link),
+    .el-button.is-text:not(.entity-item):not(.dataset-item),
+    .el-button.is-link:not(.entity-item):not(.dataset-item),
+    #app .inspector-toggle, #app .inspector-close,
+    .el-dialog__headerbtn, .el-drawer__close-btn, .el-message-box__headerbtn,
+    .el-pagination button.btn-prev, .el-pagination button.btn-next,
+    .el-pagination .el-pager li,
+    .el-popover.dataset-popover .dataset-actions button,
+    button.lattice-check-link) { background: #f7fafd !important; }
+}

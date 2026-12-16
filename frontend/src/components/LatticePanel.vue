@@ -8,13 +8,23 @@ const props = defineProps({
   id: { type: String, required: true },
   entities: { type: Array, default: () => [] },
 })
-defineEmits(['navigate'])
+const emit = defineEmits(['changed', 'navigate'])
 const result = ref(null), error = ref(''), busy = ref(false), loading = ref(false)
 const currentVersion = ref(''), job = ref(null), validation = ref(null)
 const validationPassed = computed(() => !!validation.value?.latest?.passed)
 const jobActive = computed(() => ['waiting', 'running'].includes(job.value?.status))
 let timer
+let lastJobStatus = ''
+let lastResultVersion = ''
 const stages = { waiting: '等待中', checking: '準備資料', people: '計算人物概念格', courses: '計算課程概念格', communities: '計算社團概念格', completed: '完成', cancelled: '已取消', failed: '失敗', interrupted: '中斷', stopped: '超過計算上限而停止' }
+function notifyChanged() {
+  const status = job.value?.status || ''
+  const version = result.value?.version || ''
+  if (status === lastJobStatus && version === lastResultVersion) return
+  lastJobStatus = status
+  lastResultVersion = version
+  emit('changed')
+}
 async function load() {
   result.value = null; validation.value = null; error.value = ''; loading.value = true
   const id = props.id
@@ -25,6 +35,7 @@ async function load() {
       currentVersion.value = checked.current_version
       validation.value = checked
       job.value = jobs[0] || null
+      notifyChanged()
     }
   } catch (e) { if (props.id === id) error.value = errorMessage(e) }
   finally { if (props.id === id) loading.value = false }
@@ -44,16 +55,17 @@ async function refresh() {
         validation.value = checked
       }
     }
+    notifyChanged()
   } catch (e) { if (id === props.id) error.value = errorMessage(e) }
 }
 async function run() {
   const id = props.id
   busy.value = true; error.value = ''
-  try { const value = await createLattices(id); if (props.id === id) job.value = value } catch (e) { if (props.id === id) error.value = errorMessage(e) }
+  try { const value = await createLattices(id); if (props.id === id) { job.value = value; notifyChanged() } } catch (e) { if (props.id === id) error.value = errorMessage(e) }
   finally { busy.value = false }
 }
 async function cancel() {
-  try { job.value = await cancelJob(props.id, job.value.id) } catch (e) { error.value = errorMessage(e) }
+  try { job.value = await cancelJob(props.id, job.value.id); notifyChanged() } catch (e) { error.value = errorMessage(e) }
 }
 timer = setInterval(refresh, 1000)
 onUnmounted(() => clearInterval(timer))
@@ -63,10 +75,10 @@ watch(() => props.id, load, { immediate: true })
   <section class="lattice-panel">
     <SectionHeader title="初始概念格">
       <template #description>
-        <template v-if="loading">正在確認目前版本的資料檢查結果。</template>
-        <template v-else-if="!validation">目前無法確認資料檢查狀態，請稍後重新整理。</template>
-        <template v-else-if="validationPassed">依目前資料版本建立人物、課程與社團的初始概念格。</template>
-        <template v-else>目前版本尚未通過<button type="button" class="lattice-check-link" @click="$emit('navigate', 'validation')">資料檢查</button>，完成後才能建立。</template>
+        <span>依目前資料版本的三張形式脈絡（人物、課程、社團）建立概念格；需先通過資料檢查。</span>
+        <span v-if="loading" class="lattice-check-note">正在確認目前版本的資料檢查結果。</span>
+        <span v-else-if="!validation" class="lattice-check-note">目前無法確認資料檢查狀態，請稍後重新整理。</span>
+        <span v-else-if="!validationPassed" class="lattice-check-note">目前版本尚未通過<button type="button" class="lattice-check-link" @click="$emit('navigate', 'validation')">資料檢查</button>，完成後才能建立。</span>
       </template>
       <template #status>
         <el-tag v-if="error" type="danger" size="small" effect="light">讀取失敗</el-tag>
@@ -108,6 +120,7 @@ watch(() => props.id, load, { immediate: true })
 </template>
 
 <style scoped>
+.lattice-check-note { display: block; margin-top: 4px; }
 .lattice-job-live { margin-block: 12px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); }
 .lattice-job-live p { margin: 2px 0; }
 .lattice-work-details { margin-top: 16px; color: var(--muted); font-size: var(--text-sm); }

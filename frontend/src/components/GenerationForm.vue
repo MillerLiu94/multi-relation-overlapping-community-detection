@@ -100,6 +100,7 @@ async function submit() {
       </el-collapse-item>
     </el-collapse>
     <el-alert v-for="error in errors" :key="error" :title="error" type="error" :closable="false" show-icon />
+    <p class="field-hint generator-hint">不確定要填什麼時，可直接使用預設值。</p>
     <el-button class="generate-submit" type="primary" native-type="submit" size="large"
       :loading="busy" :disabled="!!errors.length">生成並保存小型資料集</el-button>
   </el-form>
@@ -124,6 +125,7 @@ async function submit() {
 .relation-row { margin-top: 12px; }
 .relation-row > strong { display: block; margin-bottom: 4px; }
 .to { text-align: center; color: var(--muted); }
+.generator-hint { margin: 0 0 8px; }
 .generate-submit { width: 100%; margin-top: 4px; }
 .form-panel .el-alert { margin-bottom: 12px; }
 </style>

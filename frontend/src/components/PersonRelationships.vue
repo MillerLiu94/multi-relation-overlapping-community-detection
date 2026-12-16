@@ -90,33 +90,37 @@ watch([searchQuery, selectedTypeId], () => { currentPage.value = 1 })
 
 <template>
   <section aria-label="人物間關係" v-loading="loading">
-    <SectionHeader title="人物間關係" description="依選課與社團資料推導共同關係。">
+    <SectionHeader title="人物間關係" description="列出人物之間的共同修課、共同社團、好友與血緣關係，並顯示對應證據。">
       <template #actions>
         <el-button :loading="loading" @click="refreshLatest">重新計算</el-button>
       </template>
     </SectionHeader>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <template v-if="result">
-      <div class="relationship-controls">
-        <label>推導規則版本
+      <div class="relationship-controls filters">
+        <label class="field">
+          <span class="field-label">推導規則版本</span>
           <el-select v-model="selectedRuleVersion" aria-label="推導規則版本" @change="load">
             <el-option v-for="version in ruleVersions" :key="version.id" :value="version.id"
               :label="version.label" />
           </el-select>
         </label>
-        <label>資料版本
+        <label class="field">
+          <span class="field-label">資料版本</span>
           <el-select v-model="selectedDataVersion" aria-label="資料版本" @change="load">
             <el-option v-for="version in dataVersions" :key="version" :value="version"
               :label="`${version.slice(0, 12)}${version === result.current_data_version ? '（最新）' : '（歷史）'}`" />
           </el-select>
         </label>
       </div>
-      <div v-if="result.relationships.length" class="relationship-filters">
-        <label>搜尋人物間關係
+      <div v-if="result.relationships.length" class="relationship-filters filters">
+        <label class="field">
+          <span class="field-label">搜尋人物間關係</span>
           <el-input v-model="searchQuery" clearable
             placeholder="姓名、關係類型、證據或識別碼" aria-label="搜尋人物間關係" />
         </label>
-        <label>關係類型
+        <label class="field">
+          <span class="field-label">關係類型</span>
           <el-select v-model="selectedTypeId" clearable placeholder="全部關係" aria-label="依關係類型篩選">
             <el-option v-for="type in relationshipTypes" :key="type.id" :value="type.id"
               :label="type.label" />
@@ -141,7 +145,7 @@ watch([searchQuery, selectedTypeId], () => { currentPage.value = 1 })
       </p>
       <el-empty v-if="result.relationships.length && !filteredRelationships.length"
         description="找不到符合條件的關係，請調整搜尋內容或篩選條件。" :image-size="65" />
-      <div v-if="filteredRelationships.length" class="relationship-list">
+      <div v-if="filteredRelationships.length" class="relationship-list stack gap-4">
         <article v-for="relation in pageRelationships" :key="`${relation.type.id}:${relation.people[0].id}:${relation.people[1].id}`" class="relationship-item">
           <h4>{{ relation.people[0].label }} {{ relation.direction === 'directed' ? '→' : '↔' }} {{ relation.people[1].label }}</h4>
           <p class="person-identities">識別資訊：<span v-for="(person, index) in relation.people" :key="person.id"><span v-if="index"> · </span>{{ person.label }}（<code>{{ shortId(person.id) }}</code>）</span></p>
@@ -165,17 +169,14 @@ watch([searchQuery, selectedTypeId], () => { currentPage.value = 1 })
 .relationship-provenance { margin: .25rem 0 .75rem; color: var(--el-text-color-secondary); font-size: var(--text-sm); }
 .relationship-provenance summary { width: fit-content; cursor: pointer; }
 .relationship-provenance p { margin: .5rem 0; overflow-wrap: anywhere; }
-.relationship-controls { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0; }
-.relationship-controls label { display: grid; gap: .35rem; min-width: min(100%, 20rem); }
-.relationship-filters { display: grid; grid-template-columns: minmax(16rem, 2fr) minmax(12rem, 1fr); gap: 1rem; max-width: 52rem; margin: 1rem 0; }
-.relationship-filters label { display: grid; gap: .35rem; min-width: 0; }
-.relationship-list { display: grid; gap: 1rem; }
+.relationship-controls,
+.relationship-filters { margin: 1rem 0; }
+.relationship-filters { max-width: 52rem; }
 .relationship-count { color: var(--el-text-color-secondary); }
-.relationship-item { padding: 1rem; border: 1px solid var(--el-border-color); border-radius: 8px; overflow-wrap: anywhere; }
+.relationship-item { padding: 1rem; border: 1px solid var(--el-border-color); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 .relationship-item h4, .relationship-item p { margin: 0 0 .5rem; }
 .person-identities { color: var(--el-text-color-secondary); overflow-wrap: anywhere; }
 .relationship-item ul { margin: .25rem 0 .75rem; padding-left: 1.5rem; }
 .relationship-item details { margin-bottom: .5rem; }
 .relationship-item summary { cursor: pointer; }
-@media (max-width: 600px) { .relationship-filters { grid-template-columns: 1fr; } }
 </style>

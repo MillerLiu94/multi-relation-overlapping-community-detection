@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Files, Plus, Refresh } from '@element-plus/icons-vue'
 import logo from './assets/research-logo.webp'
@@ -7,6 +7,7 @@ import GenerationForm from './components/GenerationForm.vue'
 import DatasetLibrary from './components/DatasetLibrary.vue'
 import DatasetMenu from './components/DatasetMenu.vue'
 import DatasetBrowser from './components/DatasetBrowser.vue'
+import FlowProgress from './components/FlowProgress.vue'
 import InferencePanel from './components/InferencePanel.vue'
 import { errorMessage } from './api'
 import { useDatasets } from './stores/datasets'
@@ -19,6 +20,7 @@ const selectedDatasetIds = ref([])
 const managerVisible = ref(false)
 const generatorVisible = ref(false)
 const loadError = ref('')
+const hasDataset = computed(() => Boolean(datasets.detail && datasets.tables && datasets.graph))
 
 async function refresh() {
   loading.value = true
@@ -99,19 +101,21 @@ onMounted(refresh)
 
   <div class="app-shell">
     <main class="content" v-loading="loading" :aria-busy="loading">
+      <FlowProgress v-if="!loading && !loadError && !hasDataset"
+        :has-dataset="false" @create="generatorVisible = true" />
       <div v-if="loadError" class="workspace-error">
         <el-alert :title="loadError" type="error" :closable="false" show-icon />
         <el-button :icon="Refresh" @click="refresh">重新載入</el-button>
         <InferencePanel v-if="datasets.selected" :key="datasets.selected" :id="datasets.selected" />
       </div>
-      <DatasetBrowser v-if="datasets.detail && datasets.tables && datasets.graph"
+      <DatasetBrowser v-if="hasDataset"
         :key="datasets.detail.id" :dataset="datasets.detail" :tables="datasets.tables" :graph="datasets.graph" />
       <div v-else class="empty-workspace">
         <el-empty v-if="!loading && !loadError" :image-size="76">
           <template #image><el-icon :size="36" aria-hidden="true"><Files /></el-icon></template>
           <template #description>
             <h1>尚未建立資料集</h1>
-            <p>建立資料集後，即可在這裡瀏覽資料與分析結果。</p>
+            <p>建立第一份合成資料集後，就能依流程檢視資料、檢查資料，並選擇推論或建立初始概念格。</p>
             <el-button class="empty-create" type="primary" :icon="Plus"
               @click="generatorVisible = true">建立資料集</el-button>
           </template>

@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 import { errorMessage, readRelationshipAnalysis, readRelationshipWeights } from '../api'
 import RelationshipWeights from './RelationshipWeights.vue'
 import AnalysisRelationshipList from './AnalysisRelationshipList.vue'
-import AnalysisCoverage from './AnalysisCoverage.vue'
 
 const props = defineProps({ id: { type: String, required: true }, active: Boolean })
 const result = ref(null)
@@ -74,19 +73,20 @@ watch(() => props.active, active => {
 </script>
 
 <template>
-  <section aria-label="多重關係分析" v-loading="loading" class="analysis">
-    <div class="analysis-heading">
+  <section aria-label="多重關係分析" v-loading="loading" class="analysis stack gap-4">
+    <div class="analysis-heading cluster cluster-between gap-3">
       <h3>分析設定</h3>
-      <div class="analysis-actions">
-        <el-button :disabled="loading" @click="refresh">重新讀取最新資料</el-button>
-        <el-button type="primary" :disabled="loading || !result" @click="download">下載分析 JSON</el-button>
+      <div class="analysis-actions cluster gap-2">
+        <el-button text :disabled="loading" @click="refresh">重新讀取最新資料</el-button>
+        <el-button text :disabled="loading || !result" @click="download">下載分析 JSON</el-button>
       </div>
     </div>
+    <p class="section-description">依目前資料版本與關係權重，列出人物配對之間的各類分析關係、權重與支持證據。</p>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     <template v-if="result">
       <div class="analysis-settings">
-        <div class="analysis-version">
-          <span>資料版本</span>
+        <div class="analysis-version field">
+          <span class="field-label">資料版本</span>
           <el-select v-model="dataVersion" aria-label="資料版本" :disabled="loading"
             :empty-values="[null, undefined]" @change="load">
             <el-option value="" :label="`最新資料（${result.current_data_version.slice(0, 12)}）`" />
@@ -95,7 +95,8 @@ watch(() => props.active, active => {
           </el-select>
         </div>
         <RelationshipWeights :profiles="profiles" :profile="result.weight_profile"
-          :types="result.relation_types" :disabled="loading"
+          :types="result.relation_types" :coverage="result.coverage"
+          :absence="result.absence_interpretation" :disabled="loading"
           @select="selectWeight" @saved="weightSaved" />
       </div>
       <details class="analysis-provenance">
@@ -109,7 +110,6 @@ watch(() => props.active, active => {
           <dt>權重版本</dt><dd><code>{{ result.weight_profile.id }}</code></dd>
         </dl>
       </details>
-      <AnalysisCoverage :result="result" />
       <el-alert v-if="missingTypes" title="分析未完整" type="warning" :closable="false" show-icon
         :description="missingTypes + ' 的未列配對保留未知。以下仍列出有證據的關係。'" />
       <el-alert v-if="result.issues.length" :title="'分析未完整 · 已排除 ' + result.issues.length + ' 項無效事實'"
@@ -129,15 +129,26 @@ watch(() => props.active, active => {
 </template>
 
 <style scoped>
-.analysis { display: grid; gap: .8rem; min-height: 12rem; }
-.analysis-heading { display: flex; align-items: center; justify-content: space-between; gap: .65rem; flex-wrap: wrap; }
+.analysis { min-height: 12rem; }
 .analysis-heading h3 { margin: 0; }
-.analysis-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .analysis-actions .el-button + .el-button { margin-left: 0; }
-.analysis-settings { display: grid; gap: .8rem; padding: .85rem; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
-.analysis-version { display: grid; gap: .3rem; max-width: 18rem; font-size: var(--text-sm); }
+.analysis-settings { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); column-gap: 1.25rem; row-gap: .5rem; align-items: start; }
+.analysis-version { grid-column: 1; grid-row: 1; width: 100%; max-width: 18rem; font-size: var(--text-sm); }
+.analysis-version .field-label { font-weight: 600; }
+.analysis-settings :deep(.weight-section) { display: contents; }
+.analysis-settings :deep(.weight-controls) { grid-column: 2; grid-row: 1; }
+.analysis-settings :deep(.types-panel) { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
 .analysis-provenance { color: var(--muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .analysis-provenance summary { cursor: pointer; width: fit-content; }
 .analysis-provenance dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem .75rem; }
 .analysis-provenance dd { margin: 0; }
+@media (max-width: 760px) {
+  .analysis-settings { grid-template-columns: 1fr; }
+  .analysis-version,
+  .analysis-settings :deep(.weight-controls),
+  .analysis-settings :deep(.types-panel) { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 620px) {
+  .analysis-version { max-width: none; }
+}
 </style>

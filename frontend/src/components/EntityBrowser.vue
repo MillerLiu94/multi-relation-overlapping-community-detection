@@ -26,7 +26,10 @@ function selectEntity(item) {
 <template>
   <section aria-labelledby="entities-heading">
     <div class="entity-heading">
-      <h2 id="entities-heading">資料實體</h2>
+      <div class="entity-heading-text">
+        <h2 id="entities-heading">資料實體</h2>
+        <p class="section-description">檢視人物、課程與社團三類實體，選取後查看各自的屬性。</p>
+      </div>
       <el-radio-group v-model="category" aria-label="實體類型" @change="selected = null">
         <el-radio-button v-for="type in types" :key="type.key" :value="type.key">
           <el-icon aria-hidden="true"><component :is="type.icon" /></el-icon>
@@ -35,7 +38,7 @@ function selectEntity(item) {
       </el-radio-group>
     </div>
     <el-empty v-if="!items.length" description="此類型沒有資料" :image-size="60" />
-    <div v-else class="entity-browser">
+    <div v-else class="entity-browser with-sidebar">
       <el-scrollbar :key="category" max-height="min(52vh, 480px)">
         <ul class="entity-list">
           <li v-for="item in items" :key="item.id">
@@ -66,9 +69,9 @@ function selectEntity(item) {
 
 <style scoped>
 .entity-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.entity-heading-text { min-width: 0; }
 .entity-heading h2 { margin: 0; }
 .entity-heading :deep(.el-radio-button__inner) { display: flex; align-items: center; gap: 4px; padding-inline: clamp(7px, 1.2vw, 14px); }
-.entity-browser { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); align-items: start; gap: 28px; }
 .entity-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .entity-list li { border-bottom: 1px solid var(--line); }
 .entity-list .entity-item { width: 100%; min-height: 46px; padding: 8px; border-radius: 0; text-align: start; }
@@ -77,8 +80,7 @@ function selectEntity(item) {
 .entity-label { display: grid; gap: 4px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .entity-label strong { font-weight: 600; }
 .entity-label small, .entity-hint { color: var(--muted); font-size: var(--text-sm); }
-.entity-hint { margin: 0; padding: 16px; border-radius: 8px; background: var(--page); }
+.entity-hint { margin: 0; padding: 16px; border-radius: var(--radius-sm); background: var(--page); }
 .property-card { min-width: 0; overflow-wrap: anywhere; }
 .property-card h3 { margin: 0 0 12px; font-size: var(--text-lg); }
-@media (max-width: 920px) { .entity-browser { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 </style>

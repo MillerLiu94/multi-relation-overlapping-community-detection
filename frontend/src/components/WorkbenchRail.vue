@@ -1,10 +1,23 @@
 <script setup>
+import { computed } from 'vue'
+import { railTones } from '../flowStatus.js'
 import './workbench-rail.css'
-defineProps({
+
+const props = defineProps({
   sections: { type: Array, required: true },
   active: { type: String, required: true },
+  statuses: { type: Object, default: () => ({}) },
 })
 defineEmits(['select'])
+
+const markers = computed(() => {
+  const result = {}
+  for (const item of props.sections) {
+    const tone = railTones[item.key]?.[props.statuses[item.key]]
+    if (tone) result[item.key] = `rail-status-${tone}`
+  }
+  return result
+})
 </script>
 
 <template>
@@ -16,6 +29,7 @@ defineEmits(['select'])
         :aria-label="item.label" @click="$emit('select', item.key)">
         <el-icon aria-hidden="true"><component :is="item.icon" /></el-icon>
         <span>{{ item.short }}</span>
+        <span v-if="markers[item.key]" class="rail-status" :class="markers[item.key]" aria-hidden="true" />
       </button>
     </template>
   </nav>

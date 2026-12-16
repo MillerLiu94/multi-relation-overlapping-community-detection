@@ -30,9 +30,10 @@ const statusMessages = computed(() => [
 }))
 const filteredEdges = computed(() => props.data.edges.filter(edge => selectedCategories.value.includes(edge.category)))
 const graphTruncated = computed(() => filteredEdges.value.length > EDGE_LIMIT)
+const shownEdges = computed(() => filteredEdges.value.slice(0, EDGE_LIMIT))
+const edgeLabels = computed(() => new Map(shownEdges.value.map(edge => [edge.id, directLabels[edge.category] || edge.label])))
 const graphData = computed(() => {
-  const edges = filteredEdges.value.slice(0, EDGE_LIMIT)
-    .map(edge => ({ ...edge, label: showEdgeLabels.value ? (directLabels[edge.category] || edge.label) : '' }))
+  const edges = shownEdges.value.map(edge => ({ ...edge, label: '' }))
   const pairs = new Map()
   edges.forEach(edge => {
     const key = [edge.from, edge.to].sort().join('\u0000')
@@ -55,6 +56,22 @@ function zoom(factor) {
   if (network) network.moveTo({ scale: Math.max(.05, Math.min(10, network.getScale() * factor)) })
 }
 function fit() { network?.fit() }
+// vis-network 沒有公開替換單一連線文字的介面，且重建圖會重跑物理模擬；
+// 因此直接更新既有邊的文字選項，再要求重繪，保留版面與視角。
+function syncEdgeLabels() {
+  if (!canvas.value) return
+  canvas.value.dataset.edgeLabels = showEdgeLabels.value ? 'on' : 'off'
+  if (!network) return
+  let changed = false
+  for (const edge of Object.values(network.body.edges)) {
+    const label = showEdgeLabels.value ? edgeLabels.value.get(edge.id) : undefined
+    if (edge.options.label === label) continue
+    edge.options.label = label
+    edge.labelModule.labelDirty = true
+    changed = true
+  }
+  if (changed) network.redraw()
+}
 function render() {
   if (!canvas.value || !props.active) return
   network?.destroy()
@@ -70,11 +87,13 @@ function render() {
       stabilization: { iterations: 120 } },
     interaction: { hover: true, keyboard: { enabled: true, bindToWindow: false, autoFocus: false } },
     nodes: { shape: 'dot', size: 18, font: { face, color: color('--ink') }, borderWidth: 2 },
-    edges: { smooth: false, color: { color: color('--graph-edge') }, font: { face, size: 11, align: 'middle' } },
+    // 水平文字避免逐邊旋轉畫布造成互動重繪卡頓。
+    edges: { smooth: false, color: { color: color('--graph-edge') }, font: { face, size: 11, align: 'horizontal' } },
     groups: { person: { color: { background: color('--person-soft'), border: color('--person') } },
       course: { color: { background: color('--course-soft'), border: color('--course') } },
       community: { color: { background: color('--community-soft'), border: color('--community') } } },
   })
+  syncEdgeLabels()
   network.on('click', ({ nodes, edges }) => {
     const edge = filteredEdges.value.find(item => item.id === edges[0])
     selectedEdge.value = !nodes.length && edge ? (directLabels[edge.category] || edge.label) : null
@@ -87,14 +106,16 @@ function render() {
 }
 watch(() => props.data, showAll)
 onMounted(render)
-watch(() => [props.data, props.active, selectedCategories.value.join(','), showEdgeLabels.value], () => {
+watch(() => [props.data, props.active, selectedCategories.value.join(',')], () => {
   selectedEdge.value = null
   render()
 }, { flush: 'post' })
+watch(showEdgeLabels, syncEdgeLabels, { flush: 'post' })
 onBeforeUnmount(() => network?.destroy())
 </script>
 
 <template>
+  <p class="section-description graph-purpose">以圖形檢視人物、課程與社團節點及彼此的關係，可篩選關係類型並點選節點。</p>
   <div class="graph-head">
     <div class="graph-legend">
       <span><i class="dot person" />人物</span>
@@ -126,6 +147,7 @@ onBeforeUnmount(() => network?.destroy())
 </template>
 
 <style scoped>
+.graph-purpose { margin: 0 0 12px; }
 .graph-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; margin-bottom: .5rem; }
 .graph-head .graph-legend { padding: 0; margin: 0; }
 .graph-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; margin-bottom: .75rem; }

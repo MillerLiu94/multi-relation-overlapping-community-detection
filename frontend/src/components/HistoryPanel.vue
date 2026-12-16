@@ -26,6 +26,7 @@ watch(() => props.id, load, { immediate: true })
       <h2>版本與結果歷史</h2>
       <el-button :icon="Refresh" @click="load">重新整理歷史</el-button>
     </div>
+    <p class="section-description">查看資料集的版本、檢查紀錄與各項計算結果的歷史。</p>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <template v-if="history">
       <p>目前版本：<code>{{ history.current_version }}</code></p>

@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { cancelInferenceJob, errorMessage, readInferenceJobs,
   readInferenceResult, replayInferenceJob } from '../api'
+import { inferenceStatus } from '../flowStatus.js'
 import SectionHeader from './SectionHeader.vue'
 import InferenceRunForm from './InferenceRunForm.vue'
 import InferenceJobBar from './InferenceJobBar.vue'
@@ -13,6 +14,7 @@ const props = defineProps({
   id: { type: String, required: true },
   entities: { type: Array, default: () => [] },
 })
+const emit = defineEmits(['changed'])
 const jobs = ref([])
 const selected = ref('')
 const selectedJob = computed(() => jobs.value.find(job => job.id === selected.value))
@@ -26,6 +28,7 @@ const replaying = ref(false)
 let timer
 let active = true
 let refreshVersion = 0
+let lastSummary = ''
 
 async function refreshJobs() {
   const request = ++refreshVersion
@@ -36,6 +39,11 @@ async function refreshJobs() {
     jobs.value = records
     if (!selected.value || !records.some(job => job.id === selected.value)) {
       selected.value = records[0]?.id ?? ''
+    }
+    const summary = inferenceStatus(records)
+    if (summary !== lastSummary) {
+      lastSummary = summary
+      emit('changed')
     }
     if (records.some(job => ['waiting', 'running'].includes(job.status))) {
       timer = setTimeout(refreshJobs, 1000)
@@ -94,8 +102,8 @@ onUnmounted(() => {
 
 <template>
   <section aria-label="RDFS 推論" class="inference-panel">
-    <SectionHeader title="RDFS 推論">
-      <template #description>資料集 <code>{{ id }}</code></template>
+    <SectionHeader title="RDFS 推論"
+      description="依目前資料版本與 Schema 執行 RDFS 推論，產生新增事實與推論閉包；可獨立進行，不需要先做資料檢查。">
       <template #actions>
         <el-button type="primary" @click="formOpen = true">開始新推論</el-button>
       </template>

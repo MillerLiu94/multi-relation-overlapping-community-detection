@@ -1,0 +1,145 @@
+/* 液態玻璃小工具按鈕、選單操作、分頁、焦點與按壓回饋。 */
+#app .inspector-toggle,
+#app .inspector-close {
+  border: 0; border-radius: var(--lg-radius); color: var(--accent);
+  background: var(--lg-clear-bg);
+  -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter);
+  box-shadow: var(--lg-clear-shadow); cursor: pointer;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease, color .18s ease;
+}
+#app .inspector-toggle { padding: 6px 14px; line-height: 1.5; }
+#app .inspector-close { width: 30px; height: 30px; }
+#app .inspector-close { position: relative; }
+#app .inspector-toggle:hover,
+#app .inspector-close:hover {
+  background: var(--lg-clear-bg-hover); box-shadow: var(--lg-clear-shadow-hover);
+  color: var(--accent); transform: translateY(-1px);
+}
+#app .inspector-toggle:active,
+#app .inspector-close:active {
+  background: var(--lg-clear-bg-active); box-shadow: var(--lg-clear-shadow-active);
+  transform: translateY(0) scale(.97);
+}
+
+/* 對話框、抽屜與訊息框的關閉鍵：同一種圓形玻璃，透明命中區擴至 44px。 */
+.el-dialog__header { padding-right: 56px; }
+.el-dialog__headerbtn,
+.el-drawer__close-btn,
+.el-message-box__headerbtn {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: var(--lg-radius); color: var(--accent);
+  background: var(--lg-clear-bg);
+  -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter);
+  box-shadow: var(--lg-clear-shadow); cursor: pointer;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease, color .18s ease;
+}
+.el-drawer__close-btn { position: relative; }
+.el-dialog__headerbtn { top: 12px; right: 12px; }
+.el-message-box__headerbtn { top: 13px; right: 13px; }
+.el-dialog__headerbtn:hover,
+.el-drawer__close-btn:hover,
+.el-message-box__headerbtn:hover {
+  background: var(--lg-clear-bg-hover); box-shadow: var(--lg-clear-shadow-hover);
+  color: var(--accent); transform: translateY(-1px);
+}
+.el-dialog__headerbtn:active,
+.el-drawer__close-btn:active,
+.el-message-box__headerbtn:active {
+  background: var(--lg-clear-bg-active); box-shadow: var(--lg-clear-shadow-active);
+  transform: translateY(0) scale(.97);
+}
+.el-dialog__headerbtn .el-icon,
+.el-drawer__close-btn .el-icon,
+.el-message-box__headerbtn .el-icon { color: inherit; font-size: 16px; }
+#app .inspector-close::after,
+.el-dialog__headerbtn::after,
+.el-drawer__close-btn::after,
+.el-message-box__headerbtn::after {
+  content: ''; position: absolute; inset: -7px; border-radius: inherit;
+}
+
+/* 分頁控制：頁碼與前後鍵都是玻璃按鈕，選取頁用深藍玻璃。 */
+.el-pagination { --el-pagination-bg-color: transparent; --el-pagination-button-bg-color: transparent; flex-wrap: wrap; gap: 4px; row-gap: 4px; }
+.el-pagination button.btn-prev,
+.el-pagination button.btn-next {
+  min-width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--lg-radius);
+  color: var(--accent); background: var(--lg-clear-bg);
+  -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter);
+  box-shadow: var(--lg-clear-shadow);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease;
+}
+.el-pagination button.btn-prev:hover:not(:disabled),
+.el-pagination button.btn-next:hover:not(:disabled) {
+  background: var(--lg-clear-bg-hover); box-shadow: var(--lg-clear-shadow-hover); transform: translateY(-1px);
+}
+.el-pagination button.btn-prev:active:not(:disabled),
+.el-pagination button.btn-next:active:not(:disabled) {
+  background: var(--lg-clear-bg-active); box-shadow: var(--lg-clear-shadow-active); transform: translateY(0) scale(.97);
+}
+.el-pagination button.btn-prev:disabled,
+.el-pagination button.btn-next:disabled { opacity: .48; box-shadow: inset 0 0 0 1px rgba(53, 95, 122, .1); }
+.el-pagination .el-pager { display: inline-flex; gap: 4px; }
+.el-pagination .el-pager li {
+  min-width: 32px; height: 32px; line-height: 32px; border-radius: var(--lg-radius) !important;
+  color: var(--muted); background: var(--lg-ghost-bg);
+  box-shadow: inset 0 0 0 1px rgba(53, 95, 122, .13), inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 10px -8px rgba(30, 54, 80, .32);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease, color .18s ease;
+}
+.el-pagination .el-pager li:hover {
+  color: var(--accent); background: var(--lg-clear-bg-hover); box-shadow: var(--lg-clear-shadow-hover); transform: translateY(-1px);
+}
+.el-pagination .el-pager li:active { transform: translateY(0) scale(.97); box-shadow: var(--lg-clear-shadow-active); }
+.el-pagination .el-pager li.is-active {
+  color: #fff; font-weight: 600; background: var(--lg-primary-bg); background-color: #2f566d;
+  box-shadow: var(--lg-primary-shadow);
+}
+.el-pagination .el-pager li.is-active:hover {
+  color: #fff; background: var(--lg-primary-bg-hover); background-color: #315b73; box-shadow: var(--lg-primary-shadow);
+}
+
+/* 資料集選單的操作列：沿用文字按鈕的薄玻璃配方與按壓狀態。 */
+.el-popover.dataset-popover .dataset-actions { gap: 4px; padding-top: 8px; border-top-color: rgba(255, 255, 255, .62); }
+.el-popover.dataset-popover .dataset-actions button {
+  border: 0; border-radius: var(--lg-radius); padding: 8px 12px; color: var(--ink);
+  background: var(--lg-ghost-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(175%); backdrop-filter: blur(14px) saturate(175%);
+  box-shadow: var(--lg-ghost-shadow); font-weight: 500;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease;
+}
+.el-popover.dataset-popover .dataset-actions button:hover {
+  background: var(--lg-clear-bg-hover); box-shadow: var(--lg-clear-shadow-hover); transform: translateY(-1px);
+}
+.el-popover.dataset-popover .dataset-actions button:active {
+  background: var(--lg-clear-bg-active); box-shadow: var(--lg-clear-shadow-active); transform: translateY(0) scale(.985);
+}
+.el-popover.dataset-popover .dataset-actions button.create { color: var(--accent); font-weight: 600; }
+
+button.lattice-check-link {
+  position: relative; display: inline-flex; align-items: center; min-height: 28px; margin-inline: 2px;
+  padding: 2px 11px; border: 0; border-radius: var(--lg-radius); color: var(--accent);
+  background: var(--lg-ghost-bg); box-shadow: var(--lg-ghost-shadow);
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease;
+}
+button.lattice-check-link::after { content: ''; position: absolute; inset: -8px -4px; border-radius: inherit; }
+button.lattice-check-link:hover {
+  background: var(--lg-clear-bg-hover); box-shadow: var(--lg-clear-shadow-hover);
+  transform: translateY(-1px); color: var(--accent);
+}
+button.lattice-check-link:active {
+  background: var(--lg-clear-bg-active); box-shadow: var(--lg-clear-shadow-active);
+  transform: translateY(0) scale(.985);
+}
+
+.el-button:focus-visible,
+#app .inspector-toggle:focus-visible,
+#app .inspector-close:focus-visible,
+.el-dialog__headerbtn:focus-visible,
+.el-drawer__close-btn:focus-visible,
+.el-message-box__headerbtn:focus-visible,
+.el-pagination button:focus-visible,
+.el-pagination .el-pager li:focus-visible,
+.el-popover.dataset-popover .dataset-actions button:focus-visible,
+button.lattice-check-link:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
