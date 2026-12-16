@@ -1,5 +1,7 @@
 # 研究流程引導與導覽分組規格
 
+Status: completed
+
 更新日期：2026-12-16。
 
 ## Problem Statement
