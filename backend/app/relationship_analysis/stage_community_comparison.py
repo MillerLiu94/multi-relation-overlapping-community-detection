@@ -13,6 +13,7 @@ from .rca import scale_rca
 from .rca_input import prepare_binary_rca_input
 from .stage_evidence import STAGES, StageEvidence, job_people
 from .stage_pair_results import stage_pairs
+from .stage_rca_changes import stage_change_records
 from .stage_weights import stage_weights
 from .weights import EXAMPLE
 
@@ -126,5 +127,5 @@ def stage_community_comparison(store, dataset_id, job_id, stages=None):
         "initial_context": initial_context, "initial_concepts": initial_concepts,
         "initial_lattice_id": lattice_id, "initial_lattice": lattice,
         "initial_lattice_version": job["data_version"],
-        "stages": stages_out,
+        "stages": stages_out, "changes": stage_change_records(stages_out),
     }
