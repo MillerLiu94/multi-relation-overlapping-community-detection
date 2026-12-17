@@ -6,21 +6,27 @@ from .experiment_store import delete_run, load_run, save_run
 from .experiments import create_experiment, replay_experiment
 from .maximal_cliques import maximal_cliques, overlapping_members, threshold_neighbors
 from .rca import run_rca
+from .rca_scaling import SCALING_RULE
 
 RCA_ROUNDS = 1
 CANDIDATE_RULE = "新增關係屬性且非全體人物概念"
-E5_ONLY_CONFIG = {"rca_rounds", "rca_minimum_size", "comparison_kind", "formal_e5"}
+E5_ONLY_CONFIG = {
+    "rca_rounds", "rca_minimum_size", "comparison_kind", "formal_e5",
+    "scaling_rule", "candidate_rule",
+}
 
 
 def create_candidate_experiment(store, dataset_id, data_version, weight_version,
                                 thresholds, minimum_size, events, start_date,
                                 end_date, observation_coverage, selected_types=None,
-                                interaction_data_version=None, handoff_export=None):
+                                interaction_data_version=None, handoff_export=None,
+                                inference_job_id=None, source_stage=None):
     baseline = create_experiment(
         store, dataset_id, data_version, weight_version, thresholds, minimum_size,
         "E4", selected_types=selected_types, events=events, start_date=start_date, end_date=end_date,
         observation_coverage=observation_coverage,
-        interaction_data_version=interaction_data_version)
+        interaction_data_version=interaction_data_version,
+        inference_job_id=inference_job_id, source_stage=source_stage)
     try:
         return _save(store, dataset_id, baseline, None, handoff_export=handoff_export)
     except Exception:
@@ -35,7 +41,9 @@ def replay_candidate_experiment(store, dataset_id, run_id):
         raise ValueError("指定紀錄不是 E5 執行。")
     basis = original.get("input_basis", {})
     if (config.get("rca_rounds") != RCA_ROUNDS or basis.get("rca_rounds") != RCA_ROUNDS
-            or basis.get("candidate_rule") != CANDIDATE_RULE):
+            or basis.get("candidate_rule") != CANDIDATE_RULE
+            or config.get("candidate_rule") not in (None, CANDIDATE_RULE)
+            or config.get("scaling_rule") not in (None, SCALING_RULE)):
         raise ValueError("保存的 RCA 輪次或候選規則不相容，無法重跑。")
     if not original.get("e4_run_id"):
         raise ValueError("E5 紀錄缺少對應的 E4 執行。")
@@ -58,9 +66,14 @@ def _save(store, dataset_id, baseline, parent_run_id, initial_basis=None, handof
         store, dataset_id, config["selected_types"], config["minimum_size"], config["data_version"],
         config["weight_version"], config["pair_interpretation"], initial_basis=initial_basis,
         rule_version=config.get("rule_version"), strategy_version=config.get("strategy_version"),
-        handoff_export=handoff_export)
+        handoff_export=handoff_export, inference_job_id=config.get("inference_job_id"),
+        source_stage=config.get("source_stage"))
     if initial_basis is not None and not _compatible_rca(initial_basis, rca):
         raise ValueError("保存的 RCA 縮放或概念結果與目前實作不相容，無法重跑。")
+    if initial_basis is not None:
+        saved_pair = initial_basis.get("pair_version")
+        if saved_pair is not None and rca.get("pair_version") != saved_pair:
+            raise ValueError("保存的逐類配對版本與目前推導結果不一致，無法重跑。")
     kind = rca.get("comparison_kind") or (
         "formal" if set(config["selected_types"]) == set(RELATION_TYPES) else "supplementary")
     formal = rca.get("formal_e5", kind == "formal")
@@ -70,9 +83,17 @@ def _save(store, dataset_id, baseline, parent_run_id, initial_basis=None, handof
     basis = {
         **baseline["input_basis"],
         "initial_lattice_id": rca["initial_lattice_id"],
+        "initial_lattice": rca.get("initial_lattice"),
+        "initial_lattice_version": rca.get("initial_lattice_version"),
         "initial_concepts": rca["initial_concepts"],
         "relation_attributes": rca["relation_attributes"],
         "scaled_concepts": rca["scaled_concepts"],
+        "pair_version": rca.get("pair_version"),
+        "pair_input": rca.get("pair_input"),
+        "inference_job_id": rca.get("inference_job_id"),
+        "source_stage": rca.get("source_stage"),
+        "inference_source": rca.get("inference_source"),
+        "scaling_rule": rca.get("scaling_rule"),
         "rca_rounds": RCA_ROUNDS, "candidate_rule": CANDIDATE_RULE,
         "comparison_kind": kind, "formal_e5": formal,
         "rca_status": rca_status,
@@ -87,7 +108,9 @@ def _save(store, dataset_id, baseline, parent_run_id, initial_basis=None, handof
         "status": rca_status, "complete": rca_status == "complete",
         "config": {**config, "mode": "E5", "rca_rounds": RCA_ROUNDS,
                    "rca_minimum_size": rca["minimum_size"],
-                   "comparison_kind": kind, "formal_e5": formal},
+                   "comparison_kind": kind, "formal_e5": formal,
+                   "scaling_rule": rca.get("scaling_rule"),
+                   "candidate_rule": CANDIDATE_RULE},
         "input_basis": basis,
         "rca": rca, "e4_results": baseline["results"], "results": results,
     }

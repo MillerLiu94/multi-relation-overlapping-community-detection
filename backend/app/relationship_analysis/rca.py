@@ -5,6 +5,7 @@ from rdflib import Graph
 from ..formal_contexts.tables import convert_dataset
 from ..lattices.results import complete
 from ..validation.history import history
+from .input_provenance import resolve_stage_input, rca_provenance_fields
 from .rca_diagnostics import (
     comparison_kind, diagnostics, normalize_handoff_export, round_status,
 )
@@ -15,8 +16,16 @@ from .service import analyze
 
 def run_rca(store, dataset_id, selected_types, minimum_size, data_version=None,
             weight_version=None, coverage_export=None, *, initial_basis=None,
-            rule_version=None, strategy_version=None, handoff_export=None):
+            rule_version=None, strategy_version=None, handoff_export=None,
+            inference_job_id=None, source_stage=None):
     checked = history(store, dataset_id)
+    provenance = None
+    stage_export = None
+    if inference_job_id or source_stage:
+        if handoff_export is not None:
+            raise ValueError("推理來源與 RCA 交接輸入只能擇一提供。")
+        stage_export, provenance, data_version = resolve_stage_input(
+            store, dataset_id, inference_job_id, source_stage, data_version)
     version = data_version or checked["current_version"]
     if data_version is None and (not checked["latest"] or not checked["latest"]["passed"]):
         raise ValueError("目前資料版本必須先通過檢查。")
@@ -35,8 +44,15 @@ def run_rca(store, dataset_id, selected_types, minimum_size, data_version=None,
                        rule_version, strategy_version)
     selected = list(dict.fromkeys(selected_types))
     formal = comparison_kind(selected) == "formal"
-    export = (normalize_handoff_export(handoff_export, dataset_id, version, analysis)
-              if handoff_export is not None else analysis)
+    if provenance is not None:
+        export = stage_export
+        input_source = "inference_stage"
+    elif handoff_export is not None:
+        export = normalize_handoff_export(handoff_export, dataset_id, version, analysis)
+        input_source = "supplied_handoff"
+    else:
+        export = analysis
+        input_source = "snapshot_analysis"
     handoff = prepare_binary_rca_input(
         export, selected, require_explicit_absence=formal)
     graph = Graph().parse(data=data, format="turtle")
@@ -58,7 +74,9 @@ def run_rca(store, dataset_id, selected_types, minimum_size, data_version=None,
         "selected_types": handoff["selected_types"],
         "minimum_size": minimum_size,
         "initial_concepts": initial_concepts,
-        "input_source": "supplied_handoff" if handoff_export is not None else "snapshot_analysis",
+        "input_source": input_source,
+        **rca_provenance_fields(
+            initial_id, initial_concepts, version, export, input_source, provenance),
     }
     if kind == "formal" and handoff["insufficient_types"]:
         return {

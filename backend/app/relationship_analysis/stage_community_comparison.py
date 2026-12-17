@@ -1,17 +1,16 @@
 """Compare stage-specific relationship communities and one-round RCA results."""
-from itertools import combinations_with_replacement
-
 from rdflib import Graph
 
 from ..formal_contexts.tables import convert_dataset
 from ..lattices.service import build
 from ..ontology import inference_jobs
 from .catalog import RELATION_TYPES
-from .distance import reciprocal_weighted_distance, symmetric_distance_matrix
+from .distance import symmetric_distance_matrix
 from .maximal_cliques import cluster_distances
 from .rca import scale_rca
-from .rca_input import issue_affects_type, prepare_binary_rca_input
+from .rca_input import prepare_binary_rca_input
 from .stage_evidence import STAGES, StageEvidence, job_people
+from .stage_pair_results import stage_pairs
 from .stage_weights import stage_weights
 from .weights import EXAMPLE
 
@@ -25,57 +24,6 @@ def _context_rows(table):
         {"uri": row["uri"], "label": row["label"], "values": values}
         for row, values in zip(table.row_entities, table.values)
     ]}
-
-
-def _relation_state(relation, coverage, issue):
-    fact_state = relation["fact_status"]
-    if relation["counted"]:
-        status, reason = "established", None
-    elif fact_state == "acquired":
-        status, reason = "unknown", "已有關係事實未通過證據驗證。"
-    elif coverage != "complete":
-        status, reason = "unknown", f"關係涵蓋狀態為 {coverage}；未列配對不可判為不成立。"
-    elif issue is not None:
-        status, reason = "unknown", issue["message"]
-    else:
-        status, reason = "not_established", None
-    evidence = {"facts": relation["facts"], "supporting_facts": relation["supporting_facts"]}
-    return {"fact_status": fact_state, "coverage_status": coverage, "status": status,
-            "weight": relation["weight"], "evidence": evidence, "reason": reason}
-
-
-def _stage_pairs(people, rows, coverage, issues, weights):
-    by_pair = {tuple(row["people"]): row for row in rows}
-    first_issue = {kind: next((item for item in issues if issue_affects_type(item, kind)), None)
-                   for kind in RELATION_TYPES}
-    results, missing = [], []
-    binary_pairs = {kind: [] for kind in RELATION_TYPES}
-    for pair in combinations_with_replacement(people, 2):
-        facts = by_pair.get(pair, {})
-        relations = {kind: _relation_state(
-            facts.get("relationships", {}).get(kind, {
-                "fact_status": "not_acquired", "counted": False, "weight": 0,
-                "facts": [], "supporting_facts": [],
-            }), coverage[kind], first_issue[kind]) for kind in RELATION_TYPES}
-        if pair[0] == pair[1]:
-            status, distance = "self", 0
-        else:
-            unknown = [kind for kind, row in relations.items() if row["status"] == "unknown"]
-            established = [kind for kind, row in relations.items() if row["status"] == "established"]
-            for kind in established:
-                binary_pairs[kind].append(list(pair))
-            if unknown:
-                status, distance = "insufficient_data", None
-                missing.extend({"people": list(pair), "type": kind,
-                                "reason": relations[kind]["reason"]} for kind in unknown)
-            elif not established:
-                status, distance = "no_direct_relationship", "infinity"
-            else:
-                status = "calculated"
-                distance = reciprocal_weighted_distance([(weights[kind], 1) for kind in established])
-        results.append({"people": list(pair), "status": status, "distance": distance,
-                        "relationships": relations})
-    return results, missing, binary_pairs
 
 
 def stage_community_comparison(store, dataset_id, job_id, stages=None):
@@ -113,7 +61,7 @@ def stage_community_comparison(store, dataset_id, job_id, stages=None):
     stages_out = []
     for stage in ordered:
         summary = summaries[stage]
-        rows, missing, pairs = _stage_pairs(
+        rows, missing, pairs = stage_pairs(
             people, summary["_all_pairs"], summary["coverage"], summary["issues"],
             summary["weight_profile"]["weights"])
         matrix = symmetric_distance_matrix(people, rows)

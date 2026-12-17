@@ -7,10 +7,15 @@ from .catalog import STRATEGY_VERSION
 from .catalog import RELATION_TYPES
 from .communities import detect_communities
 from .distance import normalize_frequency_config
+from .experiment_observations import (
+    frequency_basis as _frequency_basis, versioned_observation as _versioned_observation,
+)
 from .experiment_store import load_run, save_run
-from .service import analyze
 from .frequency_communities import detect_frequency_communities
-from .versioned_distance import load_experiment_observation
+from .input_provenance import (
+    apply_stage_analysis, load_inference_stage_input, resolve_stage_input,
+)
+from .service import analyze
 
 ALGORITHM_VERSION = "maximal-cliques-v1"
 E3_TYPES = ["R1", "R2", "R3", "R4"]
@@ -65,6 +70,11 @@ def _record(dataset_id, analysis, config, results, parent_run_id=None, observati
             "algorithm_version": ALGORITHM_VERSION,
             **({"frequency_observation": _frequency_basis(config, observation)}
                if config.get("mode") == "E4" else {}),
+            **({"inference_source": analysis["inference_source"],
+                "inference_job_id": analysis["inference_source"]["job_id"],
+                "source_stage": analysis["inference_source"]["stage"],
+                "pair_version": analysis["pair_version"]}
+               if "inference_source" in analysis else {}),
         },
     }
     if config.get("mode") == "E4":
@@ -77,9 +87,14 @@ def _record(dataset_id, analysis, config, results, parent_run_id=None, observati
 def create_experiment(store, dataset_id, data_version, weight_version, thresholds,
                       minimum_size, mode="E3", selected_types=None, events=None,
                       start_date=None, end_date=None, observation_coverage=None,
-                      interaction_data_version=None):
+                      interaction_data_version=None, inference_job_id=None,
+                      source_stage=None):
     if mode not in {"E1", "E2", "E3", "E4"}:
         raise ValueError("experiment 必須為 E1、E2、E3 或 E4。")
+    if (inference_job_id or source_stage) and mode != "E4":
+        raise ValueError("推理來源只適用於 E4、E5 實驗。")
+    stage_export, provenance, data_version = resolve_stage_input(
+        store, dataset_id, inference_job_id, source_stage, data_version)
     if interaction_data_version is not None and mode != "E4":
         raise ValueError("互動事件資料版本只適用於 E4、E5 頻率實驗。")
     selected = E3_TYPES if selected_types is None else selected_types
@@ -114,6 +129,8 @@ def create_experiment(store, dataset_id, data_version, weight_version, threshold
             config.update(normalize_frequency_config(events, start_date, end_date,
                                                     observation_coverage))
     analysis = _analysis(store, dataset_id, config)
+    if provenance is not None:
+        analysis = apply_stage_analysis(analysis, stage_export, provenance)
     observation = (_versioned_observation(store, dataset_id, analysis, config)
                    if interaction_data_version is not None else None)
     config["data_version"] = analysis["data_version"]
@@ -126,6 +143,9 @@ def create_experiment(store, dataset_id, data_version, weight_version, threshold
         "absence_interpretation": analysis["absence_interpretation"],
         "issues": analysis["issues"],
     }
+    if provenance is not None:
+        config["inference_job_id"] = provenance["job_id"]
+        config["source_stage"] = provenance["stage"]
     return save_run(store, dataset_id, _record(
         dataset_id, analysis, config, _results(analysis, config, observation),
         observation=observation))
@@ -140,41 +160,30 @@ def replay_experiment(store, dataset_id, run_id):
     analysis = _analysis(store, dataset_id, config, basis)
     if analysis["weight_profile"] != original["input_basis"].get("weight_profile"):
         raise ValueError("保存的權重版本內容不符，無法重跑。")
+    if config.get("inference_job_id"):
+        stage_export, provenance = load_inference_stage_input(
+            store, dataset_id, config["inference_job_id"], config.get("source_stage"))
+        if provenance["data_version"] != config["data_version"]:
+            raise ValueError("保存的推理來源資料版本與快照不一致，無法重跑。")
+        saved_source = original.get("input_basis", {}).get("inference_source")
+        if saved_source is not None and saved_source != provenance:
+            raise ValueError("保存的推理來源紀錄與目前實作不相容，無法重跑。")
+        analysis = apply_stage_analysis(analysis, stage_export, provenance)
+        saved_pair = original.get("input_basis", {}).get("pair_version")
+        if saved_pair is not None and analysis["pair_version"] != saved_pair:
+            raise ValueError("保存的逐類配對版本與目前推導結果不一致，無法重跑。")
     observation = (_versioned_observation(store, dataset_id, analysis, config, original)
                    if config.get("interaction_data_version") else None)
     results = _results(analysis, config, observation)
     _preserve_legacy_result_schema(original.get("results") or [], results)
-    return save_run(store, dataset_id, _record(
-        dataset_id, analysis, config, results, run_id, observation))
+    record = _record(dataset_id, analysis, config, results, run_id, observation)
+    saved_basis = original.get("input_basis") or {}
+    if "coverage_basis" in saved_basis:
+        record["input_basis"]["coverage_basis"] = saved_basis["coverage_basis"]
+    return save_run(store, dataset_id, record)
 
 
 def _preserve_legacy_result_schema(original_results, replay_results):
     for original, replay in zip(original_results, replay_results):
         if "event_relationship_issues" not in original:
             replay.pop("event_relationship_issues", None)
-
-
-def _versioned_observation(store, dataset_id, analysis, config, original=None):
-    observation = load_experiment_observation(
-        store, dataset_id, analysis, config["interaction_data_version"],
-        config.get("observation_period", {}), config["selected_types"])
-    saved = (original or {}).get("input_basis", {}).get("frequency_observation", {})
-    if saved and (saved.get("interaction_data_version") != observation["interaction_data_version"]
-                  or saved.get("observation_coverage") != observation["observation_coverage"]
-                  or saved.get("period") != observation["period"]):
-        raise ValueError("保存的互動事件涵蓋判讀依據已變更，無法重跑。")
-    return observation
-
-
-def _frequency_basis(config, observation):
-    if observation:
-        return {"period": observation["period"],
-                "coverage_basis": "interaction_data_version_pair_period",
-                "interaction_data_version": observation["interaction_data_version"],
-                "event_period": observation["event_period"],
-                "observation_coverage": observation["observation_coverage"],
-                "event_relationship_issues": observation["event_relationship_issues"],
-                "counting_rule": "每筆事件依其單一 primary_type，在共同觀察期間內計一次。"}
-    return {"period": config["observation_period"],
-            "coverage": config["observation_coverage"],
-            "counting_rule": "每筆事件依其單一 primary_type，在共同觀察期間內計一次。"}
