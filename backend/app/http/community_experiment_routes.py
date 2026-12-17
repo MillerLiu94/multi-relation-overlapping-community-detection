@@ -27,6 +27,10 @@ class ExperimentRequest(BaseModel):
     end_date: str | None = None
     observation_coverage: str | None = None
     interaction_data_version: str | None = None
+    analysis_export: dict | None = None
+    handoff: dict | None = None
+    rca_input: dict | None = None
+    rca_handoff: dict | None = None
 
 
 class EvaluationRequest(BaseModel):
@@ -40,13 +44,21 @@ def create(identifier: str, payload: ExperimentRequest):
         raise HTTPException(status_code=422, detail="距離門檻必須為非負有限數值。")
     if any(left >= right for left, right in zip(values, values[1:])):
         raise HTTPException(status_code=422, detail="門檻必須由嚴到鬆嚴格遞增。")
+    provided = [value for value in (
+        payload.handoff, payload.rca_handoff, payload.rca_input,
+        payload.analysis_export) if value is not None]
+    if len(provided) > 1:
+        raise HTTPException(status_code=422, detail="請只提供一種 RCA 交接輸入。")
+    handoff = provided[0] if provided else None
     try:
         if payload.mode == "E5":
             return create_candidate_experiment(
                 routes.store, identifier, payload.data_version, payload.weight_version,
                 values, payload.minimum_size, payload.events, payload.start_date,
                 payload.end_date, payload.observation_coverage, payload.selected_types,
-                payload.interaction_data_version)
+                payload.interaction_data_version, handoff_export=handoff)
+        if handoff is not None:
+            raise ValueError("RCA 交接只適用於 E5 執行。")
         return create_experiment(routes.store, identifier, payload.data_version,
                                  payload.weight_version, values, payload.minimum_size,
                                  payload.mode, payload.selected_types, payload.events,

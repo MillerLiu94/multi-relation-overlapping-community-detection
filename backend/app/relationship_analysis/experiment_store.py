@@ -24,6 +24,13 @@ def save_run(store, dataset_id, record):
     return record
 
 
+def delete_run(store, dataset_id, run_id):
+    if not RUN_ID.fullmatch(run_id):
+        return
+    path = _directory(store, dataset_id) / f"{run_id}.json"
+    path.unlink(missing_ok=True)
+
+
 def load_run(store, dataset_id, run_id):
     if not RUN_ID.fullmatch(run_id):
         raise FileNotFoundError(run_id)

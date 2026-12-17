@@ -1,26 +1,31 @@
 """Run and replay E5 within one-round RCA candidate populations."""
 from collections import defaultdict
 
-from .experiment_store import load_run, save_run
+from .catalog import RELATION_TYPES
+from .experiment_store import delete_run, load_run, save_run
 from .experiments import create_experiment, replay_experiment
 from .maximal_cliques import maximal_cliques, overlapping_members, threshold_neighbors
 from .rca import run_rca
 
-
 RCA_ROUNDS = 1
 CANDIDATE_RULE = "新增關係屬性且非全體人物概念"
+E5_ONLY_CONFIG = {"rca_rounds", "rca_minimum_size", "comparison_kind", "formal_e5"}
 
 
 def create_candidate_experiment(store, dataset_id, data_version, weight_version,
                                 thresholds, minimum_size, events, start_date,
                                 end_date, observation_coverage, selected_types=None,
-                                interaction_data_version=None):
+                                interaction_data_version=None, handoff_export=None):
     baseline = create_experiment(
         store, dataset_id, data_version, weight_version, thresholds, minimum_size,
         "E4", selected_types=selected_types, events=events, start_date=start_date, end_date=end_date,
         observation_coverage=observation_coverage,
         interaction_data_version=interaction_data_version)
-    return _save(store, dataset_id, baseline, None)
+    try:
+        return _save(store, dataset_id, baseline, None, handoff_export=handoff_export)
+    except Exception:
+        delete_run(store, dataset_id, baseline["id"])
+        raise
 
 
 def replay_candidate_experiment(store, dataset_id, run_id):
@@ -34,8 +39,7 @@ def replay_candidate_experiment(store, dataset_id, run_id):
         raise ValueError("保存的 RCA 輪次或候選規則不相容，無法重跑。")
     if not original.get("e4_run_id"):
         raise ValueError("E5 紀錄缺少對應的 E4 執行。")
-    expected = {key: value for key, value in config.items()
-                if key not in {"rca_rounds", "rca_minimum_size"}}
+    expected = {key: value for key, value in config.items() if key not in E5_ONLY_CONFIG}
     saved_baseline = load_run(store, dataset_id, original["e4_run_id"])
     if saved_baseline.get("config") != {**expected, "mode": "E4"}:
         raise ValueError("保存的 E5 與 E4 執行設定不一致，無法重跑。")
@@ -46,39 +50,73 @@ def replay_candidate_experiment(store, dataset_id, run_id):
     return _save(store, dataset_id, baseline, run_id, basis)
 
 
-def _save(store, dataset_id, baseline, parent_run_id, initial_basis=None):
+def _save(store, dataset_id, baseline, parent_run_id, initial_basis=None, handoff_export=None):
     config = baseline["config"]
+    if handoff_export is None and isinstance(initial_basis, dict):
+        handoff_export = initial_basis.get("rca_handoff")
     rca = run_rca(
         store, dataset_id, config["selected_types"], config["minimum_size"], config["data_version"],
         config["weight_version"], config["pair_interpretation"], initial_basis=initial_basis,
         rule_version=config.get("rule_version"), strategy_version=config.get("strategy_version"),
-    )
+        handoff_export=handoff_export)
     if initial_basis is not None and any(
-            rca[key] != initial_basis.get(key) for key in ("relation_attributes", "scaled_concepts")):
+            rca[key] != initial_basis.get(key)
+            for key in ("relation_attributes", "scaled_concepts")):
         raise ValueError("保存的 RCA 縮放或概念結果與目前實作不相容，無法重跑。")
-    results = [_candidate_result(result, rca["candidates"])
+    kind = rca.get("comparison_kind") or (
+        "formal" if set(config["selected_types"]) == set(RELATION_TYPES) else "supplementary")
+    formal = rca.get("formal_e5", kind == "formal")
+    rca_status = rca.get("status", "complete")
+    results = [_candidate_result(result, rca["candidates"], rca=rca)
                for result in baseline["results"]]
+    basis = {
+        **baseline["input_basis"],
+        "initial_lattice_id": rca["initial_lattice_id"],
+        "initial_concepts": rca["initial_concepts"],
+        "relation_attributes": rca["relation_attributes"],
+        "scaled_concepts": rca["scaled_concepts"],
+        "rca_rounds": RCA_ROUNDS, "candidate_rule": CANDIDATE_RULE,
+        "comparison_kind": kind, "formal_e5": formal,
+        "rca_status": rca_status,
+        "affected_types": rca.get("affected_types", []),
+    }
+    if handoff_export is not None:
+        basis["rca_handoff"] = handoff_export
     record = {
         "format_version": 1, "dataset_id": dataset_id,
         "parent_run_id": parent_run_id, "e4_run_id": baseline["id"],
+        "comparison_kind": kind, "formal_e5": formal, "rca_status": rca_status,
+        "status": rca_status, "complete": rca_status == "complete",
         "config": {**config, "mode": "E5", "rca_rounds": RCA_ROUNDS,
-                   "rca_minimum_size": rca["minimum_size"]},
-        "input_basis": {**baseline["input_basis"],
-                        "initial_lattice_id": rca["initial_lattice_id"],
-                        "initial_concepts": rca["initial_concepts"],
-                        "relation_attributes": rca["relation_attributes"],
-                        "scaled_concepts": rca["scaled_concepts"],
-                        "rca_rounds": RCA_ROUNDS, "candidate_rule": CANDIDATE_RULE},
+                   "rca_minimum_size": rca["minimum_size"],
+                   "comparison_kind": kind, "formal_e5": formal},
+        "input_basis": basis,
         "rca": rca, "e4_results": baseline["results"], "results": results,
     }
     return save_run(store, dataset_id, record)
 
 
-def _candidate_result(e4, candidates):
+def _candidate_result(e4, candidates, rca=None):
+    selected = {"selected_types": e4["selected_types"]} if "selected_types" in e4 else {}
+    rca_status = (rca or {}).get("status", "complete")
+    if rca_status == "input_incomplete":
+        return {
+            "experiment_type": "E5", "e4_threshold": e4["threshold"], **selected,
+            "status": "input_incomplete", "status_label": "輸入不完整",
+            "rca_status": "input_incomplete", "rca_rounds": RCA_ROUNDS,
+            "reason": (rca or {}).get("reason"),
+            "affected_types": (rca or {}).get("affected_types", []),
+            "insufficient_types": (rca or {}).get("insufficient_types", []),
+            "unknown_interpretations": (rca or {}).get("unknown_interpretations", []),
+            "issues": (rca or {}).get("issues", []),
+            "scaling_completed": False, "candidate_selection_completed": False,
+            "communities": None, "overlapping_members": None,
+            "candidate_communities": [], "excluded_communities": [],
+        }
     if e4["status"] != "complete":
-        return {"experiment_type": "E5", "e4_threshold": e4["threshold"],
-                "status": "insufficient_data", "communities": None,
-                "overlapping_members": None,
+        return {"experiment_type": "E5", "e4_threshold": e4["threshold"], **selected,
+                "status": "insufficient_data", "rca_status": rca_status,
+                "communities": None, "overlapping_members": None,
                 "candidate_communities": [], "excluded_communities": []}
     positions = {person: index for index, person in enumerate(e4["people"])}
     matrix = e4["distance_matrix"]
@@ -100,8 +138,10 @@ def _candidate_result(e4, candidates):
     e4_groups = [set(group) for group in e4["communities"]]
     if any(not any(set(group["people"]) <= parent for parent in e4_groups) for group in formal):
         raise ValueError("E5 正式群無法對應至任何 E4 極大團。")
-    return {"experiment_type": "E5", "e4_threshold": e4["threshold"],
-            "status": "complete", "e4_retained_edge_count": e4["retained_edge_count"],
+    return {"experiment_type": "E5", "e4_threshold": e4["threshold"], **selected,
+            "status": "complete", "rca_status": rca_status, "rca_rounds": RCA_ROUNDS,
+            "scaling_completed": True, "candidate_selection_completed": True,
+            "e4_retained_edge_count": e4["retained_edge_count"],
             "minimum_size": e4["minimum_size"], "candidate_communities": candidate_groups,
             "merged_communities": merged, "excluded_communities": excluded,
             "communities": formal,
