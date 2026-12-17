@@ -1,22 +1,27 @@
-"""Compare RCA concepts, candidates, support pairs, and pair interpretations across stages."""
+"""比較各階段的 RCA 概念、候選、支持配對與配對判讀。"""
 from .catalog import RELATION_TYPES
 def _not_comparable(reason, **extra):
     return {"status": "not_comparable", "reason": reason, **extra}
-def _compare_concepts(before_rca, after_rca):
-    try:
-        before = _concept_signatures(before_rca)
-        after = _concept_signatures(after_rca)
-    except ValueError:
-        return _not_comparable("缺少或無效的重算概念輸入。", added=[], removed=[],
-                               previous_count=None, current_count=None)
-    added = sorted(after - before)
-    removed = sorted(before - after)
+def _difference(before, after, added, removed, added_rows, removed_rows):
     return {
         "status": "changed" if added or removed else "unchanged", "reason": None,
         "previous_count": len(before), "current_count": len(after),
-        "added": [_concept_row(item) for item in added],
-        "removed": [_concept_row(item) for item in removed],
+        "added": added_rows, "removed": removed_rows,
     }
+def _compare_signatures(before, after, reason, formatter):
+    try:
+        old, new = before(), after()
+    except ValueError:
+        return _not_comparable(reason, added=[], removed=[],
+                               previous_count=None, current_count=None)
+    added, removed = sorted(new - old), sorted(old - new)
+    return _difference(old, new, added, removed,
+                       [formatter(item) for item in added],
+                       [formatter(item) for item in removed])
+def _compare_concepts(before_rca, after_rca):
+    return _compare_signatures(
+        lambda: _concept_signatures(before_rca), lambda: _concept_signatures(after_rca),
+        "缺少或無效的重算概念輸入。", _concept_row)
 def _concept_signatures(rca):
     if (not isinstance(rca, dict) or not isinstance(rca.get("scaled_concepts"), list)
             or not rca["scaled_concepts"]):
@@ -34,20 +39,9 @@ def _concept_signatures(rca):
 def _concept_row(item):
     return {"extent": list(item[0]), "intent": list(item[1])}
 def _compare_candidates(before_rca, after_rca):
-    try:
-        before = _candidate_signatures(before_rca)
-        after = _candidate_signatures(after_rca)
-    except ValueError:
-        return _not_comparable("缺少或無效的候選成員輸入。", added=[], removed=[],
-                               previous_count=None, current_count=None)
-    added = sorted(after - before)
-    removed = sorted(before - after)
-    return {
-        "status": "changed" if added or removed else "unchanged", "reason": None,
-        "previous_count": len(before), "current_count": len(after),
-        "added": [list(item) for item in added],
-        "removed": [list(item) for item in removed],
-    }
+    return _compare_signatures(
+        lambda: _candidate_signatures(before_rca), lambda: _candidate_signatures(after_rca),
+        "缺少或無效的候選成員輸入。", list)
 def _candidate_signatures(rca):
     if not isinstance(rca, dict) or not isinstance(rca.get("candidates"), list):
         raise ValueError
@@ -124,14 +118,11 @@ def _compare_supporting_pairs(previous, current):
                                previous_count=None, current_count=None)
     added = sorted(after.keys() - before.keys())
     removed = sorted(before.keys() - after.keys())
-    return {
-        "status": "changed" if added or removed else "unchanged", "reason": None,
-        "previous_count": len(before), "current_count": len(after),
-        "added": [_support_entry(key, after, after_details, previous, "previous")
-                  for key in added],
-        "removed": [_support_entry(key, before, before_details, current, "current")
-                    for key in removed],
-    }
+    return _difference(
+        before, after, added, removed,
+        [_support_entry(key, after, after_details, previous, "previous") for key in added],
+        [_support_entry(key, before, before_details, current, "current") for key in removed],
+    )
 def _pair_interpretations(stage):
     rows = stage.get("pair_results")
     if not isinstance(rows, list) or not rows:

@@ -1,50 +1,19 @@
-"""HTTP contracts for E5 provenance, community sources, and pinned replay."""
+"""E5 來源、人物社群來源與固定版本重跑的 HTTP 契約。"""
 import json
-from pathlib import Path
-from shutil import copyfile
 
 import pytest
-from fastapi.testclient import TestClient
 
 from app.http import routes
 from app.lattices.service import create as create_lattices
-from app.main import app
-
-FIXTURES = Path(__file__).parent / "fixtures"
-DATASET = "/api/datasets/aecommunity"
-EXPERIMENTS = DATASET + "/relationship-analysis/experiments"
-EX = "https://example.org/ae-community/"
+from tests.formal_e5_helpers import (
+    AE_DATASET as DATASET, AE_EXPERIMENTS as EXPERIMENTS, AE_EX as EX,
+    create_e5_for_version as _create_e5, setup_aecommunity,
+)
 
 
 @pytest.fixture
 def study(monkeypatch, tmp_path):
-    for name in ("aecommunity.ttl", "aecommunity.json"):
-        copyfile(FIXTURES / name, tmp_path / name)
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    client = TestClient(app)
-    validation = client.post(DATASET + "/validations").json()
-    assert validation["passed"]
-    create_lattices(routes.store, "aecommunity")
-    return client, tmp_path, validation["version"]
-
-
-def _payload(version, **overrides):
-    payload = {
-        "data_version": version, "mode": "E5", "thresholds": [0.5],
-        "minimum_size": 3, "events": [], "start_date": "2026-01-01",
-        "end_date": "2026-01-31", "observation_coverage": "complete",
-    }
-    payload.update(overrides)
-    return payload
-
-
-def _create_e5(client, version, **overrides):
-    response = client.post(EXPERIMENTS, json=_payload(version, **overrides))
-    assert response.status_code == 201, response.text
-    record = response.json()
-    fetched = client.get(f"{EXPERIMENTS}/{record['id']}")
-    assert fetched.status_code == 200 and fetched.json() == record
-    return record
+    return setup_aecommunity(monkeypatch, tmp_path)
 
 
 def test_e5_community_sources_trace_to_lattice_attributes_and_support(study):
@@ -137,3 +106,15 @@ def test_formal_e5_replay_uses_saved_versions_after_current_switch(study):
     assert replayed["rca"] == record["rca"]
     assert replayed["e4_results"] == record["e4_results"]
     assert replayed["results"] == record["results"]
+
+
+def test_replay_rejects_conflicting_saved_scaling_rule(study):
+    client, directory, version = study
+    record = _create_e5(client, version)
+    path = directory / "community-experiments" / "aecommunity" / f"{record['id']}.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    saved["input_basis"]["scaling_rule"] = "legacy_scaling_rule"
+    path.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
+    response = client.post(f"{EXPERIMENTS}/{record['id']}/replay")
+    assert response.status_code == 422
+    assert "縮放" in response.json()["detail"]

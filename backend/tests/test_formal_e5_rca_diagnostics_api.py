@@ -1,4 +1,4 @@
-"""HTTP contracts for one-round RCA attributes, concepts, and candidate scope."""
+"""一輪 RCA 關係屬性、重算概念與候選範圍的 HTTP 契約。"""
 import json
 
 from app.http import routes

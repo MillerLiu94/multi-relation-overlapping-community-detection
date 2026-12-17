@@ -1,11 +1,11 @@
 """Run and replay E5 within one-round RCA candidate populations."""
 from collections import defaultdict
 
-from .catalog import RELATION_TYPES
 from .experiment_store import delete_run, load_run, save_run
 from .experiments import create_experiment, replay_experiment
 from .maximal_cliques import maximal_cliques, overlapping_members, threshold_neighbors
 from .rca import run_rca
+from .rca_diagnostics import comparison_kind
 from .rca_scaling import SCALING_RULE
 
 RCA_ROUNDS = 1
@@ -42,9 +42,10 @@ def replay_candidate_experiment(store, dataset_id, run_id):
     basis = original.get("input_basis", {})
     if (config.get("rca_rounds") != RCA_ROUNDS or basis.get("rca_rounds") != RCA_ROUNDS
             or basis.get("candidate_rule") != CANDIDATE_RULE
+            or basis.get("scaling_rule") not in (None, SCALING_RULE)
             or config.get("candidate_rule") not in (None, CANDIDATE_RULE)
             or config.get("scaling_rule") not in (None, SCALING_RULE)):
-        raise ValueError("保存的 RCA 輪次或候選規則不相容，無法重跑。")
+        raise ValueError("保存的 RCA 輪次、縮放或候選規則不相容，無法重跑。")
     if not original.get("e4_run_id"):
         raise ValueError("E5 紀錄缺少對應的 E4 執行。")
     expected = {key: value for key, value in config.items() if key not in E5_ONLY_CONFIG}
@@ -74,8 +75,7 @@ def _save(store, dataset_id, baseline, parent_run_id, initial_basis=None, handof
         saved_pair = initial_basis.get("pair_version")
         if saved_pair is not None and rca.get("pair_version") != saved_pair:
             raise ValueError("保存的逐類配對版本與目前推導結果不一致，無法重跑。")
-    kind = rca.get("comparison_kind") or (
-        "formal" if set(config["selected_types"]) == set(RELATION_TYPES) else "supplementary")
+    kind = rca.get("comparison_kind") or comparison_kind(config["selected_types"])
     formal = rca.get("formal_e5", kind == "formal")
     rca_status = rca.get("status", "complete")
     results = [_candidate_result(result, rca["candidates"], rca=rca)

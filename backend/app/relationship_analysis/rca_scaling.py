@@ -1,4 +1,4 @@
-"""Scale person concepts with one round of relation attributes."""
+"""以關係屬性縮放人物概念一輪。"""
 
 from ..formal_contexts.tables import BinaryTable
 from ..lattices.service import build
@@ -9,7 +9,8 @@ SCALING_RULE = "one_round_existential"
 def scale_rca(table, initial_concepts, handoff, minimum_size):
     relation_attributes = _relation_attributes(initial_concepts, handoff)
     scaled_concepts = build(_augment(table, relation_attributes))["concepts"]
-    diagnostics = _diagnostics(table, scaled_concepts, relation_attributes, minimum_size)
+    diagnostics = _candidate_diagnostics(
+        table, scaled_concepts, relation_attributes, minimum_size)
     return {
         "scaling_rule": SCALING_RULE,
         "used_types": handoff["used_types"],
@@ -56,7 +57,7 @@ def _augment(table, relation_attributes):
     return BinaryTable(table.rows, columns, values, table.row_entities, table.column_entities)
 
 
-def _diagnostics(table, concepts, relation_attributes, minimum_size):
+def _candidate_diagnostics(table, concepts, relation_attributes, minimum_size):
     by_id = {item["id"]: item for item in relation_attributes}
     original_columns = {name for name in table.columns}
     population = sorted(item["uri"] for item in table.row_entities)

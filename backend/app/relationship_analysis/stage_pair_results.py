@@ -1,4 +1,4 @@
-"""Project saved inference-stage facts into pair states and established pairs."""
+"""將已保存的推理階段事實投影為配對狀態與成立配對。"""
 from itertools import combinations_with_replacement
 
 from .catalog import RELATION_TYPES

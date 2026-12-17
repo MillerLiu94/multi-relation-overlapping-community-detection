@@ -1,9 +1,9 @@
-"""Validate formal E5 handoffs and build locatable input diagnostics."""
+"""檢核正式 E5 交接並建立可定位的輸入診斷。"""
 
 from itertools import combinations
 
 from .catalog import RELATION_TYPES
-from .rca_input import issue_affects_type
+from .rca_input import issue_affects_type, source_analysis_versions
 
 FORMAL_TYPES = tuple(RELATION_TYPES)
 COMPLETE_LABEL = "一輪縮放與候選選取已完成"
@@ -60,12 +60,9 @@ def normalize_handoff_export(export, dataset_id, version, analysis=None):
     if normalized.get("data_version") not in (None, version):
         raise ValueError("RCA 交接的資料版本與指定快照不一致。")
     if analysis is not None:
-        source = normalized.get("source_analysis")
-        source = source if isinstance(source, dict) else {}
+        actual_versions = source_analysis_versions(normalized)
         for field in ("rule_version", "strategy_version", "schema_version"):
-            actual = normalized.get(field)
-            if actual is None:
-                actual = source.get(field)
+            actual = actual_versions[field]
             expected = analysis.get(field)
             if actual is not None and expected is not None and actual != expected:
                 raise ValueError(f"RCA 交接的 {field} 與選定分析來源不一致。")
@@ -74,7 +71,7 @@ def normalize_handoff_export(export, dataset_id, version, analysis=None):
     return normalized
 
 
-def diagnostics(handoff, export):
+def input_diagnostics(handoff, export):
     binary = handoff["binary_relations"]
     people = sorted(set(binary["people"]))
     coverage = export.get("coverage") if isinstance(export.get("coverage"), dict) else {}

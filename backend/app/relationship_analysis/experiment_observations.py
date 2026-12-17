@@ -1,4 +1,4 @@
-"""Load versioned interaction observations and describe frequency input bases."""
+"""載入版本化互動觀察資料並描述頻率輸入依據。"""
 from .versioned_distance import load_experiment_observation
 
 

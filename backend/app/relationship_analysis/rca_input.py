@@ -35,12 +35,7 @@ def prepare_binary_rca_input(export, selected_types, *, include_partial_types=Fa
     coverage = export.get("coverage")
     coverage = coverage if isinstance(coverage, dict) else {}
     issues = export.get("issues")
-    source = export.get("source_analysis")
-    source = source if isinstance(source, dict) else {}
-    source_versions = {
-        key: export.get(key) if export.get(key) is not None else source.get(key)
-        for key in ("rule_version", "strategy_version", "schema_version")
-    }
+    source_versions = source_analysis_versions(export)
     return {
         "format_version": 1,
         "dataset_id": export["dataset_id"],
@@ -57,6 +52,15 @@ def prepare_binary_rca_input(export, selected_types, *, include_partial_types=Fa
             "symmetric": True,
             "absence_interpretation": {kind: absence[kind] for kind in selected},
         },
+    }
+
+
+def source_analysis_versions(export):
+    source = export.get("source_analysis")
+    source = source if isinstance(source, dict) else {}
+    return {
+        key: export.get(key) if export.get(key) is not None else source.get(key)
+        for key in ("rule_version", "strategy_version", "schema_version")
     }
 
 
@@ -77,14 +81,17 @@ def _absence_interpretation(export, kinds, require_explicit_absence=False):
         coverage = {}
     explicit = _explicit_absence(export)
     issues = export.get("issues")
-    issues = issues if isinstance(issues, list) else []
+    issues_known = isinstance(issues, list)
+    issues = issues if issues_known else []
     result = {}
     for kind in kinds:
         state = coverage.get(kind)
         value = explicit.get(kind, _MISSING) if explicit is not None else _MISSING
-        if state in ("not_generated", "unknown") or _affected(issues, kind):
+        if (state in ("not_generated", "unknown")
+                or (state is not None and state != "complete")
+                or not issues_known or _affected(issues, kind)):
             result[kind] = "unknown"
-        elif _is_zero(value) and state in (None, "complete"):
+        elif _is_zero(value) and state == "complete":
             result[kind] = 0
         elif (value is _MISSING and not require_explicit_absence
               and state == "complete"):
@@ -112,7 +119,9 @@ def _reason(export, kind, require_explicit_absence=False):
     if state is not None and state != "complete":
         return "舊版匯出缺少可確認的涵蓋狀態；未列配對維持未知。"
     issues = export.get("issues")
-    if isinstance(issues, list) and _affected(issues, kind):
+    if not isinstance(issues, list):
+        return "缺少可確認的資料問題判讀；未列配對維持未知。"
+    if _affected(issues, kind):
         return "資料問題可能影響此類型；未列配對維持未知。"
     explicit = _explicit_absence(export)
     value = explicit.get(kind, _MISSING) if explicit is not None else _MISSING

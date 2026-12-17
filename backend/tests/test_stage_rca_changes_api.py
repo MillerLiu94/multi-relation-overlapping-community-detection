@@ -1,4 +1,4 @@
-"""HTTP contracts for stage-by-stage RCA changes and pair interpretation transitions."""
+"""階段 RCA 差異與配對判讀轉換的 HTTP 契約。"""
 import json
 
 from fastapi.testclient import TestClient

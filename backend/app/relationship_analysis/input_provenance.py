@@ -1,10 +1,10 @@
-"""Locate RCA inputs and extract versioned pair inputs from inference stages."""
+"""定位 RCA 輸入並從推理階段擷取版本化配對輸入。"""
 import hashlib
 import json
 
 from ..ontology import inference_jobs
 from .catalog import RELATION_TYPES
-from .rca_input import issue_affects_type
+from .rca_input import issue_affects_type, source_analysis_versions
 from .stage_evidence import STAGES
 from .stage_pair_results import stage_pairs
 from .stage_weights import stage_weights
@@ -70,11 +70,12 @@ def resolve_stage_input(store, dataset_id, job_id, stage, data_version):
 
 
 def _source_analysis(export, provenance):
-    source = provenance if provenance is not None else export.get("source_analysis")
+    if isinstance(provenance, dict):
+        return provenance
+    source = export.get("source_analysis")
     if isinstance(source, dict):
         return source
-    return {key: export.get(key) for key in (
-        "rule_version", "strategy_version", "schema_version")}
+    return source_analysis_versions(export)
 
 
 def pair_version(export, provenance=None):

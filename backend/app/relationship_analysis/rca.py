@@ -7,7 +7,7 @@ from ..lattices.results import complete
 from ..validation.history import history
 from .input_provenance import resolve_stage_input, rca_provenance_fields
 from .rca_diagnostics import (
-    comparison_kind, diagnostics, normalize_handoff_export, round_status,
+    comparison_kind, input_diagnostics, normalize_handoff_export, round_status,
 )
 from .rca_input import prepare_binary_rca_input
 from .rca_scaling import scale_rca
@@ -67,7 +67,7 @@ def run_rca(store, dataset_id, selected_types, minimum_size, data_version=None,
         raise ValueError("人物形式脈絡、初始概念格與配對交接的人物 URI 不一致。")
 
     kind = comparison_kind(handoff["selected_types"])
-    info = diagnostics(handoff, export)
+    info = input_diagnostics(handoff, export)
     base = {
         "dataset_id": dataset_id, "data_version": version,
         "initial_lattice_id": initial_id,

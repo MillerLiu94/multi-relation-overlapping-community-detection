@@ -1,51 +1,21 @@
-"""HTTP contracts for formal E5 runs sourced from completed inference stages."""
+"""由已完成推理階段取得正式 E5 輸入的 HTTP 契約。"""
 import json
-from pathlib import Path
-from shutil import copyfile
 
 import pytest
-from fastapi.testclient import TestClient
 
 from app.http import routes
 from app.lattices.service import create as create_lattices
-from app.main import app
+from tests.formal_e5_helpers import (
+    AE_DATASET as DATASET, AE_EXPERIMENTS as EXPERIMENTS, AE_EX as EX,
+    create_e5_for_version as _create_e5, e5_payload as _payload,
+    setup_aecommunity,
+)
 from tests.test_inference_replay import wait_for_job
-
-FIXTURES = Path(__file__).parent / "fixtures"
-DATASET = "/api/datasets/aecommunity"
-EXPERIMENTS = DATASET + "/relationship-analysis/experiments"
-EX = "https://example.org/ae-community/"
 
 
 @pytest.fixture
 def study(monkeypatch, tmp_path):
-    for name in ("aecommunity.ttl", "aecommunity.json"):
-        copyfile(FIXTURES / name, tmp_path / name)
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    client = TestClient(app)
-    validation = client.post(DATASET + "/validations").json()
-    assert validation["passed"]
-    create_lattices(routes.store, "aecommunity")
-    return client, tmp_path, validation["version"]
-
-
-def _payload(version, **overrides):
-    payload = {
-        "data_version": version, "mode": "E5", "thresholds": [0.5],
-        "minimum_size": 3, "events": [], "start_date": "2026-01-01",
-        "end_date": "2026-01-31", "observation_coverage": "complete",
-    }
-    payload.update(overrides)
-    return payload
-
-
-def _create_e5(client, version, **overrides):
-    response = client.post(EXPERIMENTS, json=_payload(version, **overrides))
-    assert response.status_code == 201, response.text
-    record = response.json()
-    fetched = client.get(f"{EXPERIMENTS}/{record['id']}")
-    assert fetched.status_code == 200 and fetched.json() == record
-    return record
+    return setup_aecommunity(monkeypatch, tmp_path)
 
 
 def _completed_job(client, version):

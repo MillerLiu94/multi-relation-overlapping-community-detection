@@ -1,5 +1,7 @@
-"""Shared fixtures for formal E5 input validation API tests."""
+"""正式 E5 輸入檢核 API 測試共用的測試夾具。"""
 import json
+from pathlib import Path
+from shutil import copyfile
 
 from fastapi.testclient import TestClient
 from rdflib import Graph, Literal, RDF, URIRef
@@ -13,6 +15,10 @@ DATASET = "/api/datasets/study"
 EXPERIMENTS = DATASET + "/relationship-analysis/experiments"
 BASE = "https://example.org/rca-five/"
 FRIEND_OF = URIRef("http://purl.org/vocab/relationship/friendOf")
+FIXTURES = Path(__file__).parent / "fixtures"
+AE_DATASET = "/api/datasets/aecommunity"
+AE_EXPERIMENTS = AE_DATASET + "/relationship-analysis/experiments"
+AE_EX = "https://example.org/ae-community/"
 
 
 def people():
@@ -81,3 +87,23 @@ def create_e5(client, payload):
     assert fetched.status_code == 200, fetched.text
     assert fetched.json() == record
     return record
+
+
+def create_e5_for_version(client, version, **overrides):
+    response = client.post(AE_EXPERIMENTS, json=e5_payload(version, **overrides))
+    assert response.status_code == 201, response.text
+    record = response.json()
+    fetched = client.get(f"{AE_EXPERIMENTS}/{record['id']}")
+    assert fetched.status_code == 200 and fetched.json() == record
+    return record
+
+
+def setup_aecommunity(monkeypatch, tmp_path):
+    for name in ("aecommunity.ttl", "aecommunity.json"):
+        copyfile(FIXTURES / name, tmp_path / name)
+    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
+    client = TestClient(app)
+    validation = client.post(AE_DATASET + "/validations").json()
+    assert validation["passed"]
+    create_lattices(routes.store, "aecommunity")
+    return client, tmp_path, validation["version"]

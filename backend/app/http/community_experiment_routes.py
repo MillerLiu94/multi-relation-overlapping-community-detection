@@ -29,12 +29,8 @@ class ExperimentRequest(BaseModel):
     interaction_data_version: str | None = None
     analysis_export: dict | None = None
     handoff: dict | None = None
-    rca_input: dict | None = None
-    rca_handoff: dict | None = None
     inference_job_id: str | None = None
     source_stage: str | None = None
-    job_id: str | None = None
-    stage: str | None = None
 
 
 class EvaluationRequest(BaseModel):
@@ -49,19 +45,13 @@ def create(identifier: str, payload: ExperimentRequest):
     if any(left >= right for left, right in zip(values, values[1:])):
         raise HTTPException(status_code=422, detail="門檻必須由嚴到鬆嚴格遞增。")
     provided = [value for value in (
-        payload.handoff, payload.rca_handoff, payload.rca_input,
-        payload.analysis_export) if value is not None]
+        payload.handoff, payload.analysis_export) if value is not None]
     if len(provided) > 1:
         raise HTTPException(status_code=422, detail="請只提供一種 RCA 交接輸入。")
     handoff = provided[0] if provided else None
-    if (payload.inference_job_id is not None and payload.job_id is not None
-            and payload.inference_job_id != payload.job_id):
-        raise HTTPException(status_code=422, detail="推理工作識別碼不一致。")
-    if (payload.source_stage is not None and payload.stage is not None
-            and payload.source_stage != payload.stage):
-        raise HTTPException(status_code=422, detail="推理來源階段不一致。")
-    job_id = payload.inference_job_id if payload.inference_job_id is not None else payload.job_id
-    stage = payload.source_stage if payload.source_stage is not None else payload.stage
+    job_id, stage = payload.inference_job_id, payload.source_stage
+    if (job_id or stage) and payload.mode != "E5":
+        raise HTTPException(status_code=422, detail="推理來源只適用於 E5 執行。")
     if (job_id or stage) and handoff is not None:
         raise HTTPException(status_code=422, detail="推理來源與 RCA 交接輸入只能擇一提供。")
     try:
@@ -79,8 +69,7 @@ def create(identifier: str, payload: ExperimentRequest):
                                  payload.mode, payload.selected_types, payload.events,
                                  payload.start_date, payload.end_date,
                                  payload.observation_coverage,
-                                 payload.interaction_data_version,
-                                 inference_job_id=job_id, source_stage=stage)
+                                 payload.interaction_data_version)
     except FileNotFoundError as error:
         if str(error).startswith("interaction-v1-"):
             raise HTTPException(status_code=404,

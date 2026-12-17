@@ -1,4 +1,4 @@
-"""HTTP contracts for input-incomplete formal E5 records."""
+"""正式 E5 輸入不完整紀錄的 HTTP 契約。"""
 import json
 
 from rdflib import URIRef
@@ -139,3 +139,16 @@ def test_boolean_false_absence_is_not_treated_as_zero(monkeypatch, tmp_path):
     record = create_e5(client, e5_payload(version, analysis_export=analysis))
     rca = assert_incomplete(record, ["R4"])
     assert rca["insufficient_types"][0]["absence_interpretation"] == "unknown"
+
+
+def test_handoff_without_coverage_or_issue_record_is_incomplete(monkeypatch, tmp_path):
+    client, version = setup_study(monkeypatch, tmp_path, five_graph())
+    for field in ("coverage", "issues"):
+        analysis = client.get(
+            DATASET + "/relationship-analysis",
+            params={"data_version": version}).json()
+        analysis.pop(field)
+        record = create_e5(client, e5_payload(version, analysis_export=analysis))
+        rca = assert_incomplete(record, ["R1", "R2", "R3", "R4"])
+        assert all("未列配對維持未知" in entry["reason"]
+                   for entry in rca["insufficient_types"])

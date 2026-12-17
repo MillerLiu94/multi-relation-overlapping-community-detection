@@ -1,4 +1,4 @@
-"""HTTP contracts for complete, sparse, and supplementary formal E5 inputs."""
+"""正式 E5 完整、稀疏與部分類型輸入的 HTTP 契約。"""
 from copy import deepcopy
 
 from tests.formal_e5_helpers import (
