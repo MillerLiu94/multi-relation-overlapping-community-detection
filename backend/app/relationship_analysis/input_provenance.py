@@ -12,6 +12,15 @@ from .stage_weights import stage_weights
 PAIR_VERSION_PREFIX = "pairs-v1-"
 
 
+def inference_stage_provenance(dataset_id, job_id, job, stage):
+    return {
+        "job_id": job_id, "stage": stage, "status": "completed",
+        "dataset_id": dataset_id, "data_version": job["data_version"],
+        "schema_id": job.get("schema_id"), "schema_version": job.get("schema_version"),
+        "rule_version": job.get("rule_version"), "mode": job.get("mode"),
+    }
+
+
 def load_inference_stage_input(store, dataset_id, job_id, stage):
     if not isinstance(job_id, str) or not job_id or stage not in STAGES:
         raise ValueError("請提供完整的推理工作識別碼與來源階段（S0–S2）。")
@@ -31,12 +40,7 @@ def load_inference_stage_input(store, dataset_id, job_id, stage):
         and not any(issue_affects_type(issue, kind) for issue in issues) else "unknown"
         for kind in RELATION_TYPES
     }
-    provenance = {
-        "job_id": job_id, "stage": stage, "status": "completed",
-        "dataset_id": dataset_id, "data_version": job["data_version"],
-        "schema_id": job.get("schema_id"), "schema_version": job.get("schema_version"),
-        "rule_version": job.get("rule_version"), "mode": job.get("mode"),
-    }
+    provenance = inference_stage_provenance(dataset_id, job_id, job, stage)
     export = {
         "format_version": 1, "dataset_id": dataset_id, "data_version": job["data_version"],
         "coverage": coverage, "absence_interpretation": absence, "issues": issues,

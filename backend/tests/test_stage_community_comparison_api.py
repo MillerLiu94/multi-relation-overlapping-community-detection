@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.datasets.store import DatasetStore
 from app.http import routes
+from app.lattices.service import create as create_lattices
 from app.main import app
 from tests.test_inference_replay import wait_for_job
 
@@ -138,3 +139,51 @@ def test_sibling_variant_infers_r4_and_incomplete_coverage_stays_unknown(monkeyp
     assert all(row["type"] != "R4" for row in s0["rca"]["relation_attributes"])
     assert any(item["people"] == [EX + "A", EX + "D"] and item["type"] == "R4"
                for item in s0["missing"])
+    for stage in result["stages"]:
+        assert stage["rca"]["initial_lattice_id"] == result["initial_lattice_id"]
+        assert stage["rca"]["pair_version"] == stage["pair_version"]
+        assert stage["pair_input"]["coverage"]["R4"] == "unknown"
+        assert stage["rca"]["inference_source"]["stage"] == stage["stage"]
+    assert s1["rca"]["pair_version"] != s0["rca"]["pair_version"]
+
+
+def test_stage_comparison_pins_shared_lattice_and_each_pair_version(monkeypatch, tmp_path):
+    store = DatasetStore(tmp_path)
+    monkeypatch.setattr(routes, "store", store)
+    for name in ("aecommunity.ttl", "aecommunity.json"):
+        (tmp_path / name).write_bytes((FIXTURES / name).read_bytes())
+
+    with TestClient(app) as client:
+        validation = client.post(DATASET + "/aecommunity/validations").json()
+        pinned = create_lattices(routes.store, "aecommunity")
+        result = _completed_comparison(client, "aecommunity")
+        latest = client.get(DATASET + "/aecommunity/lattices").json()
+
+    assert validation["passed"]
+    assert result["initial_lattice_id"] == pinned["id"] == latest["id"]
+    assert result["initial_lattice"]["id"] == result["initial_lattice_id"]
+    assert result["initial_lattice"]["data_version"] == result["data_version"]
+    assert result["initial_lattice"]["concept_count"] == len(result["initial_concepts"])
+    assert result["initial_lattice_version"] == result["data_version"]
+    assert result["stages"][0]["person_context"] == result["initial_context"]
+    for stage in result["stages"]:
+        rca = stage["rca"]
+        assert stage["initial_lattice_id"] == result["initial_lattice_id"]
+        assert rca["initial_lattice_id"] == result["initial_lattice_id"]
+        assert rca["initial_lattice"] == result["initial_lattice"]
+        assert stage["initial_lattice_version"] == result["initial_lattice_version"]
+        assert rca["initial_lattice_version"] == result["initial_lattice_version"]
+        assert stage["pair_version"].startswith("pairs-v1-")
+        assert rca["pair_version"] == stage["pair_version"]
+        assert stage["pair_input"] == rca["pair_input"]
+        assert stage["pair_input"]["input_source"] == "inference_stage"
+        assert stage["inference_source"]["job_id"] == result["job_id"]
+        assert stage["inference_source"]["stage"] == stage["stage"]
+        assert rca["inference_source"] == stage["inference_source"]
+        assert stage["source_stage"] == stage["stage"] == rca["source_stage"]
+        assert {row["uri"] for row in stage["person_context"]["people"]} == set(result["people"])
+        assert stage["person_context"]["attributes"]
+        assert rca["relation_attributes"] and rca["scaled_concepts"]
+        assert "candidates" in rca and "excluded_concepts" in rca
+        assert "communities" in stage and "supporting_pairs" in rca["relation_attributes"][0]
+    assert len({stage["pair_version"] for stage in result["stages"]}) == 3

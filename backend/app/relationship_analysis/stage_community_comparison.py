@@ -2,10 +2,12 @@
 from rdflib import Graph
 
 from ..formal_contexts.tables import convert_dataset
-from ..lattices.service import build
+from ..lattices.results import complete
+from ..lattices.service import build, save as save_lattice
 from ..ontology import inference_jobs
 from .catalog import RELATION_TYPES
 from .distance import symmetric_distance_matrix
+from .input_provenance import inference_stage_provenance, rca_provenance_fields
 from .maximal_cliques import cluster_distances
 from .rca import scale_rca
 from .rca_input import prepare_binary_rca_input
@@ -24,6 +26,17 @@ def _context_rows(table):
         {"uri": row["uri"], "label": row["label"], "values": values}
         for row, values in zip(table.row_entities, table.values)
     ]}
+
+
+def _shared_lattice(store, dataset_id, version, raw):
+    saved = next((row for row in complete(store, dataset_id)
+                  if row["version"] == version), None)
+    if saved is None:
+        tables = convert_dataset(raw)
+        lattices = {name: build(tables[name])
+                    for name in ("people", "courses", "communities")}
+        saved = save_lattice(store, dataset_id, version, lattices)
+    return saved
 
 
 def stage_community_comparison(store, dataset_id, job_id, stages=None):
@@ -58,6 +71,14 @@ def stage_community_comparison(store, dataset_id, job_id, stages=None):
     base_table = tables["S0"]
     initial_context = _context_rows(base_table)
     initial_concepts = build(base_table)["concepts"]
+    saved_lattice = _shared_lattice(store, dataset_id, job["data_version"], raw)
+    if saved_lattice["lattices"]["people"]["concepts"] != initial_concepts:
+        raise ValueError("已保存的 S0 初始概念格與推理工作 S0 形式脈絡不一致。")
+    lattice_id = saved_lattice["id"]
+    lattice = {
+        "id": lattice_id, "data_version": saved_lattice["version"],
+        "concept_count": len(initial_concepts),
+    }
     stages_out = []
     for stage in ordered:
         summary = summaries[stage]
@@ -72,7 +93,12 @@ def stage_community_comparison(store, dataset_id, job_id, stages=None):
             "coverage": summary["coverage"], "issues": summary["issues"],
             "binary_relations": {"people": people, "pairs": pairs},
         }, SELECTED_TYPES, include_partial_types=True)
-        rca = scale_rca(base_table, initial_concepts, handoff, MINIMUM_SIZE)
+        provenance = inference_stage_provenance(dataset_id, job_id, job, stage)
+        reference = rca_provenance_fields(
+            lattice_id, initial_concepts, job["data_version"], handoff,
+            "inference_stage", provenance)
+        rca = {**scale_rca(base_table, initial_concepts, handoff, MINIMUM_SIZE),
+               "initial_lattice_id": lattice_id, **reference}
         stages_out.append({
             "stage": stage, "fact_state": "available", "coverage": summary["coverage"],
             "coverage_complete": all(value == "complete" for value in summary["coverage"].values()),
@@ -85,6 +111,7 @@ def stage_community_comparison(store, dataset_id, job_id, stages=None):
             "pair_results": rows, "missing": missing, "distance_matrix": matrix,
             "retained_edge_count": edges, "communities": communities,
             "overlapping_members": overlapping, "rca": rca,
+            "initial_lattice_id": lattice_id, **reference,
         })
     return {
         "format_version": 1, "dataset_id": dataset_id, "job_id": job_id,
@@ -97,5 +124,7 @@ def stage_community_comparison(store, dataset_id, job_id, stages=None):
         "weight_profile": EXAMPLE, "distance_mode": "reciprocal_sum_of_established_type_weights",
         "threshold": THRESHOLD, "minimum_size": MINIMUM_SIZE,
         "initial_context": initial_context, "initial_concepts": initial_concepts,
+        "initial_lattice_id": lattice_id, "initial_lattice": lattice,
+        "initial_lattice_version": job["data_version"],
         "stages": stages_out,
     }
