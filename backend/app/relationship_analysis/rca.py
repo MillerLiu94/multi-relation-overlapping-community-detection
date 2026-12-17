@@ -2,14 +2,14 @@
 import hashlib
 from rdflib import Graph
 
-from ..formal_contexts.tables import BinaryTable, convert_dataset
+from ..formal_contexts.tables import convert_dataset
 from ..lattices.results import complete
-from ..lattices.service import build
 from ..validation.history import history
 from .rca_diagnostics import (
     comparison_kind, diagnostics, normalize_handoff_export, round_status,
 )
 from .rca_input import prepare_binary_rca_input
+from .rca_scaling import scale_rca
 from .service import analyze
 
 
@@ -75,22 +75,6 @@ def run_rca(store, dataset_id, selected_types, minimum_size, data_version=None,
     }
 
 
-def scale_rca(table, initial_concepts, handoff, minimum_size):
-    relation_attributes = _relation_attributes(initial_concepts, handoff)
-    scaled_concepts = build(_augment(table, relation_attributes))["concepts"]
-    candidate_concepts = _candidates(
-        scaled_concepts, relation_attributes, len(table.row_entities), minimum_size)
-    return {
-        "used_types": handoff["used_types"],
-        "insufficient_types": handoff["insufficient_types"],
-        "binary_relations": handoff["binary_relations"],
-        "relation_attributes": relation_attributes,
-        "scaled_concepts": scaled_concepts,
-        "candidates": [item for item in candidate_concepts if item["eligible"]],
-        "excluded_concepts": [item for item in candidate_concepts if not item["eligible"]],
-    }
-
-
 def _initial_lattice(store, dataset_id, version, saved):
     if saved is not None:
         if not isinstance(saved, dict):
@@ -108,57 +92,3 @@ def _initial_lattice(store, dataset_id, version, saved):
     if initial is None:
         raise ValueError("目前資料版本尚無已完成的人物初始概念格。")
     return initial["id"], initial["lattices"]["people"]["concepts"]
-
-
-def _relation_attributes(concepts, handoff):
-    pairs = handoff["binary_relations"]["pairs"]
-    result = []
-    for concept in concepts:
-        extent = set(concept["objects"])
-        for kind in handoff["used_types"]:
-            directed = [direction for pair in pairs[kind]
-                        for direction in (pair, pair[::-1])]
-            supporting = [pair for pair in directed if pair[1] in extent]
-            result.append({
-                "id": f"rca:{concept['id']}:{kind}",
-                "initial_concept_id": concept["id"], "type": kind,
-                "objects": sorted({pair[0] for pair in supporting}),
-                "supporting_pairs": sorted({tuple(pair) for pair in supporting}),
-            })
-    for attribute in result:
-        attribute["supporting_pairs"] = [list(pair) for pair in attribute["supporting_pairs"]]
-    return result
-
-
-def _augment(table, relation_attributes):
-    people = [item["uri"] for item in table.row_entities]
-    values = [list(row) for row in table.values]
-    for row, person in zip(values, people):
-        row.extend(int(person in attribute["objects"]) for attribute in relation_attributes)
-    columns = table.columns + [item["id"] for item in relation_attributes]
-    return BinaryTable(table.rows, columns, values, table.row_entities, table.column_entities)
-
-
-def _candidates(concepts, relation_attributes, population_size, minimum_size):
-    by_id = {item["id"]: item for item in relation_attributes}
-    result = []
-    for concept in concepts:
-        sources = [by_id[item] for item in concept["attributes"] if item in by_id]
-        members = sorted(concept["objects"])
-        if not sources and len(members) != population_size:
-            continue
-        result.append({
-            "concept_id": concept["id"], "people": members,
-            "relation_attributes": [item["id"] for item in sources],
-            "initial_concepts": sorted({item["initial_concept_id"] for item in sources}),
-            "supporting_pairs": sorted({tuple(pair) for item in sources
-                                         for pair in item["supporting_pairs"]
-                                         if pair[0] in members}),
-            "eligible": len(members) >= minimum_size and len(members) < population_size,
-            "exclusion_reason": (
-                "covers_all_people" if len(members) == population_size else
-                "below_minimum_size" if len(members) < minimum_size else None),
-        })
-    for candidate in result:
-        candidate["supporting_pairs"] = [list(pair) for pair in candidate["supporting_pairs"]]
-    return result

@@ -59,9 +59,7 @@ def _save(store, dataset_id, baseline, parent_run_id, initial_basis=None, handof
         config["weight_version"], config["pair_interpretation"], initial_basis=initial_basis,
         rule_version=config.get("rule_version"), strategy_version=config.get("strategy_version"),
         handoff_export=handoff_export)
-    if initial_basis is not None and any(
-            rca[key] != initial_basis.get(key)
-            for key in ("relation_attributes", "scaled_concepts")):
+    if initial_basis is not None and not _compatible_rca(initial_basis, rca):
         raise ValueError("保存的 RCA 縮放或概念結果與目前實作不相容，無法重跑。")
     kind = rca.get("comparison_kind") or (
         "formal" if set(config["selected_types"]) == set(RELATION_TYPES) else "supplementary")
@@ -94,6 +92,22 @@ def _save(store, dataset_id, baseline, parent_run_id, initial_basis=None, handof
         "rca": rca, "e4_results": baseline["results"], "results": results,
     }
     return save_run(store, dataset_id, record)
+
+
+def _compatible_rca(saved, current):
+    if not isinstance(saved, dict):
+        return False
+    expected = saved.get("relation_attributes")
+    actual = current.get("relation_attributes")
+    if not isinstance(expected, list) or not isinstance(actual, list):
+        return False
+    if len(expected) != len(actual):
+        return False
+    for old, new in zip(expected, actual):
+        if (not isinstance(old, dict) or not isinstance(new, dict)
+                or any(old.get(field) != new.get(field) for field in old)):
+            return False
+    return current.get("scaled_concepts") == saved.get("scaled_concepts")
 
 
 def _candidate_result(e4, candidates, rca=None):
