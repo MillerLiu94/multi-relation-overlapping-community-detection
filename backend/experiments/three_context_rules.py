@@ -2,11 +2,8 @@
 from app.relationship_analysis.multi_context.candidates import (
     CANDIDATE_LABEL, CANDIDATE_RULE, FIXED_POINT_CANDIDATE_LABEL,
 )
-from app.relationship_analysis.multi_context.comparison_candidates import (
-    CANDIDATE_STATUS_LABELS,
-)
-from app.relationship_analysis.multi_context.round_comparison import (
-    COMPARABLE_LABEL,
+from app.relationship_analysis.multi_context.statuses import (
+    CANDIDATE_STATUS_LABELS, COMPARABLE_LABEL,
 )
 from app.relationship_analysis.multi_context.snapshot import SCALING_RULE
 

@@ -3,6 +3,9 @@ from three_context_rules import short
 from three_context_rounds_checks import (
     all_round_checks, columns_sig, has_extent, lattices_sig, names_tuple,
 )
+from three_context_case_specs import (
+    FIXED_POINT_CASE, LIMIT_FOUR_CASE, MEMBERSHIP_OFF_ROUNDS_CASE,
+)
 from three_context_comparison_report import comparison_acceptance_checks
 from three_context_rounds_evidence import (
     alias_pairs, candidate_member_pairs,
@@ -128,8 +131,8 @@ def rounds_acceptance_checks(cases, two_category_probe=None):
         len(probe) >= 5 and probe[4]["round"] == 5
         and columns_sig(probe[3]) == columns_sig(probe[4])
         and lattices_sig(probe[3]) == lattices_sig(probe[4]))
-    checks.update(_fixed_point_checks(cases["threeContextFixedPoint"]["result"]))
-    limit = cases["threeContextLimitFour"]["result"]
+    checks.update(_fixed_point_checks(cases[FIXED_POINT_CASE]["result"]))
+    limit = cases[LIMIT_FOUR_CASE]["result"]
     checks["limit_four_not_converged"] = (
         limit["status"] == "limit_reached"
         and limit["status_label"] == "未達固定點"
@@ -141,7 +144,7 @@ def rounds_acceptance_checks(cases, two_category_probe=None):
         and limit["candidates"] == []
         and limit["round1"]["candidates"] == []
         and limit["rounds"][3]["fixed_point_detected"] is False)
-    off = cases["threeContextMembershipOffRounds"]["result"]
+    off = cases[MEMBERSHIP_OFF_ROUNDS_CASE]["result"]
     checks["membership_off_no_qualified_candidates"] = (
         off["status"] == "fixed_point"
         and off["fixed_point_reached"] is True

@@ -1,11 +1,22 @@
 """組裝第 1 輪與固定點的概念格、候選及來源對照。"""
+from typing import NamedTuple
+
 from .candidates import FIXED_POINT_CANDIDATE_LABEL, ROUND1_CANDIDATE_LABEL
 from .comparison_candidates import (
-    NOT_COMPARABLE_LABEL, canonical_candidate, compare_round_candidates,
-    not_comparable_candidates,
+    compare_round_candidates, not_comparable_candidates,
+)
+from .statuses import (
+    COMPARABLE, COMPARABLE_LABEL, COMPLETE, FIXED_POINT, INPUT_INCOMPLETE,
+    NOT_COMPARABLE, NOT_COMPARABLE_LABEL,
 )
 
-COMPARABLE_LABEL = "可比較"
+
+class SideState(NamedTuple):
+    name: str
+    label: str
+    candidate_label: str
+    status: str
+    status_label: str
 
 
 def _basis(base):
@@ -32,12 +43,12 @@ def _sources(record):
     }
 
 
-def _side(name, label, round_number, status, status_label, record,
-          candidates, candidate_label):
+def _side(state, record, candidates):
     return {
-        "side": name, "label": label, "round": round_number,
-        "status": status, "status_label": status_label,
-        "candidate_label": candidate_label,
+        "side": state.name, "label": state.label,
+        "round": record["round"] if record else None,
+        "status": state.status, "status_label": state.status_label,
+        "candidate_label": state.candidate_label,
         "lattices": record["lattices"] if record else None,
         "input_lattice_versions": (
             record["input_lattice_versions"] if record else None),
@@ -50,23 +61,23 @@ def _side(name, label, round_number, status, status_label, record,
 def _round1_side(record):
     if record is None:
         return _side(
-            "round1", "第 1 輪", None, "input_incomplete", "輸入不完整",
-            None, [], ROUND1_CANDIDATE_LABEL)
+            SideState(
+                "round1", "第 1 輪", ROUND1_CANDIDATE_LABEL,
+                INPUT_INCOMPLETE, "輸入不完整"),
+            None, [])
     return _side(
-        "round1", "第 1 輪", record["round"], "complete", "已完成",
-        record, record["candidates"], ROUND1_CANDIDATE_LABEL)
+        SideState(
+            "round1", "第 1 輪", ROUND1_CANDIDATE_LABEL,
+            COMPLETE, "已完成"),
+        record, record["candidates"])
 
 
 def _fixed_side(record, fixed_point):
-    if record is None:
-        return _side(
-            "fixed_point", "固定點", None, fixed_point["status"],
-            fixed_point["status_label"], None, [],
-            FIXED_POINT_CANDIDATE_LABEL)
+    state = SideState(
+        "fixed_point", "固定點", FIXED_POINT_CANDIDATE_LABEL,
+        fixed_point["status"], fixed_point["status_label"])
     return _side(
-        "fixed_point", "固定點", fixed_point["round"], "fixed_point",
-        fixed_point["status_label"], record, fixed_point["candidates"],
-        FIXED_POINT_CANDIDATE_LABEL)
+        state, record, fixed_point["candidates"] if record else [])
 
 
 def _round_diagnostic(record, index):
@@ -105,7 +116,7 @@ def build_round_comparison(base, rounds, fixed_point, status):
     fixed_record = None
     if fixed_point.get("reached"):
         fixed_record = rounds[fixed_point["round"] - 1]
-    comparable = status == "fixed_point"
+    comparable = status == FIXED_POINT
     reason = None if comparable else fixed_point.get("reason")
     if comparable:
         candidates = compare_round_candidates(
@@ -117,7 +128,7 @@ def build_round_comparison(base, rounds, fixed_point, status):
         diagnostics = _diagnostics(rounds, fixed_point, reason)
     return {
         "format_version": 1,
-        "status": "comparable" if comparable else "not_comparable",
+        "status": COMPARABLE if comparable else NOT_COMPARABLE,
         "status_label": COMPARABLE_LABEL if comparable else NOT_COMPARABLE_LABEL,
         "comparable": comparable, "reason": reason,
         "basis": _basis(base),

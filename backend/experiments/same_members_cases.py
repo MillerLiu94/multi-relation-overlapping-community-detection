@@ -2,12 +2,13 @@
 import json
 
 from app.generation.vocabulary import FOAF
+from three_context_case_specs import SAME_MEMBERS_CASE
 from three_context_cases import (
     COMMUNITY_NAMES, COURSE_NAMES, ENROLLMENT_PAIRS, PEOPLE_NAMES,
     _forward_record, build_graph, build_handoff, community, person,
 )
 
-IDENTIFIER = "threeContextSameMembers"
+IDENTIFIER = SAME_MEMBERS_CASE
 MEMBERSHIP_PAIRS = (
     ("P", "X"), ("Q", "X"), ("R", "X"), ("R", "Y"),
     ("S", "Z"), ("T", "Z"),

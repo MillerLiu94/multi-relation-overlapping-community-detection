@@ -1,9 +1,8 @@
 """第 1 輪與固定點對照產物的共用基礎、兩側與狀態驗收檢查。"""
-from app.relationship_analysis.multi_context.comparison_candidates import (
-    CANDIDATE_STATUS_LABELS, NOT_COMPARABLE_LABEL,
-)
-from app.relationship_analysis.multi_context.round_comparison import (
-    COMPARABLE_LABEL,
+from app.relationship_analysis.multi_context.statuses import (
+    CANDIDATE_STATUS_LABELS, CHANGED, COMPARABLE, COMPARABLE_LABEL,
+    FIXED_POINT, FIXED_POINT_LABEL, LIMIT_LABEL, LIMIT_REACHED,
+    NOT_COMPARABLE, NOT_COMPARABLE_LABEL, UNCHANGED,
 )
 from three_context_comparison_cases import comparison_case_checks
 
@@ -40,18 +39,17 @@ def _side_checks(result, comparison):
         record = result["rounds"][result["fixed_point_round"] - 1]
         fixed_ok = (
             fixed["round"] == result["fixed_point_round"]
-            and fixed["status"] == "fixed_point"
+            and fixed["status"] == FIXED_POINT
             and fixed["status_label"]
-            == result["fixed_point"]["status_label"] == "已達固定點"
+            == result["fixed_point"]["status_label"] == FIXED_POINT_LABEL
             and fixed["candidate_label"] == "固定點候選"
             and fixed["lattices"] == result["fixed_point"]["lattices"]
             and fixed["candidates"] == result["fixed_point"]["candidates"]
             and _sources_match(record, fixed)
-            and comparison["status"] == "comparable"
+            and comparison["status"] == COMPARABLE
             and comparison["status_label"] == COMPARABLE_LABEL
             and comparison["comparable"] is True
-            and diff["status"] in CANDIDATE_STATUS_LABELS
-            and diff["status"] != "not_comparable"
+            and diff["status"] in (CHANGED, UNCHANGED)
             and diff["comparable"] is True
             and diff["status_label"]
             == CANDIDATE_STATUS_LABELS[diff["status"]]
@@ -60,16 +58,17 @@ def _side_checks(result, comparison):
         diagnostics = comparison.get("diagnostics") or {}
         rows = diagnostics.get("rounds") or []
         fixed_ok = (
-            fixed["status"] == result["status"]
+            result["status"] == LIMIT_REACHED
+            and fixed["status"] == result["status"]
             and fixed["status_label"]
-            == result["fixed_point"]["status_label"] == "未達固定點"
+            == result["fixed_point"]["status_label"] == LIMIT_LABEL
             and fixed["candidate_label"] == "固定點候選"
             and fixed["lattices"] is None and fixed["candidates"] == []
             and fixed["sources"] is None
-            and comparison["status"] == "not_comparable"
+            and comparison["status"] == NOT_COMPARABLE
             and comparison["status_label"] == NOT_COMPARABLE_LABEL
             and comparison["comparable"] is False
-            and diff["status"] == "not_comparable"
+            and diff["status"] == NOT_COMPARABLE
             and diff["status_label"] == NOT_COMPARABLE_LABEL
             and diff["added"] == diff["removed"] == diff["same_members"] == []
             and round1["candidates"] == result["round1"]["candidates"]

@@ -11,6 +11,7 @@ from app.relationship_analysis.multi_context import (
     build_snapshot, run_first_round, run_rounds,
 )
 from same_members_run import prepare_same_members
+from three_context_case_specs import ROUND_CASE_SPECS
 from three_context_cases import (
     SELECTION_FULL, SELECTION_NO_MEMBERSHIP, build_handoff, write_inputs,
 )
@@ -40,22 +41,6 @@ CASE_SPECS = (
     {"key": "threeContextMembershipOff", "label": "三類別案例（關閉社團成員兩方向）",
      "handoff_mode": "sparse", "selection": SELECTION_NO_MEMBERSHIP},
 )
-ROUND_CASE_SPECS = (
-    {"key": "twoCategoryConvergence", "label": "兩類別收斂案例（選課雙向）",
-     "kind": "two", "max_rounds": 4},
-    {"key": "threeContextFixedPoint", "label": "三類別收斂案例（輪數上限 5）",
-     "kind": "three", "max_rounds": 5, "selection": SELECTION_FULL},
-    {"key": "threeContextLimitFour", "label": "三類別案例（輪數上限 4，未達固定點）",
-     "kind": "three", "max_rounds": 4, "selection": SELECTION_FULL},
-    {"key": "threeContextMembershipOffRounds",
-     "label": "三類別案例（關閉社團成員兩方向，多輪）",
-     "kind": "three", "max_rounds": 5, "selection": SELECTION_NO_MEMBERSHIP},
-    {"key": "threeContextSameMembers",
-     "label": "三類別案例（成員相同但新增來源別名）",
-     "kind": "same_members", "max_rounds": 5, "selection": SELECTION_FULL},
-)
-
-
 def _load_snapshot(turtle, metadata, dataset_id, data_version, run_dir):
     source = inference_source(
         turtle, metadata, dataset_id, data_version, run_dir)

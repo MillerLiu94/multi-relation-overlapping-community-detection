@@ -3,9 +3,10 @@ from dataclasses import dataclass
 
 from .candidates import CANDIDATE_RULE, FIXED_POINT_CANDIDATE_LABEL
 from .round_comparison import build_round_comparison
-
-FIXED_POINT_LABEL = "已達固定點"
-LIMIT_LABEL = "未達固定點"
+from .statuses import (
+    FIXED_POINT, FIXED_POINT_LABEL, INPUT_INCOMPLETE, LIMIT_LABEL,
+    LIMIT_REACHED,
+)
 
 
 @dataclass
@@ -49,7 +50,7 @@ def fixed_point_payload(reached, stop_round, max_rounds, lattices,
                         new_aliases, info):
     if not reached:
         return {
-            "reached": False, "status": "limit_reached",
+            "reached": False, "status": LIMIT_REACHED,
             "status_label": LIMIT_LABEL, "round": None,
             "stop_round": stop_round, "max_rounds": max_rounds,
             "lattices": None, "new_aliases": [],
@@ -60,7 +61,7 @@ def fixed_point_payload(reached, stop_round, max_rounds, lattices,
             "reason": f"已達輪數上限 {max_rounds}，仍未達固定點。",
         }
     return {
-        "reached": True, "status": "fixed_point",
+        "reached": True, "status": FIXED_POINT,
         "status_label": FIXED_POINT_LABEL, "round": stop_round,
         "stop_round": stop_round, "max_rounds": max_rounds,
         "lattices": lattices, "new_aliases": new_aliases,
@@ -78,7 +79,7 @@ def result_payload(base, rounds, fixed_state, max_rounds):
     fixed_point = fixed_point_payload(
         reached, fixed_state.round if reached else len(rounds), max_rounds,
         fixed_state.lattices, fixed_state.new_aliases or [], fixed_state.info)
-    status = "fixed_point" if reached else "limit_reached"
+    status = FIXED_POINT if reached else LIMIT_REACHED
     return {
         **base,
         "status": status,
@@ -101,11 +102,11 @@ def result_payload(base, rounds, fixed_state, max_rounds):
 def incomplete_result(base, max_rounds, resolution):
     fixed = fixed_point_payload(False, 0, max_rounds, None, [], None)
     fixed.update({
-        "status": "input_incomplete", "status_label": "輸入不完整",
+        "status": INPUT_INCOMPLETE, "status_label": "輸入不完整",
         "reason": resolution["reason"],
     })
     return {
-        **base, "status": "input_incomplete", "status_label": "輸入不完整",
+        **base, "status": INPUT_INCOMPLETE, "status_label": "輸入不完整",
         "complete": False, "input_complete": False,
         "scaling_completed": False, "candidate_selection_completed": False,
         "rounds_executed": 0, "round1": None, "rounds": [],
@@ -113,5 +114,5 @@ def incomplete_result(base, max_rounds, resolution):
         "round1_candidates": [], "fixed_point": fixed,
         "fixed_point_reached": False, "fixed_point_round": None,
         "round_comparison": build_round_comparison(
-            base, [], fixed, "input_incomplete"),
+            base, [], fixed, INPUT_INCOMPLETE),
     }

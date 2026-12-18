@@ -22,13 +22,16 @@ def _alias_brief(alias, alias_id):
     return f"`{alias_id}`（{alias_brief(alias)}）"
 
 
+def _find_alias(alias_id, fixed_aliases, round1_aliases):
+    return fixed_aliases.get(alias_id) or round1_aliases.get(alias_id)
+
+
 def _alias_list(alias_ids, fixed_aliases, round1_aliases):
     if not alias_ids:
         return "無"
     return "、".join(
         _alias_brief(
-            fixed_aliases.get(alias_id) or round1_aliases.get(alias_id),
-            alias_id)
+            _find_alias(alias_id, fixed_aliases, round1_aliases), alias_id)
         for alias_id in alias_ids)
 
 
@@ -68,7 +71,7 @@ def _same_member_lines(entry, round1_aliases, fixed_aliases):
             entry["supporting_pairs_by_alias"].items()):
         if not change["changed"]:
             continue
-        alias = fixed_aliases.get(alias_id) or round1_aliases.get(alias_id)
+        alias = _find_alias(alias_id, fixed_aliases, round1_aliases)
         pair_lines.append(
             f"  - 支持配對變化（依別名）{_alias_brief(alias, alias_id)}："
             f"新增 {pair_text(change['added'])}；"
@@ -78,23 +81,6 @@ def _same_member_lines(entry, round1_aliases, fixed_aliases):
     else:
         lines.append("  - 支持配對變化（依別名）：無。")
     return lines
-
-
-def _comparison_status_lines(comparison):
-    diff = comparison["candidates"]
-    if comparison["comparable"]:
-        return [
-            f"- 對照狀態：{comparison['status_label']}"
-            f"（`{comparison['status']}`）；候選差異：{diff['status_label']}"
-            f"（`{diff['status']}`）；新增 {len(diff['added'])}、"
-            f"消失 {len(diff['removed'])}、"
-            f"成員相同 {len(diff['same_members'])}。"]
-    return [
-        f"- 對照狀態：{comparison['status_label']}"
-        f"（`{comparison['status']}`）；候選差異：{diff['status_label']}"
-        f"（`{diff['status']}`）；固定點一側："
-        f"{comparison['fixed_point']['status_label']}"
-        f"（`{comparison['fixed_point']['status']}`）。"]
 
 
 def _basis_lines(basis):
@@ -108,32 +94,6 @@ def _basis_lines(basis):
         f"配對版本（{len(basis['pair_versions'])} 筆）、候選規則 "
         f"`{basis['candidate_rule']}` 與最小群規模 "
         f"`{basis['minimum_size']}`。"]
-
-
-def _comparable_lines(comparison):
-    diff = comparison["candidates"]
-    round1 = comparison["round1"]
-    fixed = comparison["fixed_point"]
-    fixed_aliases = {
-        alias["alias_id"]: alias
-        for alias in (fixed["sources"] or {}).get("aliases", [])}
-    round1_aliases = {
-        alias["alias_id"]: alias
-        for alias in (round1["sources"] or {}).get("aliases", [])}
-    added = "；".join(
-        _candidate_text(candidate) for candidate in diff["added"]) or "無"
-    removed = "；".join(
-        _candidate_text(candidate) for candidate in diff["removed"]) or "無"
-    lines = [
-        f"- 新增候選：{added}。",
-        f"- 消失候選：{removed}。",
-    ]
-    if not diff["same_members"]:
-        lines.append("- 成員相同候選：無。")
-    for entry in diff["same_members"]:
-        lines.extend(_same_member_lines(
-            entry, round1_aliases, fixed_aliases))
-    return lines
 
 
 def _not_comparable_lines(comparison):
@@ -155,16 +115,55 @@ def _not_comparable_lines(comparison):
     ]
 
 
+def _candidate_section_lines(comparison):
+    diff = comparison["candidates"]
+    if not comparison["comparable"]:
+        status = (
+            f"- 對照狀態：{comparison['status_label']}"
+            f"（`{comparison['status']}`）；候選差異：{diff['status_label']}"
+            f"（`{diff['status']}`）；固定點一側："
+            f"{comparison['fixed_point']['status_label']}"
+            f"（`{comparison['fixed_point']['status']}`）。")
+        return [status, *_not_comparable_lines(comparison)]
+    status = (
+        f"- 對照狀態：{comparison['status_label']}"
+        f"（`{comparison['status']}`）；候選差異：{diff['status_label']}"
+        f"（`{diff['status']}`）；新增 {len(diff['added'])}、"
+        f"消失 {len(diff['removed'])}、"
+        f"成員相同 {len(diff['same_members'])}。")
+    round1 = comparison["round1"]
+    fixed = comparison["fixed_point"]
+    fixed_aliases = {
+        alias["alias_id"]: alias
+        for alias in (fixed["sources"] or {}).get("aliases", [])}
+    round1_aliases = {
+        alias["alias_id"]: alias
+        for alias in (round1["sources"] or {}).get("aliases", [])}
+    added = "；".join(
+        _candidate_text(candidate) for candidate in diff["added"]) or "無"
+    removed = "；".join(
+        _candidate_text(candidate) for candidate in diff["removed"]) or "無"
+    lines = [
+        status,
+        f"- 新增候選：{added}。",
+        f"- 消失候選：{removed}。",
+    ]
+    if not diff["same_members"]:
+        lines.append("- 成員相同候選：無。")
+    for entry in diff["same_members"]:
+        lines.extend(_same_member_lines(
+            entry, round1_aliases, fixed_aliases))
+    return lines
+
+
 def comparison_lines(result):
     comparison = result.get("round_comparison")
     if not comparison:
         return []
     round1 = comparison["round1"]
     fixed = comparison["fixed_point"]
-    lines = [
-        *_comparison_status_lines(comparison),
-        *_basis_lines(comparison["basis"]),
-    ]
+    section = _candidate_section_lines(comparison)
+    lines = [section[0], *_basis_lines(comparison["basis"])]
     if round1["lattices"]:
         lines.append(f"- 第 1 輪概念格：{_lattice_text(round1['lattices'])}。")
     else:
@@ -175,8 +174,5 @@ def comparison_lines(result):
             f"{_lattice_text(fixed['lattices'])}。")
     else:
         lines.append(f"- 固定點概念格：{fixed['status_label']}。")
-    if comparison["comparable"]:
-        lines.extend(_comparable_lines(comparison))
-    else:
-        lines.extend(_not_comparable_lines(comparison))
+    lines.extend(section[1:])
     return lines

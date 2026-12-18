@@ -1,4 +1,5 @@
 """多輪三類別與兩類別收斂案例的會議摘要段落。"""
+from three_context_case_specs import TWO_CATEGORY_CASE
 from three_context_comparison_summary import comparison_lines
 from three_context_rounds_evidence import (
     CATEGORY_LABELS, alias_brief, candidate_member_pairs,
@@ -131,7 +132,7 @@ def _outcome_lines(result, case_key, acceptance=None):
         ])
     check = (acceptance or {}).get("checks", {}).get(
         "two_category_fifth_probe_same_columns_and_lattices")
-    if case_key == "twoCategoryConvergence" and check is not None:
+    if case_key == TWO_CATEGORY_CASE and check is not None:
         lines.append(
             f"- 第 5 輪驗收探測：欄位與概念格與第 4 輪相同：{_flag(check)}。")
     return lines
@@ -152,9 +153,6 @@ def _case_lines(case_key, case, acceptance=None):
 
 
 def rounds_sections(result):
-    keys = ("twoCategoryConvergence", "threeContextFixedPoint",
-            "threeContextLimitFour", "threeContextMembershipOffRounds",
-            "threeContextSameMembers")
     lines = ["# 多輪同步縮放、固定點與輪數上限", ""]
     rules = result["rules"]
     lines.extend([
@@ -165,8 +163,7 @@ def rounds_sections(result):
         "",
     ])
     acceptance = result.get("acceptance")
-    for key in keys:
-        case = result["cases"].get(key)
-        if case is not None:
+    for key, case in result["cases"].items():
+        if case["result"].get("rounds"):
             lines.extend(_case_lines(key, case, acceptance))
     return lines

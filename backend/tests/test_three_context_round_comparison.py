@@ -113,15 +113,14 @@ def test_candidate_comparison_uses_uri_sets_and_reports_evidence_changes():
         "round1": {p: [[p, a]], q: [[q, a]]},
         "fixed_point": {
             p: [[p, a], [p, b]], q: [[q, a]], r: [[r, a]]},
-        "added": [[p, b], [r, a]], "removed": [], "changed": True,
+        "added": [[p, b], [r, a]], "removed": [],
+        "unchanged": [[p, a], [q, a]], "changed": True,
         "round1_present": True, "fixed_point_present": True,
     }
     assert pair_changes["alias-drop"]["removed"] == [[r, c]]
     assert pair_changes["alias-drop"]["changed"] is True
     assert pair_changes["alias-new"]["added"] == [[r, c]]
     assert pair_changes["alias-new"]["changed"] is True
-    assert entry["supporting_pairs"]["added"] == [[p, b], [r, a]]
-    assert entry["supporting_pairs"]["removed"] == []
     assert diff["counts"]["same_members_evidence_changed"] == 1
 
 
