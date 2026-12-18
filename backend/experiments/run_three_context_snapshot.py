@@ -140,11 +140,11 @@ def run(output_root=None, run_id=None):
                 spec["key"], spec["label"], IDENTIFIER, data_version,
                 three_inputs, spec["selection"], result, spec["max_rounds"])
 
-    two_round_five = run_rounds(
+    two_category_probe = run_rounds(
         two_snapshot, two_handoff, SELECTION_TWO_CATEGORY,
         minimum_size=MINIMUM_SIZE, max_rounds=5, stop_on_fixed_point=False)
     snapshot_acceptance = acceptance_checks(cases)
-    round_acceptance = rounds_acceptance_checks(cases, two_round_five)
+    round_acceptance = rounds_acceptance_checks(cases, two_category_probe)
     acceptance = {
         "checks": {**snapshot_acceptance["checks"],
                    **round_acceptance["checks"]},

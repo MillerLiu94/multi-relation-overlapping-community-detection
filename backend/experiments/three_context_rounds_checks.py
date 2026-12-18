@@ -1,4 +1,7 @@
 """多輪結果的共用欄位、概念格簽章與逐輪保存檢查。"""
+from app.relationship_analysis.multi_context.round_contexts import (
+    columns_signature, lattice_signature,
+)
 from three_context_rules import short
 
 
@@ -13,29 +16,13 @@ def has_extent(lattice, names):
 
 
 def columns_sig(record):
-    return {
-        category: sorted(
-            tuple(sorted(column["objects"]))
-            for column in context["relational_columns"])
-        for category, context in record["contexts"].items()
-    }
+    return columns_signature(record["contexts"], list(record["contexts"]))
 
 
 def lattices_sig(record):
     return {
-        category: sorted(
-            (names_tuple(concept["objects"]),
-             tuple(sorted(concept["attributes"])))
-            for concept in lattice["concepts"])
+        category: lattice_signature(lattice)
         for category, lattice in record["lattices"].items()
-    }
-
-
-def alias_pairs(alias):
-    return {
-        names_tuple([obj])[0]: sorted(
-            tuple(names_tuple(pair)) for pair in pairs)
-        for obj, pairs in alias["supporting_pairs_by_object"].items()
     }
 
 

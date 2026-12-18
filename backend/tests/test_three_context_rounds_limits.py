@@ -1,40 +1,10 @@
 """兩類別收斂、四輪上限、關閉社團與輸入不完整的多輪引擎驗收。"""
-import hashlib
-import sys
-from pathlib import Path
-
 import pytest
 
-EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
-if str(EXPERIMENTS) not in sys.path:
-    sys.path.insert(0, str(EXPERIMENTS))
-from three_context_cases import (
-    SELECTION_FULL, SELECTION_NO_MEMBERSHIP, build_graph, build_handoff,
+from .three_context_rounds_helpers import (
+    SELECTION_FULL, SELECTION_NO_MEMBERSHIP, SELECTION_TWO_CATEGORY,
+    build_handoff, run_first_round, run_rounds, three, two,
 )
-from two_category_cases import (
-    SELECTION_TWO_CATEGORY, build_two_category_graph,
-    build_two_category_handoff,
-)
-from app.relationship_analysis.multi_context import (
-    build_snapshot, run_first_round, run_rounds,
-)
-
-
-def _snapshot(graph, dataset_id):
-    data = graph.serialize(format="turtle").encode("utf-8")
-    return build_snapshot(graph, dataset_id, hashlib.sha256(data).hexdigest())
-
-
-@pytest.fixture(scope="module")
-def three():
-    snapshot = _snapshot(build_graph(), "threeContextRca")
-    return snapshot, build_handoff(snapshot["objects"], "sparse")
-
-
-@pytest.fixture(scope="module")
-def two():
-    snapshot = _snapshot(build_two_category_graph(), "twoCategoryRca")
-    return snapshot, build_two_category_handoff(snapshot["objects"])
 
 
 def test_two_category_converges_round_four_and_fifth_probe_is_stable(two):

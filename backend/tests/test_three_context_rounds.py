@@ -1,56 +1,8 @@
-"""三類別多輪同步縮放、固定點、輪數上限與兩類別收斂引擎驗收。"""
-import hashlib
-import sys
-from pathlib import Path
-
-import pytest
-
-EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
-if str(EXPERIMENTS) not in sys.path:
-    sys.path.insert(0, str(EXPERIMENTS))
-from three_context_cases import (
-    SELECTION_FULL, SELECTION_NO_MEMBERSHIP, build_graph, build_handoff,
+"""三類別多輪同步縮放、固定點、兩類別收斂與別名概念參照引擎驗收。"""
+from .three_context_rounds_helpers import (
+    SELECTION_FULL, columns_signature, has_extent, lattice_signature, names,
+    run_first_round, run_rounds, short, three, two,
 )
-from two_category_cases import (
-    SELECTION_TWO_CATEGORY, build_two_category_graph,
-    build_two_category_handoff,
-)
-from app.relationship_analysis.multi_context import (
-    build_snapshot, run_first_round, run_rounds,
-)
-from app.relationship_analysis.multi_context.round_contexts import (
-    columns_signature, lattice_signature,
-)
-
-
-def _short(uri):
-    return uri.rsplit("/", 1)[-1]
-
-
-def _names(uris):
-    return tuple(sorted(_short(uri) for uri in uris))
-
-
-def _snapshot(graph, dataset_id):
-    data = graph.serialize(format="turtle").encode("utf-8")
-    return build_snapshot(graph, dataset_id, hashlib.sha256(data).hexdigest())
-
-
-def _has_extent(lattice, names):
-    return any(_names(concept["objects"]) == tuple(sorted(names))
-               for concept in lattice["concepts"])
-
-
-@pytest.fixture(scope="module")
-def three():
-    snapshot = _snapshot(build_graph(), "threeContextRca")
-    return snapshot, build_handoff(snapshot["objects"], "sparse")
-
-
-@pytest.fixture(scope="module")
-def two():
-    snapshot = _snapshot(build_two_category_graph(), "twoCategoryRca")
-    return snapshot, build_two_category_handoff(snapshot["objects"])
 
 
 def test_three_context_converges_to_round_five_with_unique_pqr_candidate(three):
@@ -64,9 +16,9 @@ def test_three_context_converges_to_round_five_with_unique_pqr_candidate(three):
     assert result["round1"]["candidates"] == []
     assert result["round1"]["candidate_label"] == "一輪對照候選"
     rounds = result["rounds"]
-    assert _has_extent(rounds[1]["lattices"]["courses"], ("A", "B"))
-    assert _has_extent(rounds[2]["lattices"]["people"], ("P", "Q", "R"))
-    assert _has_extent(rounds[3]["lattices"]["communities"], ("X", "Y"))
+    assert has_extent(rounds[1]["lattices"]["courses"], ("A", "B"))
+    assert has_extent(rounds[2]["lattices"]["people"], ("P", "Q", "R"))
+    assert has_extent(rounds[3]["lattices"]["communities"], ("X", "Y"))
     assert rounds[3]["fixed_point_detected"] is False
     assert rounds[4]["fixed_point_detected"] is True
     stop = result["fixed_point"]
@@ -78,10 +30,10 @@ def test_three_context_converges_to_round_five_with_unique_pqr_candidate(three):
     new_alias = next(alias for alias in stop["new_aliases"]
                      if alias["relation_type"] == "membership"
                      and alias["direction"] == "forward"
-                     and _names(alias["target_extent"]) == ("X", "Y"))
-    assert _names(new_alias["objects"]) == ("P", "Q", "R")
+                     and names(alias["target_extent"]) == ("X", "Y"))
+    assert names(new_alias["objects"]) == ("P", "Q", "R")
     assert {
-        _short(obj): [tuple(sorted(_short(uri) for uri in pair)) for pair in pairs]
+        short(obj): [tuple(sorted(short(uri) for uri in pair)) for pair in pairs]
         for obj, pairs in new_alias["supporting_pairs_by_object"].items()
     } == {"P": [("P", "X")], "Q": [("Q", "X")], "R": [("R", "Y")]}
     assert stop["candidates"] == result["candidates"]
@@ -89,11 +41,11 @@ def test_three_context_converges_to_round_five_with_unique_pqr_candidate(three):
     candidate = stop["candidates"][0]
     assert candidate["candidate_label"] == "固定點候選"
     assert candidate["fixed_point_candidate"] is True
-    assert _names(candidate["extent"]) == ("P", "Q", "R")
+    assert names(candidate["extent"]) == ("P", "Q", "R")
     pairs = {
-        _short(obj): {tuple(sorted(_short(uri) for uri in pair))
-                      for per_object in candidate["supporting_pairs_by_alias"].values()
-                      for pair in per_object.get(obj, [])}
+        short(obj): {tuple(sorted(short(uri) for uri in pair))
+                     for per_object in candidate["supporting_pairs_by_alias"].values()
+                     for pair in per_object.get(obj, [])}
         for obj in candidate["extent"]
     }
     assert {("A", "P"), ("P", "X")} <= pairs["P"]
@@ -172,7 +124,7 @@ def test_alias_same_extent_changed_intent_keeps_each_round_target_concept(three)
     first = next(alias for alias in first_round["aliases"]
                  if alias["relation_type"] == "membership"
                  and alias["direction"] == "forward"
-                 and _names(alias["target_extent"]) == ("X",))
+                 and names(alias["target_extent"]) == ("X",))
     second = next(alias for alias in second_round["aliases"]
                   if alias["alias_id"] == first["alias_id"])
     assert first["target_extent"] == second["target_extent"]

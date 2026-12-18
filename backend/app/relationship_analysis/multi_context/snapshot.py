@@ -2,7 +2,7 @@
 from ...formal_contexts.tables import convert_dataset
 from ...lattices.service import build
 from .candidates import CANDIDATE_LABEL, CANDIDATE_RULE, select_candidates
-from .definitions import CATEGORIES, normalize_selection
+from .definitions import normalize_selection, present_categories
 from .handoff_resolve import resolve_handoffs
 from .scaling import scale_round
 from .versions import content_version, lattice_version
@@ -15,8 +15,8 @@ INCOMPLETE_LABEL = "輸入不完整"
 def build_snapshot(graph, dataset_id, data_version, inference_source=None,
                    initial_lattices=None, initial_lattice_id=None):
     tables = convert_dataset(graph)
-    categories = [category for category in CATEGORIES
-                  if tables[category].row_entities]
+    categories = present_categories(
+        {category for category in tables if tables[category].row_entities})
     if not categories:
         raise ValueError("找不到人物、課程或社團物件。")
     contexts = {category: tables[category].to_dict() for category in categories}
@@ -109,8 +109,7 @@ def run_first_round(snapshot, handoff, selection, minimum_size=3):
         "candidate_selection_completed": complete,
         "rounds_executed": 1 if complete else 0,
     }
-    categories = [category for category in CATEGORIES
-                  if category in snapshot["objects"]]
+    categories = present_categories(snapshot["objects"])
     if not complete:
         return {
             **result, "round1": None,

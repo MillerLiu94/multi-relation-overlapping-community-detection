@@ -1,8 +1,10 @@
 """三類別多輪收斂、別名歷程、固定點候選與輪數上限的驗收檢查。"""
 from three_context_rules import short
 from three_context_rounds_checks import (
-    alias_pairs, all_round_checks, columns_sig, has_extent, lattices_sig,
-    names_tuple,
+    all_round_checks, columns_sig, has_extent, lattices_sig, names_tuple,
+)
+from three_context_rounds_evidence import (
+    alias_pairs, candidate_member_pairs,
 )
 
 
@@ -85,17 +87,12 @@ def _fixed_point_checks(result):
         and candidate["candidate_label"] == "固定點候選"
         and candidate["fixed_point_candidate"] is True
         and names_tuple(candidate["people"]) == ("P", "Q", "R"))
-    pair_map = {}
-    if candidate:
-        for per_object in candidate["supporting_pairs_by_alias"].values():
-            for obj, pairs in per_object.items():
-                pair_map.setdefault(short(obj), set()).update(
-                    tuple(sorted(short(uri) for uri in pair))
-                    for pair in pairs)
+    pair_map = ({member: set(pairs) for member, pairs in
+                 candidate_member_pairs(candidate).items()} if candidate else {})
     required = {
-        "P": {("A", "P"), ("P", "X")},
-        "Q": {("B", "Q"), ("Q", "X")},
-        "R": {("B", "R"), ("R", "Y")},
+        "P": {("P", "A"), ("P", "X")},
+        "Q": {("Q", "B"), ("Q", "X")},
+        "R": {("R", "B"), ("R", "Y")},
     }
     checks["members_retrieve_course_and_club_support_pairs"] = all(
         required[member] <= pair_map.get(member, set()) for member in required)
@@ -111,7 +108,7 @@ def _fixed_point_checks(result):
     return checks
 
 
-def rounds_acceptance_checks(cases, two_round_probe=None):
+def rounds_acceptance_checks(cases, two_category_probe=None):
     checks = {}
     two = cases["twoCategoryConvergence"]["result"]
     rounds = two["rounds"]
@@ -125,7 +122,7 @@ def rounds_acceptance_checks(cases, two_round_probe=None):
         and bool(rounds[3]["new_aliases"])
         and all(alias["first_round"] == 4
                 for alias in rounds[3]["new_aliases"]))
-    probe = two_round_probe["rounds"] if two_round_probe else []
+    probe = two_category_probe["rounds"] if two_category_probe else []
     checks["two_category_fifth_probe_same_columns_and_lattices"] = (
         len(probe) >= 5 and probe[4]["round"] == 5
         and columns_sig(probe[3]) == columns_sig(probe[4])

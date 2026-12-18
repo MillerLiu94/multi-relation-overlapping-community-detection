@@ -3,7 +3,7 @@ from .candidates import (
     CANDIDATE_RULE, FIXED_POINT_CANDIDATE_LABEL, ROUND1_CANDIDATE_LABEL,
     select_candidates,
 )
-from .definitions import CATEGORIES, normalize_selection
+from .definitions import normalize_selection, present_categories
 from .handoff_resolve import resolve_handoffs
 from .round_columns import merge_columns, scale_aliases
 from .round_contexts import (
@@ -11,7 +11,8 @@ from .round_contexts import (
     lattice_signature,
 )
 from .round_results import (
-    candidate_fields, incomplete_result, readings_for_round, result_payload,
+    FixedPointState, candidate_fields, incomplete_result,
+    readings_for_round, result_payload,
 )
 from .snapshot import SCALING_RULE
 
@@ -97,8 +98,7 @@ def run_rounds(snapshot, handoff, selection, minimum_size=3, max_rounds=5,
         raise ValueError("輪數上限必須是正整數。")
     normalized = normalize_selection(selection)
     resolution = resolve_handoffs(handoff, snapshot["objects"], normalized)
-    categories = [category for category in CATEGORIES
-                  if category in snapshot["objects"]]
+    categories = present_categories(snapshot["objects"])
     base = _base_result(snapshot, resolution, minimum_size, max_rounds)
     if not resolution["complete"]:
         return incomplete_result(base, max_rounds, resolution)
@@ -107,7 +107,7 @@ def run_rounds(snapshot, handoff, selection, minimum_size=3, max_rounds=5,
     previous_columns = {category: [] for category in categories}
     accumulated = {}
     rounds = []
-    fixed = (None, None, None, None)
+    fixed_state = FixedPointState()
     for round_number in range(1, max_rounds + 1):
         active, record, lattices, current_columns, same_lattices = _build_round(
             snapshot, resolution["resolved"], previous_lattices,
@@ -148,15 +148,15 @@ def run_rounds(snapshot, handoff, selection, minimum_size=3, max_rounds=5,
                 "fixed_point_diagnostics": info["diagnostics"],
                 "fixed_point_candidate_label": info["candidate_label"],
             })
-            if fixed[0] is None:
-                fixed = (round_number, lattices, record["new_aliases"], info)
+            if fixed_state.round is None:
+                fixed_state.round = round_number
+                fixed_state.lattices = lattices
+                fixed_state.new_aliases = record["new_aliases"]
+                fixed_state.info = info
         rounds.append(record)
         previous_lattices = lattices
         previous_columns = current_columns
         accumulated = active
         if is_fixed and stop_on_fixed_point:
             break
-    reached = fixed[0] is not None
-    return result_payload(
-        base, rounds, fixed[0], fixed[1], fixed[2], fixed[3],
-        max_rounds, reached)
+    return result_payload(base, rounds, fixed_state, max_rounds)

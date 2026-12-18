@@ -1,8 +1,22 @@
 """多輪結果的固定點、停止判定與逐輪讀取參照。"""
-from .candidates import FIXED_POINT_CANDIDATE_LABEL, CANDIDATE_RULE
+from dataclasses import dataclass
+
+from .candidates import CANDIDATE_RULE, FIXED_POINT_CANDIDATE_LABEL
 
 FIXED_POINT_LABEL = "已達固定點"
 LIMIT_LABEL = "未達固定點"
+
+
+@dataclass
+class FixedPointState:
+    round: int | None = None
+    lattices: dict | None = None
+    new_aliases: list | None = None
+    info: dict | None = None
+
+    @property
+    def reached(self):
+        return self.round is not None
 
 
 def readings_for_round(read_ids, alias_index, round_number):
@@ -58,11 +72,11 @@ def fixed_point_payload(reached, stop_round, max_rounds, lattices,
     }
 
 
-def result_payload(base, rounds, fixed_round, fixed_lattices, fixed_new,
-                   fixed_info, max_rounds, reached):
+def result_payload(base, rounds, fixed_state, max_rounds):
+    reached = fixed_state.reached
     fixed_point = fixed_point_payload(
-        reached, fixed_round if reached else len(rounds), max_rounds,
-        fixed_lattices, fixed_new or [], fixed_info)
+        reached, fixed_state.round if reached else len(rounds), max_rounds,
+        fixed_state.lattices, fixed_state.new_aliases or [], fixed_state.info)
     return {
         **base,
         "status": "fixed_point" if reached else "limit_reached",
@@ -73,7 +87,7 @@ def result_payload(base, rounds, fixed_round, fixed_lattices, fixed_new,
         "round1": rounds[0], "rounds": rounds,
         "fixed_point": fixed_point,
         "fixed_point_reached": reached,
-        "fixed_point_round": fixed_round if reached else None,
+        "fixed_point_round": fixed_state.round if reached else None,
         "candidates": fixed_point["candidates"],
         "excluded_concepts": fixed_point["excluded_concepts"],
         "round1_candidates": rounds[0]["candidates"],

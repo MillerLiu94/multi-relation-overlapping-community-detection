@@ -1,4 +1,5 @@
 """多輪三類別與兩類別收斂案例的會議摘要段落。"""
+from three_context_rounds_evidence import candidate_member_pairs
 from three_context_rules import names, short
 
 CATEGORY_LABELS = {"people": "人物", "courses": "課程", "communities": "社團"}
@@ -92,14 +93,9 @@ def _support_detail(alias):
 
 
 def _member_pairs(candidate):
-    per_member = {}
-    for per_object in candidate["supporting_pairs_by_alias"].values():
-        for obj, pairs in per_object.items():
-            per_member.setdefault(short(obj), set()).update(
-                (short(pair[0]), short(pair[1])) for pair in pairs)
     return "；".join(
-        f"{member}：" + "、".join(f"{a}–{b}" for a, b in sorted(pairs))
-        for member, pairs in sorted(per_member.items()))
+        f"{member}：" + "、".join(f"{a}–{b}" for a, b in pairs)
+        for member, pairs in sorted(candidate_member_pairs(candidate).items()))
 
 
 def _candidate_name(row):

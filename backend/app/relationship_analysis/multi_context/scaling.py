@@ -1,12 +1,12 @@
 """從第 0 輪快照執行三類別同步關係縮放並合併關係欄。"""
 from ...formal_contexts.tables import BinaryTable
 from ...lattices.service import build
-from .definitions import CATEGORIES, alias_sort_key
+from .definitions import alias_sort_key, present_categories
 from .versions import content_hash, lattice_version
 
 
 def _raw_attributes(snapshot, resolved):
-    result = {category: [] for category in CATEGORIES}
+    result = {category: [] for category in present_categories(snapshot["objects"])}
     for relation in resolved:
         if not relation["complete"]:
             raise ValueError("仍有輸入不完整的關係方向，不得執行縮放。")
@@ -115,8 +115,7 @@ def _context_and_lattice(snapshot, category, relational_columns):
 def scale_round(snapshot, resolved):
     raw = _raw_attributes(snapshot, resolved)
     contexts, lattices, aliases = {}, {}, []
-    categories = [category for category in CATEGORIES
-                  if category in snapshot["objects"]]
+    categories = present_categories(snapshot["objects"])
     for category in categories:
         objects = snapshot["objects"][category]
         original_columns = snapshot["contexts"][category]["columns"]

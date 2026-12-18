@@ -4,6 +4,11 @@ from ..catalog import RELATION_TYPES
 
 CATEGORIES = ("people", "courses", "communities")
 CATEGORY_LABELS = {"people": "人物", "courses": "課程", "communities": "社團"}
+
+
+def present_categories(available):
+    """依固定順序回傳 available 內存在的類別。"""
+    return [category for category in CATEGORIES if category in available]
 CROSS_RELATION_ORDER = ("enrollment", "teaching", "membership")
 PERSON_RELATION_ORDER = tuple(RELATION_TYPES)
 DIRECTION_ORDER = {"forward": 0, "reverse": 1, "both": 0}

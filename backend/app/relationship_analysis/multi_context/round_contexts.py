@@ -39,10 +39,9 @@ def build_round_lattice(snapshot, category, context, input_lattice, round_number
 
 
 def lattice_signature(lattice):
-    concepts = lattice["concepts"] if isinstance(lattice, dict) else lattice
     return sorted(
         (tuple(sorted(concept["objects"])), tuple(sorted(concept["attributes"])))
-        for concept in concepts)
+        for concept in lattice["concepts"])
 
 
 def columns_signature(contexts, categories):
