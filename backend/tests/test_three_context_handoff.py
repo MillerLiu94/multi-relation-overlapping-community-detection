@@ -10,7 +10,7 @@ EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
 if str(EXPERIMENTS) not in sys.path:
     sys.path.insert(0, str(EXPERIMENTS))
 from three_context_cases import (
-    SELECTION_FULL, build_graph, build_handoff,
+    SELECTION_FULL, build_graph, build_handoff, community, person,
 )
 from app.relationship_analysis.multi_context import build_snapshot, run_first_round
 
@@ -136,3 +136,16 @@ def test_missing_selected_direction_handoff_is_incomplete(snapshot):
     assert result["status"] == "input_incomplete"
     assert result["diagnostics"]["affected_directions"] == ["teaching:forward"]
     assert "缺少" in result["diagnostics"]["insufficient_directions"][0]["reason"]
+
+
+def test_explicit_zero_stays_confirmed_when_issue_affects_direction(snapshot):
+    handoff = build_handoff(snapshot["objects"], "sparse")
+    record = handoff["relations"]["membership"]["forward"]
+    explicit_zero = [str(person("P")), str(community("Y"))]
+    unlisted = [str(person("P")), str(community("Z"))]
+    record["pairs"].append(explicit_zero + [0])
+    record["issues"] = [{"code": "partial", "affects": ["membership"]}]
+    result = run_first_round(snapshot, handoff, {"membership": ["forward"]})
+    item = result["diagnostics"]["insufficient_directions"][0]
+    assert explicit_zero not in item["unknown_pairs"]
+    assert unlisted in item["unknown_pairs"]

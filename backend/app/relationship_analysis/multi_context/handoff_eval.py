@@ -50,10 +50,12 @@ def _unknown_pairs(descriptor, source, target, statuses,
         status = statuses.get(key if key is not None else (first, second))
         if status == 1:
             continue
+        explicit_zero = status == 0
+        if explicit_zero:
+            continue
         if affecting:
             pairs.append([first, second])
             continue
-        explicit_zero = status == 0
         in_sparse_scope = (
             coverage_raw == "complete" and absence_zero
             and declared_source is not None and declared_target is not None

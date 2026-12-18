@@ -2,6 +2,7 @@
 import hashlib
 import json
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,9 @@ EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
 if str(EXPERIMENTS) not in sys.path:
     sys.path.insert(0, str(EXPERIMENTS))
 import run_three_context_snapshot as script
+from three_context_cases import SELECTION_FULL, build_graph, build_handoff
+from three_context_summary import meeting_summary
+from app.relationship_analysis.multi_context import build_snapshot, run_first_round
 
 
 @pytest.fixture(scope="module")
@@ -80,6 +84,35 @@ def test_run_saves_inputs_settings_result_summary_and_manifest(saved_run):
     for text in ("三類別", "第 1 輪", "P／Q", "一輪對照候選", "輸入不完整",
                  "稀疏交接", "完整判讀", "membership"):
         assert text in summary
+
+
+def test_saved_provenance_identifies_snapshot_and_metadata(saved_run):
+    _, info = saved_run
+    cases = info["result"]["cases"]
+    for case in cases.values():
+        source = case["result"]["inference_source"]
+        assert source["rdf_snapshot"]["sha256"] == case["data_version"]
+        assert source["dataset_metadata"]["sha256"] == case["inputs"]["metadata"]["sha256"]
+        assert source["dataset_metadata"]["generator_version"] == "1.6.0"
+        assert source["dataset_metadata"]["generation_status"] == {
+            "friends": "not_generated", "blood": "not_generated"}
+
+
+def test_summary_reports_actual_nonempty_candidates(saved_run):
+    _, info = saved_run
+    result = deepcopy(info["result"])
+    graph = build_graph()
+    data = graph.serialize(format="turtle").encode("utf-8")
+    snapshot = build_snapshot(
+        graph, "threeContextRca", hashlib.sha256(data).hexdigest())
+    round_result = run_first_round(
+        snapshot, build_handoff(snapshot["objects"], "sparse"),
+        SELECTION_FULL, minimum_size=2)
+    result["cases"]["threeContextSparse"]["result"] = round_result
+    result["cases"]["threeContextSparse"]["minimum_size"] = 2
+    summary = meeting_summary(result)
+    assert "- 第 1 輪候選：P／Q（一輪對照候選 1 個）" in summary
+    assert "第 1 輪候選：空" not in summary
 
 
 def test_each_execution_writes_an_independent_run_directory(tmp_path):

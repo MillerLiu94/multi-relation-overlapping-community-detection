@@ -100,10 +100,20 @@ def run(output_root=None, run_id=None):
     inputs_dir.mkdir(parents=True, exist_ok=False)
     turtle, metadata = write_inputs(inputs_dir, IDENTIFIER)
     data_version = hashlib.sha256(turtle.read_bytes()).hexdigest()
+    metadata_sha256 = hashlib.sha256(metadata.read_bytes()).hexdigest()
+    dataset_metadata = json.loads(metadata.read_text(encoding="utf-8"))
     graph = Graph().parse(data=turtle.read_bytes(), format="turtle")
     inference_source = {
         "input_source": "fixed_rdf_snapshot", "dataset_id": IDENTIFIER,
         "data_version": data_version,
+        "rdf_snapshot": {
+            "path": f"inputs/{turtle.name}", "sha256": data_version,
+        },
+        "dataset_metadata": {
+            "path": f"inputs/{metadata.name}", "sha256": metadata_sha256,
+            "generator_version": dataset_metadata.get("generator_version"),
+            "generation_status": dataset_metadata.get("generation_status"),
+        },
         "source_analysis": {
             "rule_version": None, "strategy_version": None, "schema_version": None,
         },

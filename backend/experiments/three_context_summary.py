@@ -77,10 +77,15 @@ def _sparse_lines(case):
         lines.append(
             f"- 合併欄位 `{all_column['column_id']}` 保留 {len(all_column['aliases'])} "
             f"個來源別名：{aliases}。")
+    candidates = result["candidates"]
+    candidate_text = ("空" if not candidates else
+                      "；".join(names(row["extent"]) for row in candidates))
     excluded = "；".join(
         f"{names(row['extent'])}（{EXCLUSION_LABELS.get(row['exclusion_reason'], row['exclusion_reason'])}）"
         for row in result["round1"]["excluded_concepts"])
-    lines.append(f"- 第 1 輪候選：空（一輪對照候選 0 個）；排除診斷：{excluded}。")
+    lines.append(
+        f"- 第 1 輪候選：{candidate_text}（一輪對照候選 {len(candidates)} 個）；"
+        f"排除診斷：{excluded}。")
     return lines
 
 

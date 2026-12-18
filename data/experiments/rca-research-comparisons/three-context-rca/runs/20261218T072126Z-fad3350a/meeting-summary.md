@@ -2,7 +2,7 @@
 
 重跑：`python backend/experiments/run_three_context_snapshot.py`
 
-執行識別：`20261218T070206Z-3927578b`；建立時間：`2026-12-18T07:02:06.301589+00:00`；整體驗收：通過。
+執行識別：`20261218T072126Z-fad3350a`；建立時間：`2026-12-18T07:21:26.100084+00:00`；整體驗收：通過。
 
 完整設定見 [settings.json](settings.json)，可機讀結果見 [result.json](result.json)，執行清單見 [manifest.json](manifest.json)。
 
