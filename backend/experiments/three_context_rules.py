@@ -1,0 +1,36 @@
+"""三類別第 1 輪對照共用的名稱與規則描述。"""
+from app.relationship_analysis.multi_context.candidates import (
+    CANDIDATE_LABEL, CANDIDATE_RULE,
+)
+from app.relationship_analysis.multi_context.snapshot import SCALING_RULE
+
+
+def short(uri):
+    return uri.rsplit("/", 1)[-1]
+
+
+def names(uris):
+    return "／".join(short(uri) for uri in uris) if uris else "（空）"
+
+
+def comparison_rules():
+    return {
+        "mode": "three_context_rca_round1",
+        "categories": ["people", "courses", "communities"],
+        "cross_directions": {
+            "enrollment": {"forward": "人物→課程", "reverse": "課程→人物"},
+            "teaching": {"forward": "人物→課程", "reverse": "課程→人物"},
+            "membership": {"forward": "人物→社團", "reverse": "社團→人物"},
+        },
+        "person_relations": ["R1", "R2", "R3", "R4"],
+        "person_direction": "對稱配對展開雙向",
+        "scaling": "三類別都讀取第 0 輪概念格快照，同步縮放並各重算一次概念格",
+        "aliases": "同類別符合物件完全相同的關係欄合併；別名以關係類型方向、目標類別與目標外延識別",
+        "scaling_rule": SCALING_RULE,
+        "candidate_rule": CANDIDATE_RULE,
+        "candidate_label": CANDIDATE_LABEL,
+        "candidate_condition": "內涵至少含一個關係屬性、extent 達最小群規模且小於全體人物",
+        "handoff": "完整判讀交接與稀疏交接皆須完整涵蓋物件兩端；稀疏交接明定未列配對為 0；"
+                   "反向僅在同版本同範圍直接轉置時沿用涵蓋判定；"
+                   "任一選用方向仍有未知配對時輸出「輸入不完整」並停止候選產生",
+    }

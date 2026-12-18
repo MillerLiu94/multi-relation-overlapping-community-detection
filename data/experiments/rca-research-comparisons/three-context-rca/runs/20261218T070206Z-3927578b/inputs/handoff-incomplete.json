@@ -1,0 +1,145 @@
+{
+  "dataset_id": "threeContextRca",
+  "relations": {
+    "enrollment": {
+      "version": "pairs-v1-e3b29262b4722fab",
+      "forward": {
+        "version": "pairs-v1-e3b29262b4722fab",
+        "source_category": "people",
+        "target_category": "courses",
+        "source_scope": [
+          "https://example.org/rca-three/person/P",
+          "https://example.org/rca-three/person/Q",
+          "https://example.org/rca-three/person/R",
+          "https://example.org/rca-three/person/S",
+          "https://example.org/rca-three/person/T"
+        ],
+        "target_scope": [
+          "https://example.org/rca-three/course/A",
+          "https://example.org/rca-three/course/B",
+          "https://example.org/rca-three/course/C"
+        ],
+        "coverage": "complete",
+        "absence_interpretation": 0,
+        "issues": [],
+        "pairs": [
+          [
+            "https://example.org/rca-three/person/P",
+            "https://example.org/rca-three/course/A"
+          ],
+          [
+            "https://example.org/rca-three/person/Q",
+            "https://example.org/rca-three/course/B"
+          ],
+          [
+            "https://example.org/rca-three/person/R",
+            "https://example.org/rca-three/course/B"
+          ],
+          [
+            "https://example.org/rca-three/person/S",
+            "https://example.org/rca-three/course/C"
+          ],
+          [
+            "https://example.org/rca-three/person/T",
+            "https://example.org/rca-three/course/C"
+          ]
+        ]
+      }
+    },
+    "teaching": {
+      "version": "pairs-v1-6dc6ad7e9fed9b6a",
+      "forward": {
+        "version": "pairs-v1-6dc6ad7e9fed9b6a",
+        "source_category": "people",
+        "target_category": "courses",
+        "source_scope": [
+          "https://example.org/rca-three/person/P",
+          "https://example.org/rca-three/person/Q",
+          "https://example.org/rca-three/person/R",
+          "https://example.org/rca-three/person/S",
+          "https://example.org/rca-three/person/T"
+        ],
+        "target_scope": [
+          "https://example.org/rca-three/course/A",
+          "https://example.org/rca-three/course/B",
+          "https://example.org/rca-three/course/C"
+        ],
+        "coverage": "complete",
+        "absence_interpretation": 0,
+        "issues": [],
+        "pairs": []
+      }
+    },
+    "membership": {
+      "version": "pairs-v1-05e972a7da44d3d2",
+      "forward": {
+        "version": "pairs-v1-05e972a7da44d3d2",
+        "source_category": "people",
+        "target_category": "communities",
+        "source_scope": [
+          "https://example.org/rca-three/person/P",
+          "https://example.org/rca-three/person/Q",
+          "https://example.org/rca-three/person/R",
+          "https://example.org/rca-three/person/S",
+          "https://example.org/rca-three/person/T"
+        ],
+        "target_scope": [
+          "https://example.org/rca-three/community/X",
+          "https://example.org/rca-three/community/Y",
+          "https://example.org/rca-three/community/Z"
+        ],
+        "coverage": "complete",
+        "absence_interpretation": 0,
+        "issues": [],
+        "pairs": [
+          [
+            "https://example.org/rca-three/person/P",
+            "https://example.org/rca-three/community/X"
+          ],
+          [
+            "https://example.org/rca-three/person/Q",
+            "https://example.org/rca-three/community/X"
+          ],
+          [
+            "https://example.org/rca-three/person/R",
+            "https://example.org/rca-three/community/Y"
+          ],
+          [
+            "https://example.org/rca-three/person/S",
+            "https://example.org/rca-three/community/Z"
+          ],
+          [
+            "https://example.org/rca-three/person/T",
+            "https://example.org/rca-three/community/Z"
+          ]
+        ]
+      },
+      "reverse": {
+        "version": "pairs-v1-1ff90aa6530e53c3",
+        "source_category": "communities",
+        "target_category": "people",
+        "source_scope": [
+          "https://example.org/rca-three/community/X",
+          "https://example.org/rca-three/community/Y",
+          "https://example.org/rca-three/community/Z"
+        ],
+        "target_scope": [
+          "https://example.org/rca-three/person/P",
+          "https://example.org/rca-three/person/Q",
+          "https://example.org/rca-three/person/R",
+          "https://example.org/rca-three/person/S",
+          "https://example.org/rca-three/person/T"
+        ],
+        "coverage": "unknown",
+        "absence_interpretation": "unknown",
+        "issues": [],
+        "pairs": [
+          [
+            "https://example.org/rca-three/community/X",
+            "https://example.org/rca-three/person/P"
+          ]
+        ]
+      }
+    }
+  }
+}

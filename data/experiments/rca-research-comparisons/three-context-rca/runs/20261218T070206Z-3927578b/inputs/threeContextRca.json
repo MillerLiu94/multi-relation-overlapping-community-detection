@@ -1,0 +1,71 @@
+{
+  "id": "threeContextRca",
+  "generator_version": "1.6.0",
+  "generation_status": {
+    "friends": "not_generated",
+    "blood": "not_generated"
+  },
+  "synthetic_case": {
+    "people": [
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T"
+    ],
+    "courses": [
+      "A",
+      "B",
+      "C"
+    ],
+    "communities": [
+      "X",
+      "Y",
+      "Z"
+    ],
+    "enrollment": [
+      [
+        "P",
+        "A"
+      ],
+      [
+        "Q",
+        "B"
+      ],
+      [
+        "R",
+        "B"
+      ],
+      [
+        "S",
+        "C"
+      ],
+      [
+        "T",
+        "C"
+      ]
+    ],
+    "membership": [
+      [
+        "P",
+        "X"
+      ],
+      [
+        "Q",
+        "X"
+      ],
+      [
+        "R",
+        "Y"
+      ],
+      [
+        "S",
+        "Z"
+      ],
+      [
+        "T",
+        "Z"
+      ]
+    ]
+  }
+}
