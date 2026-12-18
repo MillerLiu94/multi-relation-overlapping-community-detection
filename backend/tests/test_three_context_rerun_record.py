@@ -87,6 +87,12 @@ def test_rerun_record_recomputes_from_round_zero_and_links_original(
     case = result_doc["cases"]["threeContextLimitFour"]
     result = case["result"]
     assert new_dir != run_dir and new_dir.name == "rerun-five"
+    checks = result_doc["acceptance"]["checks"]
+    assert result_doc["acceptance"]["passed"] is True
+    assert checks["new_record_outcome_matches_limit_or_fixed_point"] is True
+    assert (
+        "new_record_reaches_expected_fixed_point_with_unique_candidates"
+        not in checks)
     for field in ("dataset_id", "data_version", "objects", "formal_contexts",
                   "initial_lattices", "initial_lattice_id", "inference_source",
                   "selected_directions", "pair_versions", "diagnostics",
@@ -139,3 +145,41 @@ def test_rerun_record_validates_new_limit(source_run, tmp_path):
         rerun_script.rerun_record(
             run_dir, "threeContextLimitFour", 4,
             output_root=tmp_path, run_id="not-higher")
+
+
+def test_generic_rerun_accepts_other_still_limit_reached_records(
+        source_run, tmp_path):
+    from app.relationship_analysis.multi_context import run_rounds
+    from three_context_run_support import settings_case, write_json
+    run_dir, _, source_doc = source_run
+    basis = record.extract_record_basis(run_dir, "threeContextLimitFour")
+    snapshot = {
+        "dataset_id": basis["dataset_id"], "data_version": basis["data_version"],
+        "inference_source": basis["inference_source"],
+        "objects": basis["objects"], "contexts": basis["formal_contexts"],
+        "initial_lattices": basis["initial_lattices"],
+        "initial_lattice_id": basis["initial_lattice_id"],
+    }
+    lower = run_rounds(
+        snapshot, record.load_handoff(basis, run_dir), basis["selection"],
+        minimum_size=basis["minimum_size"], max_rounds=3)
+    case = {**source_doc["cases"]["threeContextLimitFour"],
+            "max_rounds": 3, "result": lower}
+    lower_dir = tmp_path / "lower-source"
+    shutil.copytree(run_dir, lower_dir)
+    write_json(lower_dir / "result.json", {
+        **source_doc, "cases": {"threeContextLimitFour": case}})
+    settings = _read(run_dir / "settings.json")
+    settings["cases"]["threeContextLimitFour"] = settings_case(case)
+    write_json(lower_dir / "settings.json", settings)
+    info = rerun_script.rerun_record(
+        lower_dir, "threeContextLimitFour", 4,
+        output_root=tmp_path, run_id="rerun-still-limit")
+    result = info["result"]["cases"]["threeContextLimitFour"]["result"]
+    assert result["status"] == "limit_reached"
+    assert result["max_rounds"] == 4 and len(result["rounds"]) == 4
+    checks = info["result"]["acceptance"]["checks"]
+    assert checks["new_record_outcome_matches_limit_or_fixed_point"] is True
+    assert (
+        "new_record_reaches_expected_fixed_point_with_unique_candidates"
+        not in checks)

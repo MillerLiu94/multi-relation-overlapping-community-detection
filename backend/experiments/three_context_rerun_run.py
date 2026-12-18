@@ -95,7 +95,8 @@ def _manifest_payload(run_id, created_at, reference, result):
 
 
 def rerun_record(source_run_dir, case_key, max_rounds, output_root=None,
-                 run_id=None):
+                 run_id=None, *, expected_fixed_point_round=None,
+                 expected_candidate_names=None):
     source_dir = Path(source_run_dir)
     basis = extract_record_basis(source_dir, case_key)
     if type(max_rounds) is not int or max_rounds <= basis["max_rounds"]:
@@ -118,7 +119,9 @@ def rerun_record(source_run_dir, case_key, max_rounds, output_root=None,
         for kind in ("turtle", "metadata", "handoff")}
     case = _case_payload(basis, max_rounds, case_inputs, result)
     checks = rerun_acceptance_checks(
-        case, basis, reference, source_dir, run_dir)
+        case, basis, reference, source_dir, run_dir,
+        expected_fixed_point_round=expected_fixed_point_round,
+        expected_candidate_names=expected_candidate_names)
     if not all(checks.values()):
         failed = [key for key, value in checks.items() if not value]
         raise AssertionError(f"three-context rerun acceptance failed: {failed}")

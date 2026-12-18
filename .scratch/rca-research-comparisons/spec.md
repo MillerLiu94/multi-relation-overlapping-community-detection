@@ -1,6 +1,6 @@
 # Section 6｜RCA 候選範圍與多輪研究對照
 
-Status: ready-for-agent
+Status: completed
 
 ## Problem Statement
 

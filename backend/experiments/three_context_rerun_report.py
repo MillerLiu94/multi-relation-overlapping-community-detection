@@ -45,7 +45,44 @@ def _source_checks(reference, basis, source_dir, run_dir):
             for index, row in enumerate(rows)))
 
 
-def rerun_acceptance_checks(case, basis, reference, source_dir, run_dir):
+def _default_outcome_ok(result):
+    rounds = result["rounds"]
+    fixed = result["fixed_point"]
+    if result["status"] == "fixed_point":
+        return bool(rounds) and (
+            result["fixed_point_reached"] is True
+            and result["fixed_point_round"] == fixed["round"]
+            and len(rounds) == result["fixed_point_round"]
+            and result["fixed_point_round"] <= result["max_rounds"]
+            and rounds[-1]["fixed_point_detected"] is True
+            and fixed["candidates"] == result["candidates"])
+    if result["status"] == "limit_reached":
+        return (
+            result["fixed_point_reached"] is False
+            and result["fixed_point_round"] is None
+            and fixed["reached"] is False and fixed["round"] is None
+            and fixed["candidates"] == [] and result["candidates"] == []
+            and result["max_rounds"] == len(rounds) == result["rounds_executed"])
+    return False
+
+
+def _expected_outcome_ok(result, expected_round, expected_names):
+    candidates = result["candidates"]
+    return (
+        _default_outcome_ok(result)
+        and result["status"] == "fixed_point"
+        and result["fixed_point_round"] == expected_round
+        and len(result["rounds"]) == expected_round
+        and len(candidates) == 1
+        and (expected_names is None or _names_tuple(candidates[0]["extent"])
+             == tuple(sorted(expected_names)))
+        and candidates[0]["candidate_label"] == "固定點候選"
+        and candidates[0].get("fixed_point_candidate") is True)
+
+
+def rerun_acceptance_checks(case, basis, reference, source_dir, run_dir,
+                            expected_fixed_point_round=None,
+                            expected_candidate_names=None):
     result = case["result"]
     checks = {}
     fixed_fields = (
@@ -79,17 +116,12 @@ def rerun_acceptance_checks(case, basis, reference, source_dir, run_dir):
             category: lattice["version"] for category, lattice in initial.items()}
         and len(rounds) >= len(original_rounds)
         and rounds[:len(original_rounds)] == original_rounds)
-    candidates = result["candidates"]
-    checks["new_record_reaches_fixed_point_round_five_with_unique_pqr"] = (
-        result["status"] == "fixed_point"
-        and result["fixed_point_reached"] is True
-        and result["fixed_point_round"] == 5
-        and len(rounds) == 5
-        and rounds[4]["fixed_point_detected"] is True
-        and len(candidates) == 1
-        and _names_tuple(candidates[0]["extent"]) == ("P", "Q", "R")
-        and candidates[0]["candidate_label"] == "固定點候選"
-        and candidates[0].get("fixed_point_candidate") is True)
+    checks["new_record_outcome_matches_limit_or_fixed_point"] = (
+        _default_outcome_ok(result))
+    if expected_fixed_point_round is not None:
+        checks["new_record_reaches_expected_fixed_point_with_unique_candidates"] = (
+            _expected_outcome_ok(
+                result, expected_fixed_point_round, expected_candidate_names))
     checks["source_reference_resolves_and_original_record_intact"] = (
         _source_checks(reference, basis, source_dir, run_dir))
     return checks

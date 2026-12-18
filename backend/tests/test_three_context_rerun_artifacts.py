@@ -17,7 +17,8 @@ CHECK_KEYS = (
     "selection_minimum_size_and_candidate_rule_preserved",
     "only_max_rounds_adjusted",
     "rerun_recomputed_from_round_zero",
-    "new_record_reaches_fixed_point_round_five_with_unique_pqr",
+    "new_record_outcome_matches_limit_or_fixed_point",
+    "new_record_reaches_expected_fixed_point_with_unique_candidates",
     "source_reference_resolves_and_original_record_intact",
 )
 

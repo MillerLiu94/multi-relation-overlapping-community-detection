@@ -19,7 +19,9 @@ def run(output_root=None, run_id=None):
     source = snapshot_script.run(output_root=root, run_id=f"{base_id}-source")
     info = rerun_record(
         source["run_dir"], LIMIT_FOUR_CASE, RERUN_MAX_ROUNDS,
-        output_root=root, run_id=base_id)
+        output_root=root, run_id=base_id,
+        expected_fixed_point_round=RERUN_MAX_ROUNDS,
+        expected_candidate_names=("P", "Q", "R"))
     info["source_run_id"] = source["run_id"]
     info["source_run_dir"] = source["run_dir"]
     info["source_result_path"] = source["result_path"]

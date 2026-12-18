@@ -1,10 +1,9 @@
 """產生提高輪數上限重跑紀錄的會議摘要。"""
+from three_context_rerun_record import INPUT_LABELS
 from three_context_rounds_evidence import (
     CATEGORY_LABELS, candidate_member_pairs, pair_text,
 )
 from three_context_rules import names
-
-SCRIPT = "backend/experiments/run_three_context_rerun.py"
 
 
 def _flag(value):
@@ -42,10 +41,9 @@ def _lattices_text(lattices):
 
 def _input_text(inputs):
     return "、".join(
-        f"{label} `{inputs[key]['path']}`（sha256 `{inputs[key]['sha256']}`）"
-        for key, label in (
-            ("turtle", "RDF 快照"), ("metadata", "中繼資料"),
-            ("handoff", "配對交接")))
+        f"{INPUT_LABELS[key]} `{inputs[key]['path']}`"
+        f"（sha256 `{inputs[key]['sha256']}`）"
+        for key in ("turtle", "metadata", "handoff"))
 
 
 def _source_lines(result):
@@ -111,7 +109,7 @@ def _round_line(record):
         f"固定點判定：{_flag(record['fixed_point_detected'])}。")
 
 
-def _candidate_lines(result, case_result):
+def _candidate_lines(case_result):
     rounds = case_result["rounds"]
     candidates = case_result["candidates"]
     lines = []
@@ -154,7 +152,7 @@ def _rerun_lines(result, basis):
         f"`{case_result['max_rounds']}`；已執行 `{case_result['rounds_executed']}` "
         f"輪；狀態 `{case_result['status']}`（{case_result['status_label']}）。",
     ]
-    lines.extend(_candidate_lines(result, case_result))
+    lines.extend(_candidate_lines(case_result))
     lines.append(
         f"- 第 1 輪候選保留：{round1_text}"
         f"（一輪對照候選 {len(round1)} 個）。")
@@ -176,7 +174,7 @@ def rerun_meeting_summary(result, basis):
     case_key, case = next(iter(result["cases"].items()))
     lines = [
         "# 三類別 RCA 提高輪數上限重跑", "",
-        f"重跑：`python {SCRIPT} <原紀錄目錄> --case {case_key} "
+        f"重跑：`python {result['script']} <原紀錄目錄> --case {case_key} "
         f"--max-rounds {case['max_rounds']}`", "",
         f"執行識別：`{result['run_id']}`；建立時間：`{result['created_at']}`；"
         f"整體驗收：{'通過' if result['acceptance']['passed'] else '未通過'}。", "",
