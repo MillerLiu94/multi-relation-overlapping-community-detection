@@ -1,0 +1,37 @@
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ns1: <https://example.org/national-science/> .
+@prefix ns2: <http://purl.org/vocab/relationship/> .
+
+<https://example.org/rca-six/A> a foaf:Person ;
+    ns2:friendOf <https://example.org/rca-six/B>,
+        <https://example.org/rca-six/C> ;
+    foaf:name "A" ;
+    foaf:topic_interest <https://example.org/national-science/value/人工智慧> .
+
+<https://example.org/rca-six/club> a foaf:Group .
+
+<https://example.org/rca-six/course> a <http://purl.org/vocab/aiiso/schema#Course> .
+
+<https://example.org/rca-six/B> a foaf:Person ;
+    ns2:friendOf <https://example.org/rca-six/C> ;
+    foaf:name "B" ;
+    foaf:topic_interest <https://example.org/national-science/value/人工智慧> .
+
+<https://example.org/rca-six/D> a foaf:Person ;
+    foaf:name "D" ;
+    ns1:bloodRelatedTo <https://example.org/rca-six/E>,
+        <https://example.org/rca-six/F> .
+
+<https://example.org/rca-six/C> a foaf:Person ;
+    foaf:name "C" ;
+    foaf:topic_interest <https://example.org/national-science/value/人工智慧> ;
+    ns1:bloodRelatedTo <https://example.org/rca-six/D>,
+        <https://example.org/rca-six/E>,
+        <https://example.org/rca-six/F> .
+
+<https://example.org/rca-six/E> a foaf:Person ;
+    foaf:name "E" ;
+    ns1:bloodRelatedTo <https://example.org/rca-six/F> .
+
+<https://example.org/rca-six/F> a foaf:Person ;
+    foaf:name "F" .

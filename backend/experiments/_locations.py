@@ -17,6 +17,8 @@ FIXTURES = BACKEND / "tests" / "fixtures"
 ARTIFACT_ROOT = ROOT / "data" / "experiments" / "overlapping-community-detection"
 FORMAL_RUNS = ARTIFACT_ROOT / "formal-runs"
 STAGE_COMPARISON_RUNS = ARTIFACT_ROOT / "stage-comparison" / "runs"
+RCA_COMPARISON_ROOT = ROOT / "data" / "experiments" / "rca-research-comparisons"
+CANDIDATE_SCOPE_RUNS = RCA_COMPARISON_ROOT / "candidate-scope-comparison" / "runs"
 
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))

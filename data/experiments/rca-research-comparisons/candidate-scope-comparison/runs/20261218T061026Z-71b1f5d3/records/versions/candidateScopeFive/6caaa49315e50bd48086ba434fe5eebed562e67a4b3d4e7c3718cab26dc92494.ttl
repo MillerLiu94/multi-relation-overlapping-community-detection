@@ -1,0 +1,29 @@
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ns1: <http://purl.org/vocab/relationship/> .
+@prefix ns2: <https://example.org/national-science/> .
+
+<https://example.org/rca-five/P> a foaf:Person ;
+    ns1:friendOf <https://example.org/rca-five/Q> ;
+    foaf:name "P" ;
+    foaf:topic_interest <https://example.org/national-science/value/人工智慧> ;
+    ns2:bloodRelatedTo <https://example.org/rca-five/T> .
+
+<https://example.org/rca-five/club> a foaf:Group .
+
+<https://example.org/rca-five/course> a <http://purl.org/vocab/aiiso/schema#Course> .
+
+<https://example.org/rca-five/Q> a foaf:Person ;
+    ns1:friendOf <https://example.org/rca-five/R> ;
+    foaf:name "Q" ;
+    foaf:topic_interest <https://example.org/national-science/value/人工智慧> .
+
+<https://example.org/rca-five/R> a foaf:Person ;
+    ns1:friendOf <https://example.org/rca-five/S> ;
+    foaf:name "R" ;
+    foaf:topic_interest <https://example.org/national-science/value/人工智慧> .
+
+<https://example.org/rca-five/S> a foaf:Person ;
+    foaf:name "S" .
+
+<https://example.org/rca-five/T> a foaf:Person ;
+    foaf:name "T" .
