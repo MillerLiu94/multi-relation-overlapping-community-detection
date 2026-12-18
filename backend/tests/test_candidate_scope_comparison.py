@@ -1,6 +1,7 @@
 """正式 E5 候選範圍對照的研究腳本驗收。"""
 import json
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,8 @@ import pytest
 EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
 if str(EXPERIMENTS) not in sys.path:
     sys.path.insert(0, str(EXPERIMENTS))
+import candidate_scope_cases
+import candidate_scope_report
 import run_candidate_scope_comparison as script
 
 
@@ -94,6 +97,24 @@ def test_five_person_case_removes_pqr_but_keeps_communities_and_sources(scope_ru
     assert differences["same_overlapping_members"] is True
     assert differences["removed_communities"] == []
     assert differences["source_changes"] == []
+
+
+def test_acceptance_rejects_divergent_study_clustering_inputs(scope_run):
+    _, result = scope_run
+    spec = next(row for row in candidate_scope_cases.CASE_SPECS
+                if row["key"] == "sixPerson")
+    case = deepcopy(result["cases"]["sixPerson"])
+    assert candidate_scope_report.acceptance_checks(spec, case)["passed"] is True
+    assert case["shared"]["same_clustering_settings"] is True
+    assert case["baseline_group"]["clustering_inputs"] == case["study_group"]["clustering_inputs"]
+    case["study_group"]["results"][0]["e4_threshold"] = 0.2
+    assert candidate_scope_report.acceptance_checks(spec, case)["passed"] is False
+    case = deepcopy(result["cases"]["sixPerson"])
+    case["study_group"]["clustering_inputs"]["distance_matrices"][0]["distance_matrix"][0][1] = 0.99
+    assert candidate_scope_report.acceptance_checks(spec, case)["passed"] is False
+    case = deepcopy(result["cases"]["sixPerson"])
+    case["shared"]["same_clustering_settings"] = False
+    assert candidate_scope_report.acceptance_checks(spec, case)["passed"] is False
 
 
 def test_formal_e5_regression_checks_are_recorded(scope_run):

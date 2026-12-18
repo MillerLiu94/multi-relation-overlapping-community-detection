@@ -105,11 +105,31 @@ def compare_results(baseline_results, study_results, excluded):
     }
 
 
+def _clustering_inputs(e4_results):
+    return {
+        "distance_matrices": [{
+            "threshold": row["threshold"], "minimum_size": row["minimum_size"],
+            "distance_matrix": row["distance_matrix"],
+        } for row in e4_results],
+        "settings": [{
+            "threshold": row["threshold"], "minimum_size": row["minimum_size"],
+            "selected_types": row.get("selected_types"),
+            "distance_mode": row.get("distance_mode"),
+            "weight_profile": row.get("weight_profile"),
+        } for row in e4_results],
+    }
+
+
 def build_case_result(spec, original, validation, inputs, records,
                       baseline_consistent, regression):
     baseline, study, excluded = split_candidates(original["rca"]["candidates"])
     study_results = [_candidate_result(e4, study, rca=original["rca"])
                      for e4 in original["e4_results"]]
+    baseline_inputs = _clustering_inputs(original["e4_results"])
+    study_inputs = _clustering_inputs(original["e4_results"])
+    same_matrix = (baseline_inputs["distance_matrices"]
+                   == study_inputs["distance_matrices"])
+    same_settings = baseline_inputs["settings"] == study_inputs["settings"]
     config, basis = original["config"], original["input_basis"]
     return {
         "case": spec["key"], "dataset_id": spec["identifier"],
@@ -130,22 +150,23 @@ def build_case_result(spec, original, validation, inputs, records,
             "e5_run_id": original["id"], "e4_run_id": original.get("e4_run_id"),
             "selected_types": config["selected_types"],
             "thresholds": config["thresholds"], "minimum_size": config["minimum_size"],
-            "distance_matrices": [{
-                "threshold": row["threshold"], "minimum_size": row["minimum_size"],
-                "distance_matrix": row["distance_matrix"],
-            } for row in original["e4_results"]],
-            "same_distance_matrix": baseline_consistent,
+            "distance_matrices": baseline_inputs["distance_matrices"],
+            "clustering_settings": baseline_inputs["settings"],
+            "same_distance_matrix": same_matrix,
+            "same_clustering_settings": same_settings,
             "baseline_results_match_formal_e5": baseline_consistent,
-            "study_uses_same_distance_matrices": True,
+            "study_uses_same_distance_matrices": same_matrix,
         },
         "input_candidates": {"baseline": [candidate_summary(c) for c in baseline],
                              "study": [candidate_summary(c) for c in study],
                              "study_excluded": excluded},
         "baseline_group": {"candidate_count": len(baseline),
                            "candidate_ids": [c["concept_id"] for c in baseline],
+                           "clustering_inputs": baseline_inputs,
                            "results": original["results"]},
         "study_group": {"candidate_count": len(study),
                         "candidate_ids": [c["concept_id"] for c in study],
+                        "clustering_inputs": study_inputs,
                         "results": study_results},
         "differences": compare_results(original["results"], study_results, excluded),
         "formal_e5_regression": regression,

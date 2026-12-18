@@ -59,6 +59,44 @@ def _community_names(communities):
     return sorted(sorted(short(person) for person in group["people"]) for group in communities)
 
 
+def _result_parameters(results):
+    return [(row.get("e4_threshold", row.get("threshold")), row.get("minimum_size"),
+             tuple(row.get("selected_types") or [])) for row in results]
+
+
+def _shared_clustering_checks(case):
+    shared = case["shared"]
+    baseline = case["baseline_group"].get("clustering_inputs") or {}
+    study = case["study_group"].get("clustering_inputs") or {}
+    baseline_matrices = baseline.get("distance_matrices")
+    study_matrices = study.get("distance_matrices")
+    baseline_settings = baseline.get("settings")
+    study_settings = study.get("settings")
+    same_matrices = (
+        bool(baseline_matrices)
+        and baseline_matrices == study_matrices
+        and shared.get("distance_matrices") == baseline_matrices
+        and shared.get("same_distance_matrix") is True
+        and shared.get("study_uses_same_distance_matrices") is True
+    )
+    same_settings = (
+        bool(baseline_settings)
+        and baseline_settings == study_settings
+        and shared.get("clustering_settings") == baseline_settings
+        and shared.get("same_clustering_settings") is True
+    )
+    result_parameters = _result_parameters(case["baseline_group"]["results"])
+    same_results = result_parameters == _result_parameters(case["study_group"]["results"])
+    expected_parameters = [(row["threshold"], row["minimum_size"])
+                           for row in baseline_settings or []]
+    results_match_settings = [row[:2] for row in result_parameters] == expected_parameters
+    return {
+        "groups_share_distance_matrix": same_matrices,
+        "groups_share_clustering_settings": same_settings and same_results
+        and results_match_settings,
+    }
+
+
 def acceptance_checks(spec, case):
     checks = {}
     baseline = {people_key(row["people"]): row
@@ -79,8 +117,10 @@ def acceptance_checks(spec, case):
         for row in case["input_candidates"]["study"])
     checks["formal_e5_regression_passed"] = case["formal_e5_regression"]["passed"]
     checks["baseline_results_match_formal_e5"] = case["shared"]["baseline_results_match_formal_e5"]
+    shared_checks = _shared_clustering_checks(case)
+    checks.update(shared_checks)
     checks["shared_distance_matrix_recorded"] = (
-        bool(case["shared"]["distance_matrices"]) and case["shared"]["same_distance_matrix"])
+        bool(case["shared"]["distance_matrices"]) and all(shared_checks.values()))
     for diff in case["differences"]["threshold_results"]:
         threshold = diff["threshold"]
         if spec["expect_same_output"]:
