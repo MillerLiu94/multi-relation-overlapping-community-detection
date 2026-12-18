@@ -6,6 +6,25 @@ from pathlib import Path
 from three_context_rules import comparison_rules
 
 SCRIPT = "backend/experiments/run_three_context_snapshot.py"
+INPUT_KINDS = ("turtle", "metadata", "handoff")
+INPUT_LABELS = {
+    "turtle": "RDF 快照", "metadata": "中繼資料", "handoff": "配對交接",
+}
+SNAPSHOT_FIELDS = (
+    "dataset_id", "data_version", "objects", "formal_contexts",
+    "initial_lattices", "initial_lattice_id", "inference_source",
+)
+DIRECTION_FIELDS = (
+    "selected_directions", "pair_versions", "diagnostics", "reason",
+)
+RECORD_RESULT_FIELDS = (
+    *SNAPSHOT_FIELDS, *DIRECTION_FIELDS,
+    "candidate_rule", "scaling_rule", "status", "status_label",
+)
+SETTINGS_RESULT_FIELDS = (
+    "scaling_rule", "candidate_rule", "objects", "initial_lattice_id",
+    "selected_directions", "pair_versions", "status", "status_label",
+)
 
 
 def write_json(path, value):
@@ -51,17 +70,12 @@ def settings_case(case):
         "inputs": case["inputs"], "selection": case["selection"],
         "minimum_size": case["minimum_size"],
         "max_rounds": case.get("max_rounds", result.get("max_rounds", 1)),
-        "scaling_rule": result["scaling_rule"],
-        "candidate_rule": result["candidate_rule"],
-        "objects": result["objects"],
-        "initial_lattice_id": result["initial_lattice_id"],
         "initial_lattices": {
             category: {"id": lattice["id"], "version": lattice["version"]}
             for category, lattice in result["initial_lattices"].items()},
-        "selected_directions": result["selected_directions"],
-        "pair_versions": result["pair_versions"],
-        "status": result["status"], "status_label": result["status_label"],
     }
+    for field in SETTINGS_RESULT_FIELDS:
+        record[field] = result[field]
     if "rounds_executed" in result:
         record["rounds_executed"] = result["rounds_executed"]
     if "fixed_point" in result:
@@ -76,16 +90,21 @@ def settings_case(case):
     return record
 
 
-def settings_payload(run_id, created_at, cases):
-    return {
-        "run_id": run_id, "created_at": created_at, "script": SCRIPT,
-        "method": "three-context RCA first-round snapshot and multi-round fixed point",
-        "rules": comparison_rules(),
+def settings_payload(run_id, created_at, cases, *, script=SCRIPT,
+                     method="three-context RCA first-round snapshot and multi-round fixed point",
+                     source_record=None):
+    payload = {
+        "run_id": run_id, "created_at": created_at, "script": script,
+        "method": method, "rules": comparison_rules(),
         "cases": {key: settings_case(case) for key, case in cases.items()},
     }
+    if source_record is not None:
+        payload["source_record"] = source_record
+    return payload
 
 
-def manifest_payload(run_id, created_at, result):
+def manifest_payload(run_id, created_at, result, *, script=SCRIPT,
+                     source_record=None):
     case_entries = {}
     for key, case in result["cases"].items():
         item = {
@@ -102,12 +121,15 @@ def manifest_payload(run_id, created_at, result):
             item["fixed_point_round"] = case["result"]["fixed_point_round"]
             item["rounds_executed"] = case["result"]["rounds_executed"]
         case_entries[key] = item
-    return {
-        "run_id": run_id, "created_at": created_at, "script": SCRIPT,
-        "command": f"python {SCRIPT}",
+    payload = {
+        "run_id": run_id, "created_at": created_at, "script": script,
+        "command": f"python {script}",
         "settings": "settings.json", "result": "result.json",
         "meeting_summary": "meeting-summary.md",
         "inputs": {key: case["inputs"] for key, case in result["cases"].items()},
         "cases": case_entries,
         "acceptance_passed": result["acceptance"]["passed"],
     }
+    if source_record is not None:
+        payload["source_record"] = source_record
+    return payload

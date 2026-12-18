@@ -4,6 +4,7 @@ from pathlib import Path
 
 from app.relationship_analysis.multi_context.statuses import LIMIT_REACHED
 from three_context_rerun_record import file_sha256
+from three_context_run_support import DIRECTION_FIELDS, SNAPSHOT_FIELDS
 
 
 def _names_tuple(uris):
@@ -85,16 +86,11 @@ def rerun_acceptance_checks(case, basis, reference, source_dir, run_dir,
                             expected_candidate_names=None):
     result = case["result"]
     checks = {}
-    fixed_fields = (
-        "dataset_id", "data_version", "objects", "formal_contexts",
-        "initial_lattices", "initial_lattice_id", "inference_source")
     checks["retrieved_fixed_inputs_and_inference_equal"] = (
-        all(result.get(field) == basis[field] for field in fixed_fields)
+        all(result.get(field) == basis[field] for field in SNAPSHOT_FIELDS)
         and case["inputs"] == basis["inputs"])
-    direction_fields = (
-        "selected_directions", "pair_versions", "diagnostics", "reason")
     checks["retrieved_directions_versions_and_coverage_equal"] = all(
-        result.get(field) == basis[field] for field in direction_fields)
+        result.get(field) == basis[field] for field in DIRECTION_FIELDS)
     checks["selection_minimum_size_and_candidate_rule_preserved"] = (
         case["selection"] == basis["selection"]
         and case["minimum_size"] == basis["minimum_size"]

@@ -1,9 +1,10 @@
 """產生提高輪數上限重跑紀錄的會議摘要。"""
-from three_context_rerun_record import INPUT_LABELS
+from app.relationship_analysis.multi_context.definitions import CATEGORIES
 from three_context_rounds_evidence import (
     CATEGORY_LABELS, candidate_member_pairs, pair_text,
 )
 from three_context_rules import names
+from three_context_run_support import INPUT_KINDS, INPUT_LABELS
 
 
 def _flag(value):
@@ -21,15 +22,13 @@ def _direction_text(row):
 def _object_counts(objects):
     return "、".join(
         f"{CATEGORY_LABELS[category]} {len(objects[category])}"
-        for category in ("people", "courses", "communities")
-        if category in objects)
+        for category in CATEGORIES if category in objects)
 
 
 def _context_counts(contexts):
     return "、".join(
         f"{CATEGORY_LABELS[category]} {contexts[category].get('rows')} 列"
-        for category in ("people", "courses", "communities")
-        if category in contexts)
+        for category in CATEGORIES if category in contexts)
 
 
 def _lattices_text(lattices):
@@ -43,7 +42,7 @@ def _input_text(inputs):
     return "、".join(
         f"{INPUT_LABELS[key]} `{inputs[key]['path']}`"
         f"（sha256 `{inputs[key]['sha256']}`）"
-        for key in ("turtle", "metadata", "handoff"))
+        for key in INPUT_KINDS)
 
 
 def _source_lines(result):
@@ -99,8 +98,7 @@ def _round_line(record):
     comparison = record["comparison_with_previous"]
     versions = "、".join(
         f"{CATEGORY_LABELS[category]} `{record['lattice_versions'][category]}`"
-        for category in ("people", "courses", "communities")
-        if category in record["lattice_versions"])
+        for category in CATEGORIES if category in record["lattice_versions"])
     return (
         f"- 第 {record['round']} 輪：概念格版本 {versions}；"
         f"新增別名 {len(record['new_aliases'])} 個；"

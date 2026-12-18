@@ -7,10 +7,9 @@ from pathlib import Path
 from app.relationship_analysis.multi_context.statuses import (
     LIMIT_LABEL, LIMIT_REACHED,
 )
-
-INPUT_LABELS = {
-    "turtle": "RDF 快照", "metadata": "中繼資料", "handoff": "配對交接",
-}
+from three_context_run_support import (
+    INPUT_KINDS, INPUT_LABELS, RECORD_RESULT_FIELDS, SETTINGS_RESULT_FIELDS,
+)
 
 
 def file_sha256(path):
@@ -45,7 +44,7 @@ def verify_input_file(run_dir, record, kind):
 def _verify_inputs(source_dir, inputs):
     if not isinstance(inputs, dict):
         raise ValueError("原紀錄缺少輸入檔清單。")
-    for kind in ("turtle", "metadata", "handoff"):
+    for kind in INPUT_KINDS:
         verify_input_file(source_dir, inputs.get(kind), kind)
     return inputs
 
@@ -56,15 +55,9 @@ def _settings_consistency(case, settings_case, recorded, inputs, max_rounds):
         "data_version": case.get("data_version"),
         "inputs": inputs, "selection": case.get("selection"),
         "minimum_size": case.get("minimum_size"), "max_rounds": max_rounds,
-        "candidate_rule": recorded.get("candidate_rule"),
-        "scaling_rule": recorded.get("scaling_rule"),
-        "objects": recorded.get("objects"),
-        "initial_lattice_id": recorded.get("initial_lattice_id"),
-        "selected_directions": recorded.get("selected_directions"),
-        "pair_versions": recorded.get("pair_versions"),
-        "status": recorded.get("status"),
-        "status_label": recorded.get("status_label"),
     }
+    for field in SETTINGS_RESULT_FIELDS:
+        expected[field] = recorded.get(field)
     for field, value in expected.items():
         if settings_case.get(field) != value:
             raise ValueError(f"原紀錄的結果與設定不一致：{field}")
@@ -107,6 +100,8 @@ def extract_record_basis(source_run_dir, case_key):
     data_version = case.get("data_version")
     if data_version != recorded.get("data_version"):
         raise ValueError("原紀錄的資料版本不一致。")
+    if case.get("dataset_id") != recorded.get("dataset_id"):
+        raise ValueError("原紀錄的資料集不一致。")
     if inputs["turtle"]["sha256"] != data_version:
         raise ValueError("原紀錄的 RDF 快照雜湊與資料版本不一致。")
     max_rounds = case.get("max_rounds")
@@ -128,28 +123,15 @@ def extract_record_basis(source_run_dir, case_key):
             for index, row in enumerate(rounds)
         ],
     }
-    return {
+    basis = {
         "case_key": case_key, "label": case.get("label"),
-        "dataset_id": case.get("dataset_id"),
-        "data_version": data_version, "inputs": inputs,
-        "selection": case.get("selection"),
-        "minimum_size": case.get("minimum_size"),
-        "max_rounds": max_rounds, "status": status,
-        "status_label": recorded.get("status_label"),
-        "candidate_rule": recorded.get("candidate_rule"),
-        "scaling_rule": recorded.get("scaling_rule"),
-        "objects": recorded.get("objects"),
-        "formal_contexts": recorded.get("formal_contexts"),
-        "initial_lattices": recorded.get("initial_lattices"),
-        "initial_lattice_id": recorded.get("initial_lattice_id"),
-        "inference_source": recorded.get("inference_source"),
-        "selected_directions": recorded.get("selected_directions"),
-        "pair_versions": recorded.get("pair_versions"),
-        "diagnostics": recorded.get("diagnostics"),
-        "reason": recorded.get("reason"),
-        "original_rounds": rounds,
-        "source_record": source_record,
+        "inputs": inputs, "selection": case.get("selection"),
+        "minimum_size": case.get("minimum_size"), "max_rounds": max_rounds,
+        "original_rounds": rounds, "source_record": source_record,
     }
+    for field in RECORD_RESULT_FIELDS:
+        basis[field] = recorded.get(field)
+    return basis
 
 
 def source_reference(basis, source_dir, run_dir):
