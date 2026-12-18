@@ -1,5 +1,7 @@
-"""依固定點共用的規則抽取人物一輪對照候選與排除診斷。"""
-CANDIDATE_LABEL = "一輪對照候選"
+"""依固定點共用的規則抽取人物對照候選與排除診斷。"""
+ROUND1_CANDIDATE_LABEL = "一輪對照候選"
+FIXED_POINT_CANDIDATE_LABEL = "固定點候選"
+CANDIDATE_LABEL = ROUND1_CANDIDATE_LABEL
 CANDIDATE_RULE = "intent_has_relation_attribute_and_minimum_size_and_below_population"
 
 
@@ -16,7 +18,9 @@ def _exclusion_reasons(eligible, has_sources, size, population_size, minimum_siz
     return reasons
 
 
-def select_candidates(concepts, population_size, minimum_size, relational_columns):
+def select_candidates(concepts, population_size, minimum_size, relational_columns,
+                      candidate_label=CANDIDATE_LABEL, comparison_candidate=True,
+                      fixed_point_candidate=False):
     column_by_id = {column["column_id"]: column for column in relational_columns}
     relational_ids = set(column_by_id)
     diagnostics = []
@@ -58,13 +62,16 @@ def select_candidates(concepts, population_size, minimum_size, relational_column
             "exclusion_reasons": reasons,
         }
         if eligible:
-            entry["candidate_label"] = CANDIDATE_LABEL
-            entry["comparison_candidate"] = True
+            entry["candidate_label"] = candidate_label
+            if comparison_candidate:
+                entry["comparison_candidate"] = True
+            if fixed_point_candidate:
+                entry["fixed_point_candidate"] = True
         diagnostics.append(entry)
     return {
         "candidates": [item for item in diagnostics if item["eligible"]],
         "excluded_concepts": [item for item in diagnostics if not item["eligible"]],
         "diagnostics": diagnostics,
-        "candidate_label": CANDIDATE_LABEL,
+        "candidate_label": candidate_label,
         "candidate_rule": CANDIDATE_RULE,
     }

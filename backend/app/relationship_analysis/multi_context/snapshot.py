@@ -15,14 +15,18 @@ INCOMPLETE_LABEL = "輸入不完整"
 def build_snapshot(graph, dataset_id, data_version, inference_source=None,
                    initial_lattices=None, initial_lattice_id=None):
     tables = convert_dataset(graph)
-    contexts = {category: tables[category].to_dict() for category in CATEGORIES}
+    categories = [category for category in CATEGORIES
+                  if tables[category].row_entities]
+    if not categories:
+        raise ValueError("找不到人物、課程或社團物件。")
+    contexts = {category: tables[category].to_dict() for category in categories}
     objects = {
         category: [entity["uri"] for entity in tables[category].row_entities]
-        for category in CATEGORIES
+        for category in categories
     }
     supplied = initial_lattices or {}
     concepts_by_category, provided_ids, provided_versions = {}, {}, {}
-    for category in CATEGORIES:
+    for category in categories:
         supplied_item = supplied.get(category)
         if supplied_item is None:
             concepts = build(tables[category])["concepts"]
@@ -50,7 +54,7 @@ def build_snapshot(graph, dataset_id, data_version, inference_source=None,
         "concepts": concepts_by_category,
     })
     lattices = {}
-    for category in CATEGORIES:
+    for category in categories:
         concepts = concepts_by_category[category]
         version = provided_versions.get(category) or lattice_version(0, concepts)
         lattices[category] = {
@@ -105,6 +109,8 @@ def run_first_round(snapshot, handoff, selection, minimum_size=3):
         "candidate_selection_completed": complete,
         "rounds_executed": 1 if complete else 0,
     }
+    categories = [category for category in CATEGORIES
+                  if category in snapshot["objects"]]
     if not complete:
         return {
             **result, "round1": None,
@@ -119,7 +125,7 @@ def run_first_round(snapshot, handoff, selection, minimum_size=3):
         "round": 1, "input_round": 0,
         "input_lattice_versions": {
             category: snapshot["initial_lattices"][category]["version"]
-            for category in CATEGORIES
+            for category in categories
         },
         "contexts": scaled["contexts"],
         "lattices": scaled["lattices"],

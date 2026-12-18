@@ -1,6 +1,6 @@
 """三類別第 1 輪對照共用的名稱與規則描述。"""
 from app.relationship_analysis.multi_context.candidates import (
-    CANDIDATE_LABEL, CANDIDATE_RULE,
+    CANDIDATE_LABEL, CANDIDATE_RULE, FIXED_POINT_CANDIDATE_LABEL,
 )
 from app.relationship_analysis.multi_context.snapshot import SCALING_RULE
 
@@ -30,6 +30,11 @@ def comparison_rules():
         "candidate_rule": CANDIDATE_RULE,
         "candidate_label": CANDIDATE_LABEL,
         "candidate_condition": "內涵至少含一個關係屬性、extent 達最小群規模且小於全體人物",
+        "fixed_point_candidate_label": FIXED_POINT_CANDIDATE_LABEL,
+        "multi_round_scaling": "每輪同步讀取前一輪三類概念格各重算一次，保留原有欄與累積關係欄，"
+                               "相同物件集合的關係欄合併並保留來源別名",
+        "fixed_point_rule": "三類概念格的外延與合併欄位後的內涵，以及累積關係欄，"
+                            "都與前一輪相同時記為固定點；達輪數上限未收斂記為「未達固定點」",
         "handoff": "完整判讀交接與稀疏交接皆須完整涵蓋物件兩端；稀疏交接明定未列配對為 0；"
                    "反向僅在同版本同範圍直接轉置時沿用涵蓋判定；"
                    "任一選用方向仍有未知配對時輸出「輸入不完整」並停止候選產生",

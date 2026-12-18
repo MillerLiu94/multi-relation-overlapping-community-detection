@@ -1,6 +1,5 @@
-"""執行三類別 RCA 第 1 輪快照並保存可回查的研究產物。"""
+"""執行三類別 RCA 第 1 輪快照、多輪固定點與輪數上限研究產物。"""
 import hashlib
-import json
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -8,16 +7,27 @@ from uuid import uuid4
 from _locations import THREE_CONTEXT_RUNS
 from rdflib import Graph
 
-from app.relationship_analysis.multi_context import build_snapshot, run_first_round
+from app.relationship_analysis.multi_context import (
+    build_snapshot, run_first_round, run_rounds,
+)
 from three_context_cases import (
     SELECTION_FULL, SELECTION_NO_MEMBERSHIP, build_handoff, write_inputs,
 )
 from three_context_report import acceptance_checks
+from three_context_rounds_report import rounds_acceptance_checks
+from three_context_run_support import (
+    SCRIPT, file_record, inference_source, manifest_payload,
+    settings_payload, write_json,
+)
 from three_context_rules import comparison_rules
 from three_context_summary import meeting_summary
+from two_category_cases import (
+    SELECTION_TWO_CATEGORY, build_two_category_handoff,
+    write_two_category_inputs,
+)
 
-SCRIPT = "backend/experiments/run_three_context_snapshot.py"
 IDENTIFIER = "threeContextRca"
+TWO_IDENTIFIER = "twoCategoryRca"
 MINIMUM_SIZE = 3
 CASE_SPECS = (
     {"key": "threeContextSparse", "label": "三類別案例（稀疏交接）",
@@ -29,64 +39,34 @@ CASE_SPECS = (
     {"key": "threeContextMembershipOff", "label": "三類別案例（關閉社團成員兩方向）",
      "handoff_mode": "sparse", "selection": SELECTION_NO_MEMBERSHIP},
 )
+ROUND_CASE_SPECS = (
+    {"key": "twoCategoryConvergence", "label": "兩類別收斂案例（選課雙向）",
+     "kind": "two", "max_rounds": 4},
+    {"key": "threeContextFixedPoint", "label": "三類別收斂案例（輪數上限 5）",
+     "kind": "three", "max_rounds": 5, "selection": SELECTION_FULL},
+    {"key": "threeContextLimitFour", "label": "三類別案例（輪數上限 4，未達固定點）",
+     "kind": "three", "max_rounds": 4, "selection": SELECTION_FULL},
+    {"key": "threeContextMembershipOffRounds",
+     "label": "三類別案例（關閉社團成員兩方向，多輪）",
+     "kind": "three", "max_rounds": 5, "selection": SELECTION_NO_MEMBERSHIP},
+)
 
 
-def _write_json(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8", newline="\n")
+def _load_snapshot(turtle, metadata, dataset_id, data_version, run_dir):
+    source = inference_source(
+        turtle, metadata, dataset_id, data_version, run_dir)
+    graph = Graph().parse(data=turtle.read_bytes(), format="turtle")
+    return build_snapshot(
+        graph, dataset_id, data_version, inference_source=source)
 
 
-def _file_record(path, run_dir):
+def _case_payload(key, label, dataset_id, data_version, inputs, selection,
+                  result, max_rounds):
     return {
-        "path": path.relative_to(run_dir).as_posix(),
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-    }
-
-
-def _settings_payload(run_id, created_at, cases):
-    settings_cases = {}
-    for key, case in cases.items():
-        result = case["result"]
-        settings_cases[key] = {
-            "case": key, "label": case["label"],
-            "dataset_id": case["dataset_id"], "data_version": case["data_version"],
-            "inputs": case["inputs"], "selection": case["selection"],
-            "minimum_size": case["minimum_size"],
-            "scaling_rule": result["scaling_rule"],
-            "candidate_rule": result["candidate_rule"],
-            "objects": result["objects"],
-            "initial_lattice_id": result["initial_lattice_id"],
-            "initial_lattices": {
-                category: {"id": lattice["id"], "version": lattice["version"]}
-                for category, lattice in result["initial_lattices"].items()},
-            "selected_directions": result["selected_directions"],
-            "pair_versions": result["pair_versions"],
-            "status": result["status"], "status_label": result["status_label"],
-        }
-    return {
-        "run_id": run_id, "created_at": created_at, "script": SCRIPT,
-        "method": "three-context RCA first-round snapshot and handoff interpretation",
-        "rules": comparison_rules(), "cases": settings_cases,
-    }
-
-
-def _manifest_payload(run_id, created_at, result):
-    return {
-        "run_id": run_id, "created_at": created_at, "script": SCRIPT,
-        "command": f"python {SCRIPT}",
-        "settings": "settings.json", "result": "result.json",
-        "meeting_summary": "meeting-summary.md",
-        "inputs": {key: case["inputs"] for key, case in result["cases"].items()},
-        "cases": {key: {
-            "label": case["label"],
-            "dataset_id": case["dataset_id"],
-            "data_version": case["data_version"],
-            "status": case["result"]["status"],
-            "status_label": case["result"]["status_label"],
-            "candidate_count": len(case["result"]["candidates"]),
-        } for key, case in result["cases"].items()},
-        "acceptance_passed": result["acceptance"]["passed"],
+        "case": key, "label": label, "dataset_id": dataset_id,
+        "data_version": data_version, "inputs": inputs,
+        "selection": selection, "minimum_size": MINIMUM_SIZE,
+        "max_rounds": max_rounds, "result": result,
     }
 
 
@@ -98,38 +78,21 @@ def run(output_root=None, run_id=None):
     run_dir = root / run_id
     inputs_dir = run_dir / "inputs"
     inputs_dir.mkdir(parents=True, exist_ok=False)
+
     turtle, metadata = write_inputs(inputs_dir, IDENTIFIER)
     data_version = hashlib.sha256(turtle.read_bytes()).hexdigest()
-    metadata_sha256 = hashlib.sha256(metadata.read_bytes()).hexdigest()
-    dataset_metadata = json.loads(metadata.read_text(encoding="utf-8"))
-    graph = Graph().parse(data=turtle.read_bytes(), format="turtle")
-    inference_source = {
-        "input_source": "fixed_rdf_snapshot", "dataset_id": IDENTIFIER,
-        "data_version": data_version,
-        "rdf_snapshot": {
-            "path": f"inputs/{turtle.name}", "sha256": data_version,
-        },
-        "dataset_metadata": {
-            "path": f"inputs/{metadata.name}", "sha256": metadata_sha256,
-            "generator_version": dataset_metadata.get("generator_version"),
-            "generation_status": dataset_metadata.get("generation_status"),
-        },
-        "source_analysis": {
-            "rule_version": None, "strategy_version": None, "schema_version": None,
-        },
-    }
-    snapshot = build_snapshot(
-        graph, IDENTIFIER, data_version, inference_source=inference_source)
+    snapshot = _load_snapshot(
+        turtle, metadata, IDENTIFIER, data_version, run_dir)
     handoffs, handoff_files = {}, {}
     for mode in ("sparse", "dense", "incomplete"):
         handoff = build_handoff(snapshot["objects"], mode)
         handoffs[mode] = handoff
         path = inputs_dir / f"handoff-{mode}.json"
-        _write_json(path, handoff)
+        write_json(path, handoff)
         handoff_files[mode] = path
     base_inputs = {
-        "turtle": _file_record(turtle, run_dir),
-        "metadata": _file_record(metadata, run_dir),
+        "turtle": file_record(turtle, run_dir),
+        "metadata": file_record(metadata, run_dir),
     }
     cases = {}
     for spec in CASE_SPECS:
@@ -138,29 +101,70 @@ def run(output_root=None, run_id=None):
             minimum_size=MINIMUM_SIZE)
         inputs = {
             **base_inputs,
-            "handoff": _file_record(handoff_files[spec["handoff_mode"]], run_dir),
+            "handoff": file_record(handoff_files[spec["handoff_mode"]], run_dir),
         }
-        cases[spec["key"]] = {
-            "case": spec["key"], "label": spec["label"],
-            "dataset_id": IDENTIFIER, "data_version": data_version,
-            "inputs": inputs, "selection": spec["selection"],
-            "minimum_size": MINIMUM_SIZE, "result": result,
-        }
-    acceptance = acceptance_checks(cases)
+        cases[spec["key"]] = _case_payload(
+            spec["key"], spec["label"], IDENTIFIER, data_version, inputs,
+            spec["selection"], result, 1)
+
+    two_turtle, two_metadata = write_two_category_inputs(
+        inputs_dir, TWO_IDENTIFIER)
+    two_version = hashlib.sha256(two_turtle.read_bytes()).hexdigest()
+    two_snapshot = _load_snapshot(
+        two_turtle, two_metadata, TWO_IDENTIFIER, two_version, run_dir)
+    two_handoff = build_two_category_handoff(two_snapshot["objects"])
+    two_handoff_path = inputs_dir / "handoff-twoCategory-sparse.json"
+    write_json(two_handoff_path, two_handoff)
+    two_inputs = {
+        "turtle": file_record(two_turtle, run_dir),
+        "metadata": file_record(two_metadata, run_dir),
+        "handoff": file_record(two_handoff_path, run_dir),
+    }
+    three_inputs = {
+        **base_inputs,
+        "handoff": file_record(handoff_files["sparse"], run_dir),
+    }
+    for spec in ROUND_CASE_SPECS:
+        if spec["kind"] == "two":
+            result = run_rounds(
+                two_snapshot, two_handoff, SELECTION_TWO_CATEGORY,
+                minimum_size=MINIMUM_SIZE, max_rounds=spec["max_rounds"])
+            cases[spec["key"]] = _case_payload(
+                spec["key"], spec["label"], TWO_IDENTIFIER, two_version,
+                two_inputs, SELECTION_TWO_CATEGORY, result, spec["max_rounds"])
+        else:
+            result = run_rounds(
+                snapshot, handoffs["sparse"], spec["selection"],
+                minimum_size=MINIMUM_SIZE, max_rounds=spec["max_rounds"])
+            cases[spec["key"]] = _case_payload(
+                spec["key"], spec["label"], IDENTIFIER, data_version,
+                three_inputs, spec["selection"], result, spec["max_rounds"])
+
+    two_round_five = run_rounds(
+        two_snapshot, two_handoff, SELECTION_TWO_CATEGORY,
+        minimum_size=MINIMUM_SIZE, max_rounds=5, stop_on_fixed_point=False)
+    snapshot_acceptance = acceptance_checks(cases)
+    round_acceptance = rounds_acceptance_checks(cases, two_round_five)
+    acceptance = {
+        "checks": {**snapshot_acceptance["checks"],
+                   **round_acceptance["checks"]},
+        "passed": snapshot_acceptance["passed"] and round_acceptance["passed"],
+    }
     if not acceptance["passed"]:
         failed = [key for key, value in acceptance["checks"].items() if not value]
         raise AssertionError(f"three-context acceptance failed: {failed}")
     result_payload = {
         "run_id": run_id, "created_at": created_at, "script": SCRIPT,
-        "rules": comparison_rules(), "cases": cases, "acceptance": acceptance,
+        "rules": comparison_rules(),
+        "cases": cases, "acceptance": acceptance,
     }
-    _write_json(run_dir / "result.json", result_payload)
-    _write_json(run_dir / "settings.json",
-                _settings_payload(run_id, created_at, cases))
+    write_json(run_dir / "result.json", result_payload)
+    write_json(run_dir / "settings.json",
+               settings_payload(run_id, created_at, cases))
     (run_dir / "meeting-summary.md").write_text(
         meeting_summary(result_payload), encoding="utf-8", newline="\n")
-    manifest = _manifest_payload(run_id, created_at, result_payload)
-    _write_json(run_dir / "manifest.json", manifest)
+    manifest = manifest_payload(run_id, created_at, result_payload)
+    write_json(run_dir / "manifest.json", manifest)
     return {
         "run_id": run_id, "run_dir": str(run_dir), "result": result_payload,
         "result_path": str(run_dir / "result.json"),

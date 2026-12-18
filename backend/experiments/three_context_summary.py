@@ -149,4 +149,6 @@ def meeting_summary(result):
     lines.extend(["## 三類別案例（關閉社團成員兩方向）", ""])
     lines.extend(_input_lines(off, off["result"]))
     lines.extend(["", *_membership_off_lines(off), ""])
+    from three_context_rounds_summary import rounds_sections
+    lines.extend(rounds_sections(result))
     return "\n".join(lines).rstrip() + "\n"

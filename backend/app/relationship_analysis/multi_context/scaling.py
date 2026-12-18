@@ -115,7 +115,9 @@ def _context_and_lattice(snapshot, category, relational_columns):
 def scale_round(snapshot, resolved):
     raw = _raw_attributes(snapshot, resolved)
     contexts, lattices, aliases = {}, {}, []
-    for category in CATEGORIES:
+    categories = [category for category in CATEGORIES
+                  if category in snapshot["objects"]]
+    for category in categories:
         objects = snapshot["objects"][category]
         original_columns = snapshot["contexts"][category]["columns"]
         relational = _merged_columns(objects, raw[category], original_columns)
