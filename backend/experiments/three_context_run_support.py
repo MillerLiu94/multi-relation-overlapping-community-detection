@@ -43,7 +43,7 @@ def inference_source(turtle, metadata, dataset_id, data_version, run_dir):
     }
 
 
-def _settings_case(case):
+def settings_case(case):
     result = case["result"]
     record = {
         "case": case["case"], "label": case["label"],
@@ -81,7 +81,7 @@ def settings_payload(run_id, created_at, cases):
         "run_id": run_id, "created_at": created_at, "script": SCRIPT,
         "method": "three-context RCA first-round snapshot and multi-round fixed point",
         "rules": comparison_rules(),
-        "cases": {key: _settings_case(case) for key, case in cases.items()},
+        "cases": {key: settings_case(case) for key, case in cases.items()},
     }
 
 
