@@ -2,6 +2,12 @@
 from app.relationship_analysis.multi_context.candidates import (
     CANDIDATE_LABEL, CANDIDATE_RULE, FIXED_POINT_CANDIDATE_LABEL,
 )
+from app.relationship_analysis.multi_context.comparison_candidates import (
+    CANDIDATE_STATUS_LABELS,
+)
+from app.relationship_analysis.multi_context.round_comparison import (
+    COMPARABLE_LABEL,
+)
 from app.relationship_analysis.multi_context.snapshot import SCALING_RULE
 
 
@@ -35,6 +41,13 @@ def comparison_rules():
                                "相同物件集合的關係欄合併並保留來源別名",
         "fixed_point_rule": "三類概念格的外延與合併欄位後的內涵，以及累積關係欄，"
                             "都與前一輪相同時記為固定點；達輪數上限未收斂記為「未達固定點」",
+        "round_comparison": "同一固定輸入下比較第 1 輪「一輪對照候選」與固定點候選；"
+                            "按人物 URI 集合辨認新增、消失與成員相同，成員相同時比較"
+                            "內涵、來源別名及各別名支持配對；未達固定點時候選差異記為"
+                            "「不可比較」並附逐輪診斷",
+        "comparison_status_labels": {
+            "comparable": COMPARABLE_LABEL, **CANDIDATE_STATUS_LABELS,
+        },
         "handoff": "完整判讀交接與稀疏交接皆須完整涵蓋物件兩端；稀疏交接明定未列配對為 0；"
                    "反向僅在同版本同範圍直接轉置時沿用涵蓋判定；"
                    "任一選用方向仍有未知配對時輸出「輸入不完整」並停止候選產生",

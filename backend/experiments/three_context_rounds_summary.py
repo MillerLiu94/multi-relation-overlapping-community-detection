@@ -1,8 +1,9 @@
 """多輪三類別與兩類別收斂案例的會議摘要段落。"""
-from three_context_rounds_evidence import candidate_member_pairs
+from three_context_comparison_summary import comparison_lines
+from three_context_rounds_evidence import (
+    CATEGORY_LABELS, alias_brief, candidate_member_pairs,
+)
 from three_context_rules import names, short
-
-CATEGORY_LABELS = {"people": "人物", "courses": "課程", "communities": "社團"}
 
 
 def _flag(value):
@@ -51,12 +52,6 @@ def _extent_text(extents):
     return "、".join("／".join(extent) for extent in extents)
 
 
-def _alias_brief(alias):
-    return (f"{alias['relation_type']}:{alias['direction']}→"
-            f"{CATEGORY_LABELS[alias['target_category']]}"
-            f"[{names(alias['target_extent'])}]")
-
-
 def _round_lines(result):
     lines = []
     rounds = result["rounds"]
@@ -72,7 +67,7 @@ def _round_lines(result):
                 added.append(
                     f"{CATEGORY_LABELS[category]} {_extent_text(extents)}")
         aliases = "、".join(
-            _alias_brief(alias) for alias in record["new_aliases"])
+            alias_brief(alias) for alias in record["new_aliases"])
         fixed_text = ("；判定固定點" if record["fixed_point_detected"]
                       else "；尚未收斂")
         lines.append(
@@ -89,7 +84,7 @@ def _support_detail(alias):
         f"{short(obj)}：" + "、".join(
             f"{short(pair[0])}–{short(pair[1])}" for pair in pairs)
         for obj, pairs in alias["supporting_pairs_by_object"].items())
-    return f"- 固定點新增別名 `{alias['alias_id']}`（{_alias_brief(alias)}）：{per_object}。"
+    return f"- 固定點新增別名 `{alias['alias_id']}`（{alias_brief(alias)}）：{per_object}。"
 
 
 def _member_pairs(candidate):
@@ -146,7 +141,10 @@ def _case_lines(case_key, case, acceptance=None):
     result = case["result"]
     lines = [f"## {case['label']}", ""]
     lines.extend(_input_lines(case, result))
-    lines.extend(["", "### 逐輪縮放", "", *_round_lines(result), ""])
+    lines.extend([
+        "", "### 第 1 輪與固定點對照", "",
+        *comparison_lines(result), ""])
+    lines.extend(["### 逐輪縮放", "", *_round_lines(result), ""])
     lines.extend([
         "### 固定點與候選", "",
         *_outcome_lines(result, case_key, acceptance), ""])
@@ -155,13 +153,15 @@ def _case_lines(case_key, case, acceptance=None):
 
 def rounds_sections(result):
     keys = ("twoCategoryConvergence", "threeContextFixedPoint",
-            "threeContextLimitFour", "threeContextMembershipOffRounds")
+            "threeContextLimitFour", "threeContextMembershipOffRounds",
+            "threeContextSameMembers")
     lines = ["# 多輪同步縮放、固定點與輪數上限", ""]
     rules = result["rules"]
     lines.extend([
         f"- 多輪縮放：{rules.get('multi_round_scaling', rules['scaling'])}。",
         f"- 固定點：{rules.get('fixed_point_rule', '三類概念格與累積關係欄皆與前一輪相同')}。",
         f"- 固定點候選標記：`{rules.get('fixed_point_candidate_label', '固定點候選')}`。",
+        f"- 輪次對照：{rules.get('round_comparison', '')}。",
         "",
     ])
     acceptance = result.get("acceptance")

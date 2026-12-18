@@ -3,6 +3,7 @@ from three_context_rules import short
 from three_context_rounds_checks import (
     all_round_checks, columns_sig, has_extent, lattices_sig, names_tuple,
 )
+from three_context_comparison_report import comparison_acceptance_checks
 from three_context_rounds_evidence import (
     alias_pairs, candidate_member_pairs,
 )
@@ -151,4 +152,5 @@ def rounds_acceptance_checks(cases, two_category_probe=None):
                 for record in off["rounds"]
                 for alias in record["aliases"]))
     checks.update(all_round_checks(cases))
+    checks.update(comparison_acceptance_checks(cases)["checks"])
     return {"checks": checks, "passed": all(checks.values())}

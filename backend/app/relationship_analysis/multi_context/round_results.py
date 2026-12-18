@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 
 from .candidates import CANDIDATE_RULE, FIXED_POINT_CANDIDATE_LABEL
+from .round_comparison import build_round_comparison
 
 FIXED_POINT_LABEL = "已達固定點"
 LIMIT_LABEL = "未達固定點"
@@ -77,9 +78,10 @@ def result_payload(base, rounds, fixed_state, max_rounds):
     fixed_point = fixed_point_payload(
         reached, fixed_state.round if reached else len(rounds), max_rounds,
         fixed_state.lattices, fixed_state.new_aliases or [], fixed_state.info)
+    status = "fixed_point" if reached else "limit_reached"
     return {
         **base,
-        "status": "fixed_point" if reached else "limit_reached",
+        "status": status,
         "status_label": FIXED_POINT_LABEL if reached else LIMIT_LABEL,
         "complete": True, "input_complete": True,
         "scaling_completed": True, "candidate_selection_completed": True,
@@ -91,6 +93,8 @@ def result_payload(base, rounds, fixed_state, max_rounds):
         "candidates": fixed_point["candidates"],
         "excluded_concepts": fixed_point["excluded_concepts"],
         "round1_candidates": rounds[0]["candidates"],
+        "round_comparison": build_round_comparison(
+            base, rounds, fixed_point, status),
     }
 
 
@@ -108,4 +112,6 @@ def incomplete_result(base, max_rounds, resolution):
         "candidates": [], "excluded_concepts": [],
         "round1_candidates": [], "fixed_point": fixed,
         "fixed_point_reached": False, "fixed_point_round": None,
+        "round_comparison": build_round_comparison(
+            base, [], fixed, "input_incomplete"),
     }

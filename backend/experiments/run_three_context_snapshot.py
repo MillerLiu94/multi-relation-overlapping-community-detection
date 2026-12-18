@@ -10,6 +10,7 @@ from rdflib import Graph
 from app.relationship_analysis.multi_context import (
     build_snapshot, run_first_round, run_rounds,
 )
+from same_members_run import prepare_same_members
 from three_context_cases import (
     SELECTION_FULL, SELECTION_NO_MEMBERSHIP, build_handoff, write_inputs,
 )
@@ -49,6 +50,9 @@ ROUND_CASE_SPECS = (
     {"key": "threeContextMembershipOffRounds",
      "label": "三類別案例（關閉社團成員兩方向，多輪）",
      "kind": "three", "max_rounds": 5, "selection": SELECTION_NO_MEMBERSHIP},
+    {"key": "threeContextSameMembers",
+     "label": "三類別案例（成員相同但新增來源別名）",
+     "kind": "same_members", "max_rounds": 5, "selection": SELECTION_FULL},
 )
 
 
@@ -61,11 +65,11 @@ def _load_snapshot(turtle, metadata, dataset_id, data_version, run_dir):
 
 
 def _case_payload(key, label, dataset_id, data_version, inputs, selection,
-                  result, max_rounds):
+                  result, max_rounds, minimum_size=MINIMUM_SIZE):
     return {
         "case": key, "label": label, "dataset_id": dataset_id,
         "data_version": data_version, "inputs": inputs,
-        "selection": selection, "minimum_size": MINIMUM_SIZE,
+        "selection": selection, "minimum_size": minimum_size,
         "max_rounds": max_rounds, "result": result,
     }
 
@@ -124,21 +128,34 @@ def run(output_root=None, run_id=None):
         **base_inputs,
         "handoff": file_record(handoff_files["sparse"], run_dir),
     }
+    same_snapshot, same_handoff, same_id, same_version, same_inputs = (
+        prepare_same_members(inputs_dir, run_dir, _load_snapshot))
     for spec in ROUND_CASE_SPECS:
+        minimum_size = spec.get("minimum_size", MINIMUM_SIZE)
         if spec["kind"] == "two":
             result = run_rounds(
                 two_snapshot, two_handoff, SELECTION_TWO_CATEGORY,
-                minimum_size=MINIMUM_SIZE, max_rounds=spec["max_rounds"])
+                minimum_size=minimum_size, max_rounds=spec["max_rounds"])
             cases[spec["key"]] = _case_payload(
                 spec["key"], spec["label"], TWO_IDENTIFIER, two_version,
-                two_inputs, SELECTION_TWO_CATEGORY, result, spec["max_rounds"])
+                two_inputs, SELECTION_TWO_CATEGORY, result, spec["max_rounds"],
+                minimum_size)
+        elif spec["kind"] == "same_members":
+            result = run_rounds(
+                same_snapshot, same_handoff, spec["selection"],
+                minimum_size=minimum_size, max_rounds=spec["max_rounds"])
+            cases[spec["key"]] = _case_payload(
+                spec["key"], spec["label"], same_id, same_version,
+                same_inputs, spec["selection"], result, spec["max_rounds"],
+                minimum_size)
         else:
             result = run_rounds(
                 snapshot, handoffs["sparse"], spec["selection"],
-                minimum_size=MINIMUM_SIZE, max_rounds=spec["max_rounds"])
+                minimum_size=minimum_size, max_rounds=spec["max_rounds"])
             cases[spec["key"]] = _case_payload(
                 spec["key"], spec["label"], IDENTIFIER, data_version,
-                three_inputs, spec["selection"], result, spec["max_rounds"])
+                three_inputs, spec["selection"], result, spec["max_rounds"],
+                minimum_size)
 
     two_category_probe = run_rounds(
         two_snapshot, two_handoff, SELECTION_TWO_CATEGORY,
