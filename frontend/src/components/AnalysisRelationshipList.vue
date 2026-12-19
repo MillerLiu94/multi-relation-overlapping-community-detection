@@ -6,8 +6,6 @@ const page = ref(1)
 const type = ref('')
 const query = ref('')
 const pageSize = 20
-const shortId = id => id.split(/[\/#:]/).filter(Boolean).at(-1) || id
-const evidenceLabel = type => ({ R1: '共同課程證據', R2: '共同社團證據', R3: '好友關係證據', R4: '血緣證據' }[type] || '關係證據')
 const filtered = computed(() => {
   const term = query.value.trim().toLowerCase()
   return props.result.relationships.filter(row =>
@@ -32,57 +30,52 @@ watch([type, query, () => props.result.data_version], () => { page.value = 1 })
 </script>
 
 <template>
-  <section aria-label="人物配對與證據" class="analysis-list">
-    <div class="list-heading">
-      <div>
-        <h3>人物間的關係</h3>
-        <p>同一對人物的多種連結會合併顯示，可展開各類關係查看來源證據。</p>
-      </div>
-      <div class="pair-summary" aria-live="polite">
-        <strong>{{ groups.length }}</strong><span>組人物配對</span>
+  <section aria-label="人物配對與證據" class="analysis-list stack gap-3">
+    <div class="list-heading cluster cluster-between">
+      <h3>人物間的關係</h3>
+      <div class="pair-summary cluster" aria-live="polite">
+        <span><strong>{{ groups.length }}</strong> 組人物配對</span>
         <i aria-hidden="true"></i>
-        <strong>{{ filtered.length }}</strong><span>項關係</span>
+        <span><template v-if="filtered.length !== result.relationships.length">符合 {{ filtered.length }} 筆 · </template>共 {{ result.relationships.length }} 筆分析關係</span>
       </div>
     </div>
-    <div v-if="result.relationships.length" class="analysis-filters">
-      <label>搜尋人物
-        <el-input v-model="query" placeholder="輸入姓名或 URI" aria-label="搜尋分析人物" clearable />
+    <div v-if="result.relationships.length" class="analysis-filters filters">
+      <label class="analysis-search field">
+        <span class="field-label">搜尋人物</span>
+        <el-input v-model="query" placeholder="姓名或 URI" aria-label="搜尋分析人物" clearable />
       </label>
-      <div class="analysis-filter">
-        <span>關係類型</span>
+      <div class="analysis-filter field">
+        <span class="field-label">關係類型</span>
         <el-select v-model="type" aria-label="關係類型" :empty-values="[null, undefined]">
           <el-option value="" label="全部關係" />
           <el-option v-for="(item, id) in result.relation_types" :key="id" :value="id" :label="`${id} ${item.label}`" />
         </el-select>
       </div>
     </div>
-    <p v-if="result.relationships.length" class="analysis-count" aria-live="polite">
-      符合 {{ filtered.length }} 筆，共 {{ result.relationships.length }} 筆分析關係。
-    </p>
     <el-empty v-if="!visible.length" :image-size="65"
       :description="result.relationships.length ? '找不到符合條件的配對' : '沒有具備證據的人物配對'" />
     <div v-else class="pair-cards" role="list">
       <article v-for="group in visible" :key="group.people.map(person => person.id).join('|')"
         class="pair-card" role="listitem">
         <h4 class="pair-title">{{ group.people[0].label }} ↔ {{ group.people[1].label }}</h4>
-        <p class="person-identities">
-          識別資訊：<span v-for="(person, index) in group.people" :key="person.id">
-            <span v-if="index"> · </span>{{ person.label }}（<code :title="person.id">{{ shortId(person.id) }}</code>）
-          </span>
-        </p>
-        <div class="relation-list">
+        <div class="relation-list stack gap-1">
           <div v-for="row in group.relationships" :key="row.type" class="relation-item">
-            <p class="relation-summary"><strong>{{ row.type }} {{ result.relation_types[row.type].label }}</strong> · 權重 {{ row.weight }}</p>
-            <p class="evidence-heading">{{ row.evidence.length }} 項關係證據 · {{ evidenceLabel(row.type) }}：</p>
+            <p class="relation-summary cluster">
+              <strong>{{ row.type }} {{ result.relation_types[row.type].label }}</strong>
+              <span class="relation-weight">權重 {{ row.weight }}</span>
+            </p>
             <ul class="evidence-list">
               <li v-for="item in row.evidence" :key="JSON.stringify(item.facts)">
-                <strong>{{ item.label }}</strong> <code v-if="item.entity">{{ item.entity.id }}</code>
-                <details v-if="item.facts.length" class="analysis-evidence">
-                  <summary>查看原始事實</summary>
-                  <span v-for="fact in item.facts" :key="JSON.stringify(fact)" class="analysis-fact">
-                    {{ fact.subject.label }} → {{ fact.object.label }} <code>{{ fact.predicate }}</code>
-                  </span>
+                <details v-if="item.facts.length || item.entity" class="analysis-evidence">
+                  <summary><strong class="evidence-label">{{ item.label }}</strong></summary>
+                  <div class="analysis-evidence-body">
+                    <code v-if="item.entity" class="evidence-uri">{{ item.entity.id }}</code>
+                    <span v-for="fact in item.facts" :key="JSON.stringify(fact)" class="analysis-fact">
+                      {{ fact.subject.label }} → {{ fact.object.label }} <code>{{ fact.predicate }}</code>
+                    </span>
+                  </div>
                 </details>
+                <strong v-else class="evidence-label">{{ item.label }}</strong>
               </li>
             </ul>
           </div>
@@ -99,32 +92,52 @@ watch([type, query, () => props.result.data_version], () => { page.value = 1 })
 </template>
 
 <style scoped>
-.analysis-list { display: grid; gap: .75rem; }
-.list-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: .6rem 1rem; }
-.list-heading h3 { margin: .35rem 0 .15rem; }
-.list-heading p { margin: 0; color: var(--muted); font-size: var(--text-sm); }
-.pair-summary { display: flex; align-items: baseline; gap: .3rem; color: var(--muted); font-size: var(--text-sm); }
-.pair-summary strong { color: var(--ink); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-.pair-summary i { width: 1px; height: 1rem; margin: 0 .4rem; background: var(--line); }
-.analysis-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem; max-width: 36rem; }
-.analysis-filters label, .analysis-filter { display: grid; gap: .3rem; font-size: var(--text-sm); }
-.analysis-count { margin: 0; color: var(--muted); font-size: var(--text-sm); }
-.pair-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; margin: 0; padding: 0; }
-.pair-card { display: block; box-sizing: border-box; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
-.pair-title { margin: 0 0 .45rem; font-size: var(--text-md); }
-.person-identities { margin: 0 0 .7rem; color: var(--muted); }
-.person-identities code, .analysis-evidence code, .pair-uris code { color: inherit; overflow-wrap: anywhere; }
-.relation-list { display: grid; gap: .55rem; }
+.analysis-list { max-width: 56rem; }
+.list-heading { align-items: baseline; row-gap: var(--space-2); column-gap: var(--space-4); }
+.list-heading h3 { margin: 0; font-size: var(--text-lg); line-height: 1.3; }
+.pair-summary { align-items: baseline; row-gap: var(--space-1); column-gap: var(--space-2); color: var(--muted); font-size: var(--text-sm); }
+.pair-summary strong { color: var(--ink); font-size: var(--text-base); font-variant-numeric: tabular-nums; }
+.pair-summary i { width: 1px; height: 1rem; margin: 0 .35rem; background: var(--line); align-self: center; }
+.analysis-filters { max-width: 40rem; }
+.pair-cards { display: grid; margin: 0; padding: 0; }
+.pair-card { display: block; box-sizing: border-box; padding: .8rem 0; min-width: 0; }
+.pair-card + .pair-card { border-top: 1px solid var(--line); }
+.pair-title { margin: 0 0 .2rem; font-size: var(--text-base); font-weight: 650; overflow-wrap: anywhere; }
 .relation-item { min-width: 0; }
-.relation-summary { margin: 0 0 .4rem; }
-.evidence-heading { margin: 0 0 .25rem; }
-.evidence-list, .pair-uris ul { margin: .25rem 0 .65rem; padding-left: 1.5rem; }
-.evidence-list li { overflow-wrap: anywhere; }
-.analysis-evidence, .pair-uris { margin-top: .25rem; font-size: var(--text-sm); }
-.analysis-evidence summary, .pair-uris summary { cursor: pointer; width: fit-content; color: var(--accent); }
-.analysis-evidence code { color: var(--muted); overflow-wrap: anywhere; }
-.analysis-fact { display: block; overflow-wrap: anywhere; }
+.relation-summary { margin: 0; align-items: baseline; row-gap: var(--space-1); }
+.relation-summary strong { font-weight: 600; }
+.relation-weight { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.evidence-list { display: grid; gap: 0; margin: .05rem 0 0; padding: 0; list-style: none; }
+.evidence-list li { min-width: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.evidence-label { font-weight: 500; }
+.analysis-evidence summary, .pair-uris summary {
+  display: inline-flex; align-items: center; gap: .3rem; width: fit-content; min-height: 1.75rem;
+  padding: .05rem 0; list-style: none; cursor: pointer;
+}
+.analysis-evidence summary { color: var(--ink); }
+.pair-uris summary { color: var(--muted); font-size: var(--text-xs); }
+.analysis-evidence summary::-webkit-details-marker, .pair-uris summary::-webkit-details-marker { display: none; }
+.analysis-evidence summary::before, .pair-uris summary::before {
+  content: '▸'; color: var(--muted); font-size: var(--text-xs); line-height: 1;
+  transition: transform .15s ease, color .15s ease;
+}
+.analysis-evidence summary:hover, .pair-uris summary:hover,
+.analysis-evidence[open] > summary, .pair-uris[open] > summary { color: var(--accent); }
+.analysis-evidence summary:hover::before, .pair-uris summary:hover::before,
+.analysis-evidence[open] > summary::before, .pair-uris[open] > summary::before { color: var(--accent); }
+.analysis-evidence[open] > summary::before, .pair-uris[open] > summary::before { transform: rotate(90deg); }
+.analysis-evidence-body, .pair-uris ul { font-size: var(--text-xs); }
+.analysis-evidence-body { padding: 0 0 .25rem .95rem; }
+.analysis-evidence code, .pair-uris code { color: var(--muted); overflow-wrap: anywhere; }
+.evidence-uri { display: block; margin: .1rem 0 .15rem; }
+.analysis-fact { display: block; overflow-wrap: anywhere; color: var(--muted); }
+.analysis-fact code { color: inherit; }
+.pair-uris { margin-top: .2rem; }
+.pair-uris ul { margin: .1rem 0 0; padding-left: 1.1rem; }
 @media (max-width: 620px) {
-  .pair-card { padding: .85rem; }
+  .analysis-evidence summary, .pair-uris summary { min-height: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .analysis-evidence summary::before, .pair-uris summary::before { transition: none; }
 }
 </style>

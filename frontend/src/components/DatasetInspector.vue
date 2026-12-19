@@ -53,7 +53,7 @@ const entityCount = computed(() => props.counts.person + props.counts.course + p
       <p class="inspector-note">
         點選二元表的列或互動圖的節點，這裡會顯示該實體的屬性與識別碼。
       </p>
-      <dl class="property-list meta-list">
+      <dl class="property-list meta-list kv-list">
         <div><dt>實體總數</dt><dd>{{ entityCount }}</dd></div>
         <div><dt>生成器</dt><dd>{{ dataset.generator_version || '未記錄' }}</dd></div>
         <div><dt>隨機種子</dt><dd>{{ dataset.config?.seed ?? '—' }}</dd></div>
