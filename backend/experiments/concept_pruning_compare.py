@@ -1,9 +1,10 @@
 """核對六人未剪枝結果、正式 E5 基準與封存脈絡重跑的一致性。"""
 from concept_pruning_identities import (
-    candidate_keys, candidate_map, community_keys, community_members,
-    community_sources_map, concept_keys, full_people, overlap_key,
-    people_names, result_candidates, result_communities, result_concepts,
-    result_overlap,
+    candidate_map, community_members, full_people, people_names,
+    result_candidates, result_communities, result_concepts, result_overlap,
+)
+from concept_pruning_result_checks import (
+    common_comparison_checks, compare_rerun_groups,
 )
 from experiment_common import dict_or_empty
 
@@ -92,7 +93,7 @@ def compare_formal_e5(pipeline_result, formal_record, *, minimum_support=None):
             "overlapping_members": formal_result.get("overlapping_members") or [],
         },
     }
-    checks = _common_comparison_checks(formal_view, pipeline_result)
+    checks = common_comparison_checks(formal_view, pipeline_result)
     actual_candidates = result_candidates(pipeline_result)
     checks.update({
         "candidate_people_match": (
@@ -122,41 +123,11 @@ def compare_formal_e5(pipeline_result, formal_record, *, minimum_support=None):
     return comparison
 
 
-def _common_comparison_checks(source, target):
-    source_candidates = result_candidates(source)
-    target_candidates = result_candidates(target)
-    source_communities = result_communities(source)
-    target_communities = result_communities(target)
-    return {
-        "concepts_match": (
-            concept_keys(result_concepts(source))
-            == concept_keys(result_concepts(target))),
-        "candidates_match": (
-            candidate_keys(source_candidates) == candidate_keys(target_candidates)),
-        "relation_attributes_match": (
-            candidate_map(source_candidates, "relation_attributes")
-            == candidate_map(target_candidates, "relation_attributes")),
-        "supporting_pairs_match": (
-            candidate_map(source_candidates, "supporting_pairs")
-            == candidate_map(target_candidates, "supporting_pairs")),
-        "community_sources_match": (
-            community_sources_map(source_communities, source_candidates)
-            == community_sources_map(target_communities, target_candidates)),
-        "communities_match": (
-            community_keys(source_communities, source_candidates)
-            == community_keys(target_communities, target_candidates)),
-        "overlapping_members_match": (
-            overlap_key(result_overlap(source))
-            == overlap_key(result_overlap(target))),
-    }
-
-
 def compare_rerun(source_result, pipeline_result, *, pruning_comparison=None):
-    checks = _common_comparison_checks(source_result, pipeline_result)
+    checks = common_comparison_checks(source_result, pipeline_result)
     source_comparison = dict_or_empty(source_result.get("pruning_comparison"))
     if source_comparison:
         if pruning_comparison is not None:
-            from concept_pruning_comparison import compare_rerun_groups
             checks.update(compare_rerun_groups(
                 source_comparison.get("groups"),
                 pruning_comparison.get("groups")))

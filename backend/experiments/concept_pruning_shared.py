@@ -3,7 +3,13 @@ import hashlib
 import json
 
 from concept_enumeration import PRUNING_POSITION
+from concept_pruning_groups import (
+    enumeration_of, group_pair, pruning_records_of,
+)
 from concept_pruning_identities import result_concepts
+from concept_pruning_settings import (
+    SHARED_SETTING_FIELDS, SUPPORT_THRESHOLD_RULE,
+)
 
 
 def prefixed_checks(prefix, checks):
@@ -36,7 +42,7 @@ def shared_inputs(context, context_record=None):
         "distance_threshold": distance.get("threshold"),
         "minimum_size": distance.get("minimum_size"),
         "support_threshold": distance.get("minimum_size"),
-        "support_threshold_rule": "minimum_size",
+        "support_threshold_rule": SUPPORT_THRESHOLD_RULE,
         "clustering": {
             "threshold": distance.get("threshold"),
             "minimum_size": distance.get("minimum_size"),
@@ -49,32 +55,30 @@ def shared_inputs(context, context_record=None):
     }
 
 
-def settings_checks(context, unpruned, pruned, threshold):
+def settings_checks(context, groups):
+    unpruned, pruned = group_pair(groups)
     u_settings = unpruned.get("settings") or {}
     p_settings = pruned.get("settings") or {}
-    u_enum = unpruned.get("enumeration") or {}
-    p_enum = pruned.get("enumeration") or {}
+    u_enum = enumeration_of(unpruned)
+    p_enum = enumeration_of(pruned)
     context_settings = context.get("settings") or {}
-    shared_fields = (
-        "enumerator_version", "candidate_rule", "scaling_rule", "rca_rounds",
-        "minimum_size", "distance_threshold", "candidate_clustering_rule",
-        "candidate_clustering_version",
-    )
+    threshold = (context.get("distance") or {}).get("minimum_size")
     return {
         "context_support_threshold_equals_minimum_size": (
             context_settings.get("support_threshold") == threshold),
         "groups_share_non_pruning_settings": (
             all(u_settings.get(field) == p_settings.get(field)
-                for field in shared_fields)
+                for field in SHARED_SETTING_FIELDS)
             and all(
                 u_settings.get(field) == context_settings.get(field)
-                for field in shared_fields if field in context_settings)
+                for field in SHARED_SETTING_FIELDS
+                if field in context_settings)
         ),
         "pruned_threshold_equals_minimum_size": (
             p_settings.get("support_threshold") == threshold
             and (p_settings.get("pruning") or {}).get("threshold") == threshold
             and (p_settings.get("pruning") or {}).get("threshold_source")
-            == "minimum_size"
+            == SUPPORT_THRESHOLD_RULE
         ),
         "pruned_uses_minimum_size_for_support": (
             p_enum.get("minimum_support") == threshold
@@ -84,7 +88,7 @@ def settings_checks(context, unpruned, pruned, threshold):
         "unpruned_has_no_pruning": (
             u_enum.get("pruning_enabled") is False
             and u_enum.get("minimum_support") is None
-            and (u_enum.get("pruning_records") or []) == []
+            and pruning_records_of(unpruned) == []
             and (u_settings.get("pruning") or {}).get("enabled") is False
         ),
         "same_enumerator_version": (
@@ -97,24 +101,22 @@ def settings_checks(context, unpruned, pruned, threshold):
     }
 
 
-def count_checks(unpruned, pruned):
-    u_enum = unpruned.get("enumeration") or {}
-    p_enum = pruned.get("enumeration") or {}
-    u_counts = u_enum.get("counts") or {}
-    p_counts = p_enum.get("counts") or {}
-    u_records = u_enum.get("pruning_records") or []
-    p_records = p_enum.get("pruning_records") or []
-    u_retained = len(result_concepts(unpruned))
-    p_retained = len(result_concepts(pruned))
+def _branch_counts_consistent(group):
+    enum = enumeration_of(group)
+    counts = enum.get("counts") or {}
+    records = pruning_records_of(group)
+    retained = len(result_concepts(group))
+    return (
+        counts.get("retained_concepts") == retained
+        and counts.get("pruned_branches") == len(records)
+        and counts.get("visited_branches") == retained + len(records)
+    )
+
+
+def count_checks(groups):
+    unpruned, pruned = group_pair(groups)
     return {
         "unpruned_branch_counts_consistent": (
-            u_counts.get("retained_concepts") == u_retained
-            and u_counts.get("pruned_branches") == 0 == len(u_records)
-            and u_counts.get("visited_branches") == u_retained
-        ),
-        "pruned_branch_counts_consistent": (
-            p_counts.get("retained_concepts") == p_retained
-            and p_counts.get("pruned_branches") == len(p_records)
-            and p_counts.get("visited_branches") == p_retained + len(p_records)
-        ),
+            _branch_counts_consistent(unpruned)),
+        "pruned_branch_counts_consistent": _branch_counts_consistent(pruned),
     }

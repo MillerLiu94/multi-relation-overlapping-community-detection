@@ -2,7 +2,10 @@
 from app.formal_contexts.tables import BinaryTable
 from app.relationship_analysis.candidate_experiments import _candidate_result
 from app.relationship_analysis.rca_scaling import _candidate_diagnostics
-from concept_enumeration import ENUMERATOR_VERSION, PRUNING_POSITION, run_enumeration
+from concept_enumeration import run_enumeration
+from concept_pruning_groups import paired_groups
+from concept_pruning_identities import concept_key
+from concept_pruning_settings import group_settings
 
 
 def _original_table(matrix):
@@ -27,30 +30,6 @@ def _clustering_input(distance):
     }
 
 
-def _group_settings(context, pruning):
-    distance = context["distance"]
-    settings = context["settings"]
-    threshold = distance["minimum_size"]
-    pruning_settings = (
-        {
-            "enabled": True,
-            "position": PRUNING_POSITION,
-            "threshold": threshold,
-            "threshold_source": "minimum_size",
-        }
-        if pruning
-        else {"enabled": False, "position": "none"}
-    )
-    return {
-        **settings,
-        "support_threshold": threshold if pruning else settings.get(
-            "support_threshold", threshold),
-        "pruning": pruning_settings,
-        "minimum_size": distance["minimum_size"],
-        "distance_threshold": distance["threshold"],
-    }
-
-
 def run_pipeline(context, *, pruning=False):
     matrix = context["matrix"]
     threshold = context["distance"]["minimum_size"]
@@ -69,7 +48,7 @@ def run_pipeline(context, *, pruning=False):
         _clustering_input(context["distance"]), candidates,
         rca={"status": "complete"})
     return {
-        "settings": _group_settings(context, pruning),
+        "settings": group_settings(context, pruning),
         "enumeration": enumeration,
         "candidate_selection": {
             "candidates": candidates,
@@ -80,16 +59,9 @@ def run_pipeline(context, *, pruning=False):
 
 
 def _annotate_pruning_records(records, unpruned_concepts):
-    lookup = {
-        (tuple(sorted(row["extent"])), tuple(sorted(row["intent"]))): row["id"]
-        for row in unpruned_concepts
-    }
+    lookup = {concept_key(row): row["id"] for row in unpruned_concepts}
     for record in records:
-        key = (
-            tuple(sorted(record["extent"])),
-            tuple(sorted(record["intent"])),
-        )
-        record["unpruned_concept_id"] = lookup.get(key)
+        record["unpruned_concept_id"] = lookup.get(concept_key(record))
 
 
 def run_groups(context):
@@ -98,4 +70,4 @@ def run_groups(context):
     _annotate_pruning_records(
         pruned["enumeration"]["pruning_records"],
         unpruned["enumeration"]["concepts"])
-    return {"unpruned": unpruned, "pruned": pruned}
+    return paired_groups(unpruned, pruned)

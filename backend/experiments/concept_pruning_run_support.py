@@ -4,6 +4,7 @@ import sys
 from dataclasses import dataclass
 
 from concept_pruning_context import display_path
+from concept_pruning_groups import group_counts, group_record_counts
 
 SCRIPT = "backend/experiments/run_apriori_pruning.py"
 METHOD = (
@@ -145,18 +146,10 @@ def manifest_payload(meta, result):
         payload["source_record"] = meta.source_record
     comparison = result.get("pruning_comparison")
     if isinstance(comparison, dict):
-        groups = comparison.get("groups") or {}
+        groups = comparison.get("groups")
         payload["pruning_comparison"] = {
             "passed": comparison.get("passed") is True,
-            "counts": {
-                name: ((groups.get(name) or {}).get("enumeration") or {}).get(
-                    "counts")
-                for name in ("unpruned", "pruned")
-            },
-            "pruning_record_counts": {
-                name: len(((groups.get(name) or {}).get("enumeration") or {})
-                          .get("pruning_records") or [])
-                for name in ("unpruned", "pruned")
-            },
+            "counts": group_counts(groups),
+            "pruning_record_counts": group_record_counts(groups),
         }
     return payload

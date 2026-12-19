@@ -1,4 +1,5 @@
 """核對剪枝紀錄的屬性組合、支持度、門檻與未剪枝概念追溯。"""
+from concept_pruning_identities import concept_key
 
 
 def _string_list(value):
@@ -32,11 +33,7 @@ def pruning_record_checks(matrix, records, threshold, unpruned_concepts):
     unpruned_by_key = {}
     for concept in concepts:
         if isinstance(concept, dict):
-            key = (
-                tuple(sorted(concept.get("extent", []))),
-                tuple(sorted(concept.get("intent", []))),
-            )
-            unpruned_by_key[key] = concept.get("id")
+            unpruned_by_key[concept_key(concept)] = concept.get("id")
     flags = {
         "pruning_records_well_formed": True,
         "pruning_record_supports_match_archived_matrix": True,
@@ -76,7 +73,7 @@ def pruning_record_checks(matrix, records, threshold, unpruned_concepts):
             flags["pruning_record_thresholds_equal_minimum_size"] = False
         if not (support < threshold and recorded_threshold == threshold):
             flags["pruning_record_supports_below_threshold"] = False
-        key = (tuple(sorted(matching)), tuple(sorted(intent)))
+        key = concept_key({"extent": matching, "intent": intent})
         matched_id = unpruned_by_key.get(key)
         if matched_id is None or record.get("unpruned_concept_id") != matched_id:
             flags["pruning_records_trace_unpruned_concepts"] = False
