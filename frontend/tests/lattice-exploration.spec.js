@@ -35,6 +35,15 @@ test('three lattices support graph selection, navigation and list linking', asyn
   await page.getByRole('button', { name: '生成並保存小型資料集' }).click()
   await page.getByRole('tab', { name: '初始概念格' }).click()
   await expect(page.getByRole('heading', { name: '初始概念格' })).toBeVisible()
+  const chart = page.getByTestId('lattice-graph')
+  await expect(page.getByText('圖中 1 個概念')).toBeVisible()
+  await expect.poll(async () => (await chart.boundingBox())?.height ?? 0).toBeGreaterThan(300)
+  const initialHeight = (await chart.boundingBox()).height
+  await page.getByRole('button', { name: '展開圖表' }).click()
+  await expect(page.getByRole('button', { name: '收合圖表' })).toBeVisible()
+  await expect.poll(async () => (await chart.boundingBox())?.height ?? 0).toBeGreaterThan(initialHeight + 100)
+  await page.getByRole('button', { name: '收合圖表' }).click()
+  await expect(page.getByRole('button', { name: '展開圖表' })).toBeVisible()
   for (const [index, name] of ['人物', '課程', '社團'].entries()) {
     await page.getByRole('tab', { name, exact: true }).last().click()
     const graph = page.getByTestId('lattice-graph')

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { FullScreen } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowUp } from '@element-plus/icons-vue'
 import LatticeGraph from './LatticeGraph.vue'
 import GraphNavigation from './GraphNavigation.vue'
 import { attributeLabel, conceptSummary, createEntityLabels } from '../latticeLabels'
@@ -50,14 +50,14 @@ watch(() => props.result, () => { loaded.value = {}; expanded.value = false })
     <section class="lattice-graph-panel" aria-label="概念格圖表">
       <div class="lattice-graph-toolbar">
         <div class="lattice-graph-count">
-          <span class="lattice-graph-count__dot" aria-hidden="true" />
-          <span>共 <strong>{{ concepts.length }}</strong> 個概念</span>
+          <span>圖中 <strong>{{ concepts.length }}</strong> 個概念</span>
         </div>
         <div class="lattice-graph-actions">
-          <el-button :icon="FullScreen" :aria-pressed="expanded" @click="expanded = !expanded">
-            {{ expanded ? '縮小圖表' : '放大圖表' }}
+          <GraphNavigation class="lattice-graph-navigation" show-fit @zoom="graph?.zoom($event)" @fit="graph?.fit()" />
+          <span class="lattice-graph-divider" aria-hidden="true" />
+          <el-button class="lattice-expand-button" :icon="expanded ? ArrowDown : ArrowUp" @click="expanded = !expanded">
+            {{ expanded ? '收合圖表' : '展開圖表' }}
           </el-button>
-          <GraphNavigation show-fit @zoom="graph?.zoom($event)" @fit="graph?.fit()" />
         </div>
       </div>
       <LatticeGraph ref="graph" :key="`${result.id}-${tab}`" :concepts="concepts" :entities="entities"
@@ -114,10 +114,10 @@ watch(() => props.result, () => { loaded.value = {}; expanded.value = false })
   border-bottom: 1px solid var(--line);
   background: linear-gradient(105deg, var(--surface), #f7f9fb);
 }
-.lattice-graph-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.lattice-graph-count { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: var(--text-sm); }
+.lattice-graph-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lattice-graph-count { display: inline-flex; align-items: center; color: var(--muted); font-size: var(--text-sm); }
 .lattice-graph-count strong { color: var(--ink); font-size: 1rem; }
-.lattice-graph-count__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--person); }
+.lattice-graph-divider { width: 1px; height: 24px; background: var(--line); }
 .lattice-concept-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
 .lattice-concept-title strong { font-weight: 600; }
 .lattice-concept-summary { color: var(--muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
@@ -131,7 +131,11 @@ watch(() => props.result, () => { loaded.value = {}; expanded.value = false })
 .lattice-uri-details ul { margin: 6px 0 0; padding-left: 18px; }
 .lattice-uri-details code { overflow-wrap: anywhere; }
 @media (max-width: 420px) {
-  .lattice-graph-toolbar { align-items: flex-start; flex-direction: column; }
-  .lattice-graph-actions { width: 100%; justify-content: space-between; }
+  .lattice-graph-toolbar { flex-wrap: wrap; gap: 8px 12px; }
+  .lattice-graph-actions { display: contents; }
+  .lattice-graph-count { order: 1; }
+  .lattice-expand-button { order: 2; }
+  .lattice-graph-navigation { order: 3; }
+  .lattice-graph-divider { display: none; }
 }
 </style>

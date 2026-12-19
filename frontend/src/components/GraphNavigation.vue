@@ -8,8 +8,8 @@ defineEmits(['zoom', 'fit'])
 <template>
   <div class="graph-navigation">
     <el-button-group role="group" aria-label="圖形縮放">
-      <el-button :icon="ZoomIn" aria-label="放大" title="放大" @click="$emit('zoom', 1.25)" />
       <el-button :icon="ZoomOut" aria-label="縮小" title="縮小" @click="$emit('zoom', 0.8)" />
+      <el-button :icon="ZoomIn" aria-label="放大" title="放大" @click="$emit('zoom', 1.25)" />
     </el-button-group>
     <el-button v-if="showFit" class="fit-button" :icon="FullScreen" @click="$emit('fit')">
       回到完整視野
