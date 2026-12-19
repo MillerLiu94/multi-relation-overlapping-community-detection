@@ -1,6 +1,9 @@
 """未剪枝基準的封存、六人預期值、正式 E5 與重跑驗收檢查。"""
-from concept_pruning_compare import expected_six_person_checks
+from concept_pruning_compare import (
+    expected_six_person_checks, expected_six_person_pruned_checks,
+)
 from concept_pruning_context import validate_context
+from concept_pruning_shared import prefixed_checks
 from experiment_common import dict_or_empty
 
 
@@ -66,7 +69,7 @@ def archive_checks(context):
 
 
 def acceptance_checks(context, pipeline_result, formal_comparison=None,
-                      rerun_comparison=None):
+                      rerun_comparison=None, pruning_comparison=None):
     checks = archive_checks(context)
     checks.update(expected_six_person_checks(pipeline_result))
     if formal_comparison is not None:
@@ -74,12 +77,23 @@ def acceptance_checks(context, pipeline_result, formal_comparison=None,
             formal_comparison.get("formal_e5_is_unpruned") is True)
         checks["formal_e5_comparison_passed"] = (
             formal_comparison.get("passed") is True)
-        for key, value in (formal_comparison.get("checks") or {}).items():
-            checks[f"formal_e5_{key}"] = bool(value)
+        checks.update(prefixed_checks(
+            "formal_e5_", formal_comparison.get("checks")))
+    if pruning_comparison is not None:
+        pruning_comparison = dict_or_empty(pruning_comparison)
+        checks["pruning_comparison_passed"] = (
+            pruning_comparison.get("passed") is True)
+        checks.update(prefixed_checks(
+            "pruning_", pruning_comparison.get("checks")))
+        pruned = dict_or_empty(pruning_comparison.get("groups")).get("pruned")
+        if isinstance(pruned, dict):
+            checks.update(expected_six_person_pruned_checks(pruned))
+        else:
+            checks["pruned_six_person_checks_present"] = False
     if rerun_comparison is not None:
         checks["rerun_comparison_passed"] = rerun_comparison.get("passed") is True
-        for key, value in (rerun_comparison.get("checks") or {}).items():
-            checks[f"rerun_{key}"] = bool(value)
+        checks.update(prefixed_checks(
+            "rerun_", rerun_comparison.get("checks")))
     return {"checks": checks, "passed": all(checks.values())}
 
 

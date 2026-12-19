@@ -6,7 +6,10 @@ from dataclasses import dataclass
 from concept_pruning_context import display_path
 
 SCRIPT = "backend/experiments/run_apriori_pruning.py"
-METHOD = "one-round RCA scaled person context unpruned concept enumeration baseline"
+METHOD = (
+    "one-round RCA scaled person context unpruned versus "
+    "search-time pruned concept enumeration comparison"
+)
 
 
 @dataclass(frozen=True)
@@ -89,7 +92,7 @@ def _execution_fields(meta):
 
 
 def result_payload(meta, *, pipeline, acceptance, formal_comparison=None,
-                   rerun_comparison=None):
+                   rerun_comparison=None, pruning_comparison=None):
     result = {
         **_execution_fields(meta),
         "context": meta.context_record,
@@ -99,6 +102,8 @@ def result_payload(meta, *, pipeline, acceptance, formal_comparison=None,
         "clustering_result": pipeline["clustering_result"],
         "acceptance": acceptance,
     }
+    if pruning_comparison is not None:
+        result["pruning_comparison"] = pruning_comparison
     if formal_comparison is not None:
         result["formal_e5_comparison"] = formal_comparison
     if rerun_comparison is not None:
@@ -106,12 +111,19 @@ def result_payload(meta, *, pipeline, acceptance, formal_comparison=None,
     return result
 
 
-def settings_payload(meta):
-    return {
+def settings_payload(meta, pruning_comparison=None):
+    payload = {
         **_execution_fields(meta),
         "context_file": meta.context_record,
         "context_summary": context_summary(meta.context),
     }
+    if pruning_comparison is not None:
+        payload["pruning_comparison"] = {
+            "shared": pruning_comparison.get("shared"),
+            "settings": pruning_comparison.get("settings"),
+            "passed": pruning_comparison.get("passed"),
+        }
+    return payload
 
 
 def manifest_payload(meta, result):
@@ -131,4 +143,20 @@ def manifest_payload(meta, result):
     }
     if meta.source_record is not None:
         payload["source_record"] = meta.source_record
+    comparison = result.get("pruning_comparison")
+    if isinstance(comparison, dict):
+        groups = comparison.get("groups") or {}
+        payload["pruning_comparison"] = {
+            "passed": comparison.get("passed") is True,
+            "counts": {
+                name: ((groups.get(name) or {}).get("enumeration") or {}).get(
+                    "counts")
+                for name in ("unpruned", "pruned")
+            },
+            "pruning_record_counts": {
+                name: len(((groups.get(name) or {}).get("enumeration") or {})
+                          .get("pruning_records") or [])
+                for name in ("unpruned", "pruned")
+            },
+        }
     return payload

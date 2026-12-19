@@ -1,0 +1,216 @@
+{
+  "run_id": "20261219T090355Z-6e108784",
+  "created_at": "2026-12-19T09:03:55.005943+00:00",
+  "script": "backend/experiments/run_apriori_pruning.py",
+  "method": "one-round RCA scaled person context unpruned versus search-time pruned concept enumeration comparison",
+  "command": "\".venv/Scripts/python.exe\" backend/experiments/run_apriori_pruning.py",
+  "rerun_command": "\".venv/Scripts/python.exe\" backend/experiments/run_apriori_pruning.py --context \"data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T090355Z-6e108784/context.json\"",
+  "environment": {
+    "python_version": "3.14.6",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "executable": "C:\\Workspace\\Project\\web_dev\\national_science_project-sections\\.venv\\Scripts\\python.exe"
+  },
+  "source": {
+    "dataset_id": "candidateScopeSix",
+    "data_version": "cbd9bf06c1d049856c01ea9f143e711dd5b0217132e8c0bd4e3f8f2bc38d7b54",
+    "input_source": "snapshot_analysis",
+    "source_stage": null,
+    "inference_job_id": null,
+    "inference_source": null,
+    "pair_version": "pairs-v1-df85e32bb581d820b53b6437e18a6a639c3bbaa2db7153ef9e4c3790bcb27400",
+    "pair_input": {
+      "version": "pairs-v1-df85e32bb581d820b53b6437e18a6a639c3bbaa2db7153ef9e4c3790bcb27400",
+      "dataset_id": "candidateScopeSix",
+      "data_version": "cbd9bf06c1d049856c01ea9f143e711dd5b0217132e8c0bd4e3f8f2bc38d7b54",
+      "input_source": "snapshot_analysis",
+      "source_analysis": {
+        "rule_version": "shared-participation-v1",
+        "strategy_version": "fixed-r1-r4-v1",
+        "schema_version": "dafb3febfb7ab5efdbeabd0910342ad521c4d9510de74db01ce602db1c82e40f"
+      },
+      "coverage": {
+        "R1": "complete",
+        "R2": "complete",
+        "R3": "complete",
+        "R4": "complete"
+      }
+    },
+    "initial_lattice": {
+      "id": "0eb783a65f0d4b43ab78a048a9ae250b",
+      "version": "cbd9bf06c1d049856c01ea9f143e711dd5b0217132e8c0bd4e3f8f2bc38d7b54",
+      "concept_count": 3
+    },
+    "rule_version": "shared-participation-v1",
+    "strategy_version": "fixed-r1-r4-v1",
+    "schema_version": "dafb3febfb7ab5efdbeabd0910342ad521c4d9510de74db01ce602db1c82e40f",
+    "weight_version": "weights-v1-909efb6ff6abf692200914c8adcb807e3c90fcd024fec0345447490d1af9b4d3",
+    "scaling_rule": "one_round_existential",
+    "rca_rounds": 1,
+    "candidate_rule": "新增關係屬性且非全體人物概念",
+    "comparison_kind": "formal",
+    "formal_e5": true
+  },
+  "formal_e5_baseline": {
+    "candidate_scope_run_id": "20261218T061026Z-71b1f5d3",
+    "formal_e5_run_id": "4d99537e7bab4caab107a38fbeaaa2ba",
+    "e4_run_id": "5195c9dfc4d0409f8b8688c0504f12cc",
+    "parent_run_id": null,
+    "dataset_id": "candidateScopeSix",
+    "data_version": "cbd9bf06c1d049856c01ea9f143e711dd5b0217132e8c0bd4e3f8f2bc38d7b54",
+    "comparison_kind": "formal",
+    "formal_e5": true,
+    "record": {
+      "path": "data/experiments/rca-research-comparisons/candidate-scope-comparison/runs/20261218T061026Z-71b1f5d3/records/community-experiments/candidateScopeSix/4d99537e7bab4caab107a38fbeaaa2ba.json",
+      "sha256": "b7d9242f1380f648f2b20c6284e18d8a10fce5af5693ed2a1faad131ad4172ca"
+    },
+    "source_turtle": {
+      "path": "data/experiments/rca-research-comparisons/candidate-scope-comparison/runs/20261218T061026Z-71b1f5d3/records/versions/candidateScopeSix/cbd9bf06c1d049856c01ea9f143e711dd5b0217132e8c0bd4e3f8f2bc38d7b54.ttl",
+      "sha256": "cbd9bf06c1d049856c01ea9f143e711dd5b0217132e8c0bd4e3f8f2bc38d7b54"
+    },
+    "candidate_scope_result": {
+      "path": "data/experiments/rca-research-comparisons/candidate-scope-comparison/runs/20261218T061026Z-71b1f5d3/result.json",
+      "sha256": "1ed3c0e5332ee841cf55565d628dd21e13143b425ba839af4a064a0067cefc0a"
+    },
+    "meeting_summary": {
+      "path": "data/experiments/rca-research-comparisons/candidate-scope-comparison/runs/20261218T061026Z-71b1f5d3/meeting-summary.md",
+      "sha256": "72d2b801000140f1b3c3ed2802a6da472ee2a4f956ecdc02199f714648e730a3"
+    }
+  },
+  "settings": {
+    "support_threshold": 3,
+    "pruning": {
+      "enabled": false,
+      "position": "none"
+    },
+    "enumerator_version": "close-by-one-v1",
+    "candidate_rule": "新增關係屬性且非全體人物概念",
+    "scaling_rule": "one_round_existential",
+    "rca_rounds": 1,
+    "minimum_size": 3,
+    "distance_threshold": 0.5,
+    "candidate_clustering_rule": "candidate_scoped_maximal_cliques_merge_same_members_exclude_strict_subset",
+    "candidate_clustering_version": "candidate-scoped-maximal-cliques-v1"
+  },
+  "distance_settings": {
+    "people": [
+      "https://example.org/rca-six/A",
+      "https://example.org/rca-six/B",
+      "https://example.org/rca-six/C",
+      "https://example.org/rca-six/D",
+      "https://example.org/rca-six/E",
+      "https://example.org/rca-six/F"
+    ],
+    "threshold": 0.5,
+    "minimum_size": 3,
+    "selected_types": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+    ],
+    "distance_mode": "frequency_weighted_reciprocal_sum_of_type_weights",
+    "weights": {
+      "R1": 1.0,
+      "R2": 2.0,
+      "R3": 3.0,
+      "R4": 5.0
+    },
+    "weight_version": "weights-v1-909efb6ff6abf692200914c8adcb807e3c90fcd024fec0345447490d1af9b4d3",
+    "algorithm_version": "maximal-cliques-v1",
+    "candidate_clustering_rule": "candidate_scoped_maximal_cliques_merge_same_members_exclude_strict_subset",
+    "candidate_clustering_version": "candidate-scoped-maximal-cliques-v1",
+    "status": "complete",
+    "retained_edge_count": 9,
+    "e4_communities": [
+      [
+        "https://example.org/rca-six/A",
+        "https://example.org/rca-six/B",
+        "https://example.org/rca-six/C"
+      ],
+      [
+        "https://example.org/rca-six/C",
+        "https://example.org/rca-six/D",
+        "https://example.org/rca-six/E",
+        "https://example.org/rca-six/F"
+      ]
+    ],
+    "e4_overlapping_members": [
+      "https://example.org/rca-six/C"
+    ]
+  },
+  "context_file": {
+    "path": "context.json",
+    "sha256": "b05cd3517fc12299216ae174d39a290885d0a9a329d88cbbd798daf356281b76"
+  },
+  "context_summary": {
+    "matrix_people": 6,
+    "matrix_columns": 25,
+    "original_attribute_count": 13,
+    "relation_attribute_count": 12,
+    "distance_people": 6,
+    "distance_matrix_size": 6
+  },
+  "pruning_comparison": {
+    "shared": {
+      "context_sha256": "b05cd3517fc12299216ae174d39a290885d0a9a329d88cbbd798daf356281b76",
+      "dataset_id": "candidateScopeSix",
+      "data_version": "cbd9bf06c1d049856c01ea9f143e711dd5b0217132e8c0bd4e3f8f2bc38d7b54",
+      "source_stage": null,
+      "input_source": "snapshot_analysis",
+      "matrix_sha256": "01ebdd2d31e7cab29c1fcb08a6a09c6363e6390f0e98bdf33ea2a07fe0e0a595",
+      "matrix_people_count": 6,
+      "matrix_columns_count": 25,
+      "distance_sha256": "1b2e2834dcdeb1459e2e37053f2238b5f38c176116f0b79ffdbc7782ec0a9136",
+      "distance_threshold": 0.5,
+      "minimum_size": 3,
+      "support_threshold": 3,
+      "support_threshold_rule": "minimum_size",
+      "clustering": {
+        "threshold": 0.5,
+        "minimum_size": 3,
+        "algorithm_version": "maximal-cliques-v1",
+        "candidate_clustering_rule": "candidate_scoped_maximal_cliques_merge_same_members_exclude_strict_subset",
+        "candidate_clustering_version": "candidate-scoped-maximal-cliques-v1"
+      }
+    },
+    "settings": {
+      "unpruned": {
+        "support_threshold": 3,
+        "pruning": {
+          "enabled": false,
+          "position": "none"
+        },
+        "enumerator_version": "close-by-one-v1",
+        "candidate_rule": "新增關係屬性且非全體人物概念",
+        "scaling_rule": "one_round_existential",
+        "rca_rounds": 1,
+        "minimum_size": 3,
+        "distance_threshold": 0.5,
+        "candidate_clustering_rule": "candidate_scoped_maximal_cliques_merge_same_members_exclude_strict_subset",
+        "candidate_clustering_version": "candidate-scoped-maximal-cliques-v1"
+      },
+      "pruned": {
+        "support_threshold": 3,
+        "pruning": {
+          "enabled": true,
+          "position": "during_enumeration",
+          "threshold": 3,
+          "threshold_source": "minimum_size"
+        },
+        "enumerator_version": "close-by-one-v1",
+        "candidate_rule": "新增關係屬性且非全體人物概念",
+        "scaling_rule": "one_round_existential",
+        "rca_rounds": 1,
+        "minimum_size": 3,
+        "distance_threshold": 0.5,
+        "candidate_clustering_rule": "candidate_scoped_maximal_cliques_merge_same_members_exclude_strict_subset",
+        "candidate_clustering_version": "candidate-scoped-maximal-cliques-v1"
+      }
+    },
+    "passed": true
+  }
+}

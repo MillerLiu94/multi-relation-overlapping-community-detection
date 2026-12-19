@@ -1,27 +1,10 @@
-"""輸出六人未剪枝基準單次執行的會議摘要。"""
-from experiment_common import display_names
-
-
-def _attributes(items):
-    return "、".join(f"`{item}`" for item in items) if items else "（無）"
-
-
-def _flag(value):
-    return "是" if value else "否"
+"""輸出六人未剪枝與剪枝研究對照單次執行的會議摘要。"""
+from concept_pruning_group_summary import group_lines
+from experiment_common import display_names, yes_no
 
 
 def _optional(value):
     return "（無）" if value is None else value
-
-
-def _source_text(source, candidates_by_id):
-    candidate = candidates_by_id.get(source.get("candidate_id"))
-    label = display_names(candidate["people"]) if candidate else f"候選 {source.get('candidate_id')}"
-    return (
-        f"{label}（候選 {source.get('candidate_id')}；初始概念 "
-        f"{source.get('initial_concepts')}；關係屬性 "
-        f"{source.get('relation_attributes')}；支持配對 "
-        f"{len(source.get('supporting_pairs', []))} 筆）")
 
 
 def _checks_text(checks):
@@ -70,8 +53,8 @@ def _context_lines(result):
         f"`{distance.get('candidate_clustering_version')}`；分群規則 "
         f"`{distance.get('candidate_clustering_rule')}`。",
         f"- 列舉器版本 `{settings.get('enumerator_version')}`；支持度門檻 "
-        f"`{settings.get('support_threshold')}`；剪枝啟用："
-        f"{_flag((settings.get('pruning') or {}).get('enabled'))}；剪枝位置 "
+        f"`{settings.get('support_threshold')}`；封存脈絡剪枝啟用："
+        f"{yes_no((settings.get('pruning') or {}).get('enabled'))}；剪枝位置 "
         f"`{(settings.get('pruning') or {}).get('position')}`。",
         f"- 執行環境：Python {environment.get('python_version')}"
         f"（{environment.get('python_implementation')}）、"
@@ -80,46 +63,38 @@ def _context_lines(result):
     ]
 
 
-def _concept_lines(result):
-    lines = ["## 完整未剪枝概念列舉", ""]
-    for concept in result["enumeration"]["concepts"]:
-        lines.append(
-            f"- 概念 {concept['id']}：外延 {display_names(concept['extent'])}；"
-            f"支持度 {len(concept['extent'])}；意涵 "
-            f"{_attributes(concept['intent'])}。")
-    lines.append("")
-    return lines
-
-
-def _clustering_lines(result):
-    candidates = result["candidate_selection"]["candidates"]
-    by_id = {row["concept_id"]: row for row in candidates}
-    clustering = result["clustering_result"]
-    lines = ["## 候選與候選內分群", ""]
-    for candidate in candidates:
-        lines.append(
-            f"- 候選 {candidate['concept_id']}：人物 {display_names(candidate['people'])}；"
-            f"關係屬性 {candidate['relation_attributes']}；初始概念 "
-            f"{candidate['initial_concepts']}；支持配對 "
-            f"{len(candidate['supporting_pairs'])} 筆；關係屬性縮小範圍："
-            f"{_flag(candidate.get('relation_attributes_narrowed'))}。")
-    for group in clustering["communities"]:
-        sources = "；".join(
-            _source_text(source, by_id)
-            for source in group.get("candidate_sources", []))
-        lines.append(f"- 最終人物社群 {display_names(group['people'])}；候選來源：{sources}。")
-    lines.append(f"- 重疊成員：{display_names(clustering['overlapping_members'])}。")
-    lines.append("")
-    return lines
-
-
 def _comparison_lines(result):
-    lines = ["## 正式 E5 核對與驗收", ""]
-    comparison = result.get("formal_e5_comparison")
-    if comparison is not None:
+    lines = ["## 兩組一致性核對與驗收", ""]
+    comparison = result.get("pruning_comparison") or {}
+    if comparison:
+        shared = comparison.get("shared") or {}
+        clustering = shared.get("clustering") or {}
+        pruned_settings = (
+            (comparison.get("settings") or {}).get("pruned") or {})
         lines.append(
-            f"- 正式 E5 基準未剪枝：{_flag(comparison.get('formal_e5_is_unpruned'))}；"
-            f"比對檢查：{_checks_text(comparison.get('checks') or {})}。")
+            f"- 共用封存脈絡 `{shared.get('context_sha256')}`；矩陣 sha256 "
+            f"`{shared.get('matrix_sha256')}`；距離矩陣 sha256 "
+            f"`{shared.get('distance_sha256')}`；推理來源階段 "
+            f"`{_optional(shared.get('source_stage'))}`。")
+        lines.append(
+            f"- 共用設定：支持度門檻／最小群規模 "
+            f"`{shared.get('minimum_size')}`；距離門檻 "
+            f"`{shared.get('distance_threshold')}`；候選內分群版本 "
+            f"`{clustering.get('candidate_clustering_version')}`；剪枝組位置 "
+            f"`{(pruned_settings.get('pruning') or {}).get('position')}`。")
+        lines.append(
+            "- 兩組達門檻概念、候選、社群與來源比對："
+            f"{_checks_text(comparison.get('checks') or {})}。")
+        pruned_formal = comparison.get("formal_e5_comparison")
+        if pruned_formal is not None:
+            lines.append(
+                "- 剪枝組正式 E5 基準比對（達門檻概念與候選）："
+                f"{_checks_text(pruned_formal.get('checks') or {})}。")
+    formal = result.get("formal_e5_comparison")
+    if formal is not None:
+        lines.append(
+            f"- 正式 E5 基準未剪枝：{yes_no(formal.get('formal_e5_is_unpruned'))}；"
+            f"未剪枝組比對檢查：{_checks_text(formal.get('checks') or {})}。")
     rerun = result.get("rerun_comparison")
     if rerun is not None:
         lines.append(
@@ -135,7 +110,7 @@ def _comparison_lines(result):
 
 def meeting_summary(result):
     lines = [
-        "# 一輪 RCA 縮放後 Apriori 剪枝：六人未剪枝基準", "",
+        "# 一輪 RCA 縮放後 Apriori 剪枝：六人未剪枝基準與剪枝對照", "",
         f"重跑封存脈絡：`{result['rerun_command']}`", "",
         f"執行識別：`{result['run_id']}`；建立時間：`{result['created_at']}`；"
         f"整體驗收：{'通過' if result['acceptance']['passed'] else '未通過'}。", "",
@@ -144,7 +119,15 @@ def meeting_summary(result):
         "執行清單見 [manifest.json](manifest.json)。", "",
     ]
     lines.extend(_context_lines(result))
-    lines.extend(_concept_lines(result))
-    lines.extend(_clustering_lines(result))
+    comparison = result.get("pruning_comparison")
+    if isinstance(comparison, dict) and comparison.get("groups"):
+        groups = comparison["groups"]
+        lines.extend(group_lines(
+            "未剪枝組：完整未剪枝概念列舉", groups["unpruned"]))
+        lines.extend(group_lines(
+            "剪枝組：列舉期間剪枝", groups["pruned"],
+            show_pruning_records=True))
+    else:
+        lines.extend(group_lines("未剪枝組：完整未剪枝概念列舉", result))
     lines.extend(_comparison_lines(result))
     return "\n".join(lines).rstrip() + "\n"

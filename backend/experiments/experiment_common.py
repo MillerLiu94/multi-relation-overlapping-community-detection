@@ -19,6 +19,10 @@ def dict_or_empty(value):
     return value if isinstance(value, dict) else {}
 
 
+def yes_no(value):
+    return "是" if value else "否"
+
+
 def write_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -5,9 +5,14 @@ from concept_pruning_identities import (
     people_names, result_candidates, result_communities, result_concepts,
     result_overlap,
 )
+from experiment_common import dict_or_empty
 
 EXPECTED_SIX_EXTENTS = {
     (), ("C",), ("A", "B", "C"), ("D", "E", "F"),
+    ("C", "D", "E", "F"), ("A", "B", "C", "D", "E", "F"),
+}
+EXPECTED_SIX_PRUNED_EXTENTS = {
+    ("A", "B", "C"), ("D", "E", "F"),
     ("C", "D", "E", "F"), ("A", "B", "C", "D", "E", "F"),
 }
 EXPECTED_SIX_CANDIDATES = {("A", "B", "C"), ("D", "E", "F"), ("C", "D", "E", "F")}
@@ -15,27 +20,35 @@ EXPECTED_SIX_COMMUNITIES = {("A", "B", "C"), ("C", "D", "E", "F")}
 EXPECTED_SIX_OVERLAP = ("C",)
 
 
-def expected_six_person_checks(pipeline_result):
+def _expected_six_checks(pipeline_result, prefix, expected_extents):
     concepts = result_concepts(pipeline_result)
     candidates = result_candidates(pipeline_result)
     communities = result_communities(pipeline_result)
     overlap = result_overlap(pipeline_result)
-    checks = {
-        "concepts_have_extent_and_intent": bool(concepts) and all(
+    return {
+        f"{prefix}concepts_have_extent_and_intent": bool(concepts) and all(
             isinstance(row.get("extent"), list) and isinstance(row.get("intent"), list)
             for row in concepts),
-        "concepts_extents_match_expected_six": (
-            {people_names(row["extent"]) for row in concepts} == EXPECTED_SIX_EXTENTS),
-        "candidates_match_expected_six": (
+        f"{prefix}concepts_extents_match_expected_six": (
+            {people_names(row["extent"]) for row in concepts} == expected_extents),
+        f"{prefix}candidates_match_expected_six": (
             {people_names(row["people"]) for row in candidates}
             == EXPECTED_SIX_CANDIDATES),
-        "communities_match_expected_six": (
+        f"{prefix}communities_match_expected_six": (
             {people_names(group["people"]) for group in communities}
             == EXPECTED_SIX_COMMUNITIES),
-        "overlapping_members_match_expected_six": (
+        f"{prefix}overlapping_members_match_expected_six": (
             people_names(overlap) == EXPECTED_SIX_OVERLAP),
     }
-    return checks
+
+
+def expected_six_person_checks(pipeline_result):
+    return _expected_six_checks(pipeline_result, "", EXPECTED_SIX_EXTENTS)
+
+
+def expected_six_person_pruned_checks(pipeline_result):
+    return _expected_six_checks(
+        pipeline_result, "pruned_", EXPECTED_SIX_PRUNED_EXTENTS)
 
 
 def _pruning_enabled(config):
@@ -58,15 +71,21 @@ def _formal_is_unpruned(formal_record):
     )
 
 
-def compare_formal_e5(pipeline_result, formal_record):
+def compare_formal_e5(pipeline_result, formal_record, *, minimum_support=None):
     rca = formal_record.get("rca") or {}
     results = formal_record.get("results") or []
     if not results:
         raise ValueError("正式 E5 紀錄缺少結果。")
     formal_result = results[0]
     formal_candidates = rca.get("candidates") or []
+    formal_concepts = rca.get("scaled_concepts") or []
+    if minimum_support is not None:
+        formal_concepts = [
+            row for row in formal_concepts
+            if len(row.get("objects", [])) >= minimum_support
+        ]
     formal_view = {
-        "enumeration": {"concepts": rca.get("scaled_concepts") or []},
+        "enumeration": {"concepts": formal_concepts},
         "candidate_selection": {"candidates": formal_candidates},
         "clustering_result": {
             "communities": formal_result.get("communities") or [],
@@ -90,12 +109,17 @@ def compare_formal_e5(pipeline_result, formal_record):
             == community_members(result_communities(pipeline_result))),
     })
     unpruned = _formal_is_unpruned(formal_record)
-    return {
+    comparison = {
         "baseline_run_id": formal_record.get("id"),
         "checks": checks,
         "formal_e5_is_unpruned": unpruned,
+        "concept_scope": (
+            "threshold_only" if minimum_support is not None else "complete"),
         "passed": unpruned and all(checks.values()),
     }
+    if minimum_support is not None:
+        comparison["minimum_support"] = minimum_support
+    return comparison
 
 
 def _common_comparison_checks(source, target):
@@ -127,8 +151,17 @@ def _common_comparison_checks(source, target):
     }
 
 
-def compare_rerun(source_result, pipeline_result):
+def compare_rerun(source_result, pipeline_result, *, pruning_comparison=None):
     checks = _common_comparison_checks(source_result, pipeline_result)
+    source_comparison = dict_or_empty(source_result.get("pruning_comparison"))
+    if source_comparison:
+        if pruning_comparison is not None:
+            from concept_pruning_comparison import compare_rerun_groups
+            checks.update(compare_rerun_groups(
+                source_comparison.get("groups"),
+                pruning_comparison.get("groups")))
+        else:
+            checks["pruning_groups_available"] = False
     return {
         "source_run_id": source_result.get("run_id") if isinstance(source_result, dict) else None,
         "checks": checks,
