@@ -1,6 +1,6 @@
 <script setup>
-import { computed, ref, watch, onUnmounted } from 'vue'
-import { createLattices, readLattices, readValidations, readJobs, cancelJob, errorMessage } from '../api'
+import { computed, ref } from 'vue'
+import { useResearchFlowStore } from '../stores/researchFlow.js'
 import SectionHeader from './SectionHeader.vue'
 import './lattice-panel.css'
 import LatticeResults from './LatticeResults.vue'
@@ -8,68 +8,28 @@ const props = defineProps({
   id: { type: String, required: true },
   entities: { type: Array, default: () => [] },
 })
-const emit = defineEmits(['changed', 'navigate'])
-const result = ref(null), error = ref(''), busy = ref(false), loading = ref(false)
-const currentVersion = ref(''), job = ref(null), validation = ref(null)
+const emit = defineEmits(['navigate'])
+const flow = useResearchFlowStore()
+const busy = ref(false)
+const result = computed(() => flow.latticeResult)
+const job = computed(() => flow.latestLatticeJob)
+const validation = computed(() => flow.validation)
+const currentVersion = computed(() => flow.validation?.current_version || '')
+const error = computed(() => flow.errors.lattice || flow.errors.latticeJobs || flow.errors.validation)
+const loading = computed(() => !flow.loaded.validation || !flow.loaded.lattice || !flow.loaded.latticeJobs)
 const validationPassed = computed(() => !!validation.value?.latest?.passed)
 const jobActive = computed(() => ['waiting', 'running'].includes(job.value?.status))
-let timer
-let lastJobStatus = ''
-let lastResultVersion = ''
 const stages = { waiting: '等待中', checking: '準備資料', people: '計算人物概念格', courses: '計算課程概念格', communities: '計算社團概念格', completed: '完成', cancelled: '已取消', failed: '失敗', interrupted: '中斷', stopped: '超過計算上限而停止' }
-function notifyChanged() {
-  const status = job.value?.status || ''
-  const version = result.value?.version || ''
-  if (status === lastJobStatus && version === lastResultVersion) return
-  lastJobStatus = status
-  lastResultVersion = version
-  emit('changed')
-}
-async function load() {
-  result.value = null; validation.value = null; error.value = ''; loading.value = true
-  const id = props.id
-  try {
-    const [value, checked, jobs] = await Promise.all([readLattices(id), readValidations(id), readJobs(id)])
-    if (props.id === id) {
-      result.value = value
-      currentVersion.value = checked.current_version
-      validation.value = checked
-      job.value = jobs[0] || null
-      notifyChanged()
-    }
-  } catch (e) { if (props.id === id) error.value = errorMessage(e) }
-  finally { if (props.id === id) loading.value = false }
-}
-async function refresh() {
-  const id = props.id
-  try {
-    const jobs = await readJobs(id)
-    if (id !== props.id) return
-    const previous = job.value?.status
-    job.value = jobs[0] || null
-    if (job.value?.status === 'completed' && previous !== 'completed') {
-      const [value, checked] = await Promise.all([readLattices(id), readValidations(id)])
-      if (id === props.id) {
-        result.value = value
-        currentVersion.value = checked.current_version
-        validation.value = checked
-      }
-    }
-    notifyChanged()
-  } catch (e) { if (id === props.id) error.value = errorMessage(e) }
-}
 async function run() {
-  const id = props.id
-  busy.value = true; error.value = ''
-  try { const value = await createLattices(id); if (props.id === id) { job.value = value; notifyChanged() } } catch (e) { if (props.id === id) error.value = errorMessage(e) }
+  busy.value = true
+  try { await flow.createLattices() }
+  catch { /* store 已記錄錯誤 */ }
   finally { busy.value = false }
 }
 async function cancel() {
-  try { job.value = await cancelJob(props.id, job.value.id); notifyChanged() } catch (e) { error.value = errorMessage(e) }
+  try { await flow.cancelLatticeJob(job.value.id) }
+  catch { /* store 已記錄錯誤 */ }
 }
-timer = setInterval(refresh, 1000)
-onUnmounted(() => clearInterval(timer))
-watch(() => props.id, load, { immediate: true })
 </script>
 <template>
   <section class="lattice-panel">

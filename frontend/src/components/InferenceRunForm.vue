@@ -1,10 +1,13 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { errorMessage, readHistory, readInferenceSchemas, startInferenceJob } from '../api'
+import { errorMessage, readHistory, readInferenceSchemas } from '../api'
 import { shortVersion } from '../inferenceLabels'
+import { useResearchFlowStore } from '../stores/researchFlow.js'
 
 const props = defineProps({ id: { type: String, required: true }, open: Boolean })
 const emit = defineEmits(['update:open', 'submitted'])
+
+const flow = useResearchFlowStore()
 
 const versions = ref([])
 const currentVersion = ref('')
@@ -52,7 +55,7 @@ async function submit() {
   submitting.value = true
   error.value = ''
   try {
-    const job = await startInferenceJob(props.id, {
+    const job = await flow.submitInference({
       data_version: version.value, schema_id: schema.id, schema_version: schema.version,
       mode: mode.value,
     })

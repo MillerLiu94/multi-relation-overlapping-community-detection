@@ -1,13 +1,17 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { CircleCheck, Refresh, Warning } from '@element-plus/icons-vue'
-import { readValidations, validateDataset, errorMessage } from '../api'
+import { useResearchFlowStore } from '../stores/researchFlow.js'
 import SectionHeader from './SectionHeader.vue'
 import './validation-panel.css'
 
-const props = defineProps({ id: { type: String, required: true } })
-const emit = defineEmits(['changed', 'navigate'])
-const data = ref(null), selectedId = ref(''), busy = ref(false), error = ref('')
+defineProps({ id: { type: String, required: true } })
+const emit = defineEmits(['navigate'])
+const flow = useResearchFlowStore()
+const selectedId = ref('')
+const busy = ref(false)
+const data = computed(() => flow.validation)
+const error = computed(() => flow.errors.validation)
 const selected = computed(() => data.value?.history.find(item => item.id === selectedId.value))
 const grouped = computed(() => {
   const groups = {}
@@ -24,23 +28,25 @@ const counts = computed(() => ({
 const fieldNames = { entity: '物件', kind: '類型', predicate: '關係或屬性', value: '值', expected: '預期值', source: '起點', target: '終點', required_role: '必要身分', other_types: '其他類型' }
 const location = issue => Object.entries(issue).filter(([key]) => fieldNames[key])
 const formatDate = value => new Date(value).toLocaleString('zh-TW')
-async function refresh() {
-  try {
-    data.value = await readValidations(props.id)
-    selectedId.value = data.value.latest?.id || ''
-    error.value = ''
-    emit('changed')
-  } catch (e) { error.value = errorMessage(e) }
+
+watch(() => [flow.validation?.current_version, flow.validation?.latest?.id], () => {
+  if (flow.validation) selectedId.value = flow.validation.latest?.id || ''
+}, { immediate: true })
+
+async function refreshOnFocus() {
+  const ok = await flow.refreshValidation()
+  if (ok && flow.validation?.latest) selectedId.value = flow.validation.latest.id
 }
+
 async function run() {
   busy.value = true
-  try { await validateDataset(props.id); await refresh() }
-  catch (e) { error.value = errorMessage(e) }
+  try { await flow.validate() }
+  catch { /* store 已記錄錯誤 */ }
   finally { busy.value = false }
 }
-onMounted(() => window.addEventListener('focus', refresh))
-onUnmounted(() => window.removeEventListener('focus', refresh))
-watch(() => props.id, () => { data.value = null; selectedId.value = ''; refresh() }, { immediate: true })
+
+onMounted(() => window.addEventListener('focus', refreshOnFocus))
+onUnmounted(() => window.removeEventListener('focus', refreshOnFocus))
 </script>
 
 <template>

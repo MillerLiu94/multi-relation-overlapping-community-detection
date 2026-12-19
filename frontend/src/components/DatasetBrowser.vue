@@ -13,7 +13,7 @@ import WorkbenchRail from './WorkbenchRail.vue'
 import DatasetInspector from './DatasetInspector.vue'
 import FlowProgress from './FlowProgress.vue'
 import { sections, tableSettings } from '../workbenchSections.js'
-import { useResearchFlow } from '../useResearchFlow.js'
+import { useResearchFlowStore } from '../stores/researchFlow.js'
 import './workbench.css'
 
 const props = defineProps({
@@ -28,15 +28,18 @@ const graphSelection = ref(null)
 const tableSelection = ref(null)
 const inspectorOpen = ref(false)
 const inspectorSections = ['tables', 'graph']
-const flow = useResearchFlow(props.dataset.id)
+const flow = useResearchFlowStore()
 const wide = ref(window.matchMedia('(min-width: 1101px)').matches)
 const media = window.matchMedia('(min-width: 1101px)')
 const syncWide = event => { wide.value = event.matches }
 onMounted(() => {
   media.addEventListener('change', syncWide)
-  flow.refresh()
+  flow.initialize(props.dataset.id)
 })
-onBeforeUnmount(() => media.removeEventListener('change', syncWide))
+onBeforeUnmount(() => {
+  media.removeEventListener('change', syncWide)
+  flow.dispose(props.dataset.id)
+})
 
 const counts = computed(() => {
   const totals = { person: 0, course: 0, community: 0 }
@@ -146,11 +149,10 @@ watch(section, () => {
         </section>
 
         <ValidationPanel v-else-if="section === 'validation'" :id="dataset.id"
-          @changed="flow.refresh" @navigate="section = $event" />
-        <InferencePanel v-else-if="section === 'inference'" :id="dataset.id" :entities="dataset.entities"
-          @changed="flow.refresh" />
+          @navigate="section = $event" />
+        <InferencePanel v-else-if="section === 'inference'" :id="dataset.id" :entities="dataset.entities" />
         <LatticePanel v-else-if="section === 'lattice'" :id="dataset.id" :entities="dataset.entities"
-          @changed="flow.refresh" @navigate="section = $event" />
+          @navigate="section = $event" />
         <HistoryPanel v-else-if="section === 'history'" :id="dataset.id" />
       </main>
 

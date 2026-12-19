@@ -1,8 +1,6 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { cancelInferenceJob, errorMessage, readInferenceJobs,
-  readInferenceResult, replayInferenceJob } from '../api'
-import { inferenceStatus } from '../flowStatus.js'
+import { computed, ref, watch } from 'vue'
+import { useResearchFlowStore } from '../stores/researchFlow.js'
 import SectionHeader from './SectionHeader.vue'
 import InferenceRunForm from './InferenceRunForm.vue'
 import InferenceJobBar from './InferenceJobBar.vue'
@@ -10,93 +8,47 @@ import InferenceResult from './InferenceResult.vue'
 import InferenceStageWeights from './InferenceStageWeights.vue'
 import InferenceStageWeightComparison from './InferenceStageWeightComparison.vue'
 
-const props = defineProps({
+defineProps({
   id: { type: String, required: true },
   entities: { type: Array, default: () => [] },
 })
-const emit = defineEmits(['changed'])
-const jobs = ref([])
-const selected = ref('')
-const selectedJob = computed(() => jobs.value.find(job => job.id === selected.value))
-const completedId = computed(() => selectedJob.value?.status === 'completed' ? selected.value : '')
-const result = ref(null)
+const flow = useResearchFlowStore()
+const jobs = computed(() => flow.inferenceJobs)
+const selected = computed({
+  get: () => flow.selectedInferenceJobId,
+  set: value => { flow.selectInferenceJob(value) },
+})
+const selectedJob = computed(() => flow.selectedInferenceJob)
+const result = computed(() => flow.inferenceResult)
+const error = computed(() => flow.errors.inference || flow.errors.inferenceResult)
 const formOpen = ref(false)
 const weightsOpen = ref(false)
 const comparisonOpen = ref(false)
-const error = ref('')
 const replaying = ref(false)
-let timer
-let active = true
-let refreshVersion = 0
-let lastSummary = ''
 
 async function refreshJobs() {
-  const request = ++refreshVersion
-  clearTimeout(timer)
-  try {
-    const records = await readInferenceJobs(props.id)
-    if (!active || request !== refreshVersion) return
-    jobs.value = records
-    if (!selected.value || !records.some(job => job.id === selected.value)) {
-      selected.value = records[0]?.id ?? ''
-    }
-    const summary = inferenceStatus(records)
-    if (summary !== lastSummary) {
-      lastSummary = summary
-      emit('changed')
-    }
-    if (records.some(job => ['waiting', 'running'].includes(job.status))) {
-      timer = setTimeout(refreshJobs, 1000)
-    }
-  } catch (failure) {
-    if (active && request === refreshVersion) error.value = errorMessage(failure)
-  }
+  await flow.refreshInferenceJobs()
 }
 
 async function cancelSelectedJob() {
-  error.value = ''
-  try {
-    await cancelInferenceJob(props.id, selected.value)
-    await refreshJobs()
-  } catch (failure) { error.value = errorMessage(failure) }
+  try { await flow.cancelInferenceJob() }
+  catch { /* store 已記錄錯誤 */ }
 }
 
 async function replaySelectedJob() {
   replaying.value = true
-  error.value = ''
-  try {
-    const job = await replayInferenceJob(props.id, selected.value)
-    selected.value = job.id
-    await refreshJobs()
-  } catch (failure) { error.value = errorMessage(failure) }
+  try { await flow.replayInferenceJob() }
+  catch { /* store 已記錄錯誤 */ }
   finally { replaying.value = false }
 }
 
-function onSubmitted(job) {
+function onSubmitted() {
   formOpen.value = false
-  selected.value = job.id
-  refreshJobs()
 }
 
-watch(completedId, async (id, _, onCleanup) => {
-  result.value = null
+watch(() => flow.selectedInferenceJobId, () => {
   weightsOpen.value = false
   comparisonOpen.value = false
-  if (!id) return
-  let current = true
-  onCleanup(() => { current = false })
-  try {
-    const saved = await readInferenceResult(props.id, id)
-    if (current) result.value = saved
-  } catch (failure) {
-    if (current) error.value = errorMessage(failure)
-  }
-})
-
-onMounted(refreshJobs)
-onUnmounted(() => {
-  active = false
-  clearTimeout(timer)
 })
 </script>
 
