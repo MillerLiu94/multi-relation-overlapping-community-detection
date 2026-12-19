@@ -1,0 +1,22 @@
+/* 行動版觸控範圍：主要按鈕與分段控制維持 44px，圖示關閉鍵用透明命中區擴張。 */
+@media (max-width: 620px) {
+  .el-dialog { max-width: calc(100vw - 24px); }
+  .el-button:not(.is-text):not(.is-link),
+  .el-button.is-text:not(.entity-item):not(.dataset-item),
+  .el-button.is-link:not(.entity-item):not(.dataset-item) { min-height: 44px; }
+  .el-button-group > .el-button { min-width: 44px; }
+  .el-radio-group:not(:empty) { flex-wrap: wrap; gap: 8px; padding: 4px; }
+  .el-radio-button__inner {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding-inline: 14px;
+  }
+  .el-pagination { gap: 8px; row-gap: 8px; }
+  .el-pagination .el-pager { gap: 8px; }
+  .el-pagination button.btn-prev,
+  .el-pagination button.btn-next,
+  .el-pagination .el-pager li { min-width: 44px; height: 44px; line-height: 44px; }
+  .el-popover.dataset-popover .dataset-actions { gap: 8px; }
+  .el-popover.dataset-popover .dataset-actions button { min-height: 44px; padding: 10px 14px; }
+  #app .inspector-toggle { min-height: 44px; }
+  button.lattice-check-link { min-height: 32px; }
+}

@@ -89,5 +89,5 @@
 .manager-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .manager-head h2 { margin: 0; font-size: var(--text-lg); }
 .dataset-manager-dialog .el-dialog__body { padding-top: 4px; }
-.dataset-manager-dialog .dataset-list.compact-list { border: 0; }
+.dataset-manager-dialog .dataset-list.compact-list { border: 0; max-height: none; overflow: visible; }
 .empty-create { margin-top: 12px; }
