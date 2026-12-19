@@ -65,10 +65,12 @@ watch(() => [props.job.dataset_id, props.job.id], () => {
 
 <template>
   <section class="experiment-history" aria-label="已保存正式權重實驗">
-    <h4>正式權重實驗紀錄</h4>
-    <el-button :disabled="!currentResult" :loading="saving" @click="saveCurrent">
-      儲存目前結果
-    </el-button>
+    <header class="experiment-head">
+      <h4>正式權重實驗紀錄</h4>
+      <el-button :disabled="!currentResult" :loading="saving" @click="saveCurrent">
+        儲存目前結果
+      </el-button>
+    </header>
     <div v-if="records.length" class="saved-records" aria-label="保存紀錄清單">
       <el-button v-for="item in records" :key="item.id" text @click="openSaved(item.id)">
         開啟 {{ item.config.stages.join('、') }} · {{ item.created_at }}
@@ -92,8 +94,10 @@ watch(() => [props.job.dataset_id, props.job.id], () => {
 </template>
 
 <style scoped>
-.experiment-history { display: grid; gap: .5rem; padding-top: .75rem; border-top: 1px solid var(--line); }
-.experiment-history h4, .experiment-history p { margin: 0; }
+.experiment-history { display: grid; gap: .55rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+.experiment-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; }
+.experiment-history h4 { margin: 0; color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
+.experiment-history p { margin: 0; }
 .saved-records { display: flex; flex-wrap: wrap; gap: .25rem; }
 pre { max-height: 28rem; overflow: auto; padding: .75rem; background: var(--surface); }
 </style>

@@ -7,7 +7,7 @@ defineProps({
 </script>
 
 <template>
-  <details>
+  <details class="work-log work-log-block">
     <summary>工作紀錄與確切輸入</summary>
     <dl>
       <dt>工作 ID</dt><dd><code>{{ job.id }}</code></dd>
@@ -44,7 +44,11 @@ defineProps({
 
 <style scoped>
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.work-log > summary { cursor: pointer; width: fit-content; }
+.work-log[open] > summary { margin-bottom: var(--space-3); }
+dl { margin: 0; }
 dt { font-weight: 600; }
-dd { margin-inline-start: 0; margin-block-end: 8px; }
-details details { margin-block-start: 8px; }
+dd { margin-inline-start: 0; margin-block-end: var(--space-2); }
+details details { margin-block-start: var(--space-2); }
+details details summary { cursor: pointer; width: fit-content; }
 </style>

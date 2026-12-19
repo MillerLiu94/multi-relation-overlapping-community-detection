@@ -7,6 +7,7 @@ import InferenceJobBar from './InferenceJobBar.vue'
 import InferenceResult from './InferenceResult.vue'
 import InferenceStageWeights from './InferenceStageWeights.vue'
 import InferenceStageWeightComparison from './InferenceStageWeightComparison.vue'
+import './inference-panel.css'
 
 defineProps({
   id: { type: String, required: true },
@@ -67,9 +68,9 @@ watch(() => flow.selectedInferenceJobId, () => {
       @replay="replaySelectedJob" />
     <InferenceResult v-if="result" :key="selected" :job="selectedJob" :result="result"
       :entities="entities" />
-    <section v-if="result" class="advanced-analysis" aria-label="進階分析">
-      <h3>進階分析</h3>
-      <p class="advanced-hint">正式權重與並排比較，依目前工作的推論階段計算。</p>
+    <section v-if="result" class="inference-block advanced-analysis" aria-label="進階分析">
+      <h3 class="block-title">進階分析</h3>
+      <p class="advanced-hint">正式權重與並排比較，依<span class="nowrap">目前</span>工作的推論階段計算。</p>
       <div class="analysis-actions">
         <el-button text :aria-expanded="weightsOpen" @click="weightsOpen = !weightsOpen">
           {{ weightsOpen ? '收合正式權重' : '查看正式權重' }}
@@ -87,10 +88,8 @@ watch(() => flow.selectedInferenceJobId, () => {
 </template>
 
 <style scoped>
-.inference-panel { overflow-wrap: anywhere; }
-.advanced-analysis { margin-block: 20px 0; }
-.advanced-analysis h3 { margin-top: 0; }
-.advanced-hint { margin: 0 0 .5rem; color: var(--muted); font-size: var(--text-sm); }
-.analysis-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-block: .5rem 1rem; }
+.advanced-hint { margin: 0; color: var(--muted); font-size: var(--text-sm); text-wrap: balance; }
+.advanced-hint .nowrap { white-space: nowrap; }
+.analysis-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .analysis-actions .el-button + .el-button { margin-left: 0; }
 </style>

@@ -66,8 +66,12 @@ function jobOptionLabel(job) {
 
 <style scoped>
 .job-bar {
-  display: grid; gap: .55rem; margin-bottom: 1rem; padding: .85rem;
-  border: 0; border-radius: 9px; background: var(--page);
+  display: grid; gap: var(--space-3); margin-bottom: 0;
+  padding: var(--space-4);
+  border: 0; border-radius: 10px; background: var(--page);
+}
+@media (max-width: 620px) {
+  .job-bar { padding: var(--space-3); }
 }
 .job-bar-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
 .job-label { color: var(--muted); font-size: var(--text-sm); font-weight: 600; }

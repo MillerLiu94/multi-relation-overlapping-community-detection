@@ -34,6 +34,7 @@ defineProps({ relationships: { type: Array, required: true } })
 </template>
 
 <style scoped>
-.evidence-details { margin-block: 12px; }
+.evidence-details { margin-block: 0; }
 .evidence-details summary { cursor: pointer; font-weight: 600; width: fit-content; }
+.evidence-details p { margin: 0; font-size: var(--text-sm); }
 </style>

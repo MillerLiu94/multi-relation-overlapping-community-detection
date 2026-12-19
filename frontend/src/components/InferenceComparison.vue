@@ -100,7 +100,7 @@ const kinshipEvidence = computed(() => tableKey.value === 'person_pairs'
 </template>
 
 <style scoped>
-.inference-comparison { margin-block: 20px; }
+.inference-comparison { margin-block: 0; }
 .inference-comparison summary { cursor: pointer; font-weight: 600; width: fit-content; }
 .summary-meta { color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
 .comparison-controls { display: flex; flex-wrap: wrap; gap: 10px; }

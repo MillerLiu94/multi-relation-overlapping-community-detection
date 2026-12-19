@@ -1,0 +1,59 @@
+/*
+ * RDFS 推論分頁的區塊版面。
+ * 區塊以淡底與留白分隔；外層白色面板已有邊框，不再加框線。
+ */
+.inference-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inference-panel > .section-head {
+  margin-bottom: 0;
+}
+
+.inference-block,
+.work-log-block {
+  padding: var(--space-4);
+  border-radius: 10px;
+  background: var(--page);
+}
+
+.inference-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.inference-block > * {
+  min-width: 0;
+}
+
+.inference-block > .block-title,
+.work-log-block > summary {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+@media (max-width: 620px) {
+  .inference-block,
+  .work-log-block {
+    padding: var(--space-3);
+  }
+}
+
+.inference-block details > summary {
+  cursor: pointer;
+  width: fit-content;
+  font-weight: 600;
+}
+
+.inference-block details[open] > summary {
+  margin-bottom: var(--space-2);
+}

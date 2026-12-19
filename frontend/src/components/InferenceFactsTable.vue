@@ -50,6 +50,9 @@ const sourceOptions = computed(() => Object.entries(sources)
 const entityMap = computed(() => new Map(props.entities.map(entity => [entity.id, entity])))
 const subjectInfo = term => termInfo(term, entityMap.value)
 const predicate = term => predicateInfo(term, props.vocabulary)
+const predicateParts = term => predicate(term).label
+  .split(/(?<=[:.])(?![:.])|(?<=[a-z0-9])(?=[A-Z])/)
+  .filter(Boolean)
 
 function clearFilters() {
   entityFilter.value = ''
@@ -66,9 +69,9 @@ watch([() => props.stage, () => props.view, displayMode], () => {
 </script>
 
 <template>
-  <section class="facts-table" aria-label="三元組清單">
-    <div class="table-toolbar">
-      <div class="table-scope">
+  <section class="facts-table stack gap-3" aria-label="三元組清單">
+    <div class="table-toolbar stack gap-2">
+      <div class="table-scope cluster">
         <span class="control-label">表格範圍</span>
         <el-radio-group v-model="scope" aria-label="表格範圍">
           <el-radio-button value="domain">領域事實</el-radio-button>
@@ -76,23 +79,23 @@ watch([() => props.stage, () => props.view, displayMode], () => {
         </el-radio-group>
       </div>
       <div class="filters">
-        <label class="filter-field">
-          <span>實體</span>
+        <label class="filter-field field">
+          <span class="field-label">實體</span>
           <el-input v-model="entityFilter" aria-label="實體 URI" placeholder="例如 person/0001" clearable />
         </label>
-        <label class="filter-field">
-          <span>RDF 屬性</span>
+        <label class="filter-field field">
+          <span class="field-label">RDF 屬性</span>
           <el-input v-model="predicateFilter" aria-label="RDF 屬性" placeholder="例如 rdf:type" clearable />
         </label>
-        <label class="filter-field">
-          <span>來源</span>
+        <label class="filter-field field">
+          <span class="field-label">來源</span>
           <el-select v-model="sourceFilter" aria-label="來源" placeholder="所有來源" clearable>
             <el-option v-for="option in sourceOptions" :key="option.source" :value="option.source"
               :label="`${option.label}（${option.count}）`" />
           </el-select>
         </label>
-        <label v-if="stage !== 'S0'" class="filter-field display-mode">
-          <span>顯示</span>
+        <label v-if="stage !== 'S0'" class="filter-field field display-mode">
+          <span class="field-label">顯示</span>
           <el-select v-model="displayMode" aria-label="顯示">
             <el-option value="new" label="只看新增" />
             <el-option value="all" label="顯示全部" />
@@ -100,7 +103,7 @@ watch([() => props.stage, () => props.view, displayMode], () => {
         </label>
         <el-checkbox v-model="showRawUri" class="uri-toggle">顯示完整 URI</el-checkbox>
       </div>
-      <div class="count-line">
+      <div class="count-line cluster">
         <p class="result-count" aria-live="polite">
           符合 {{ matchingRows.length }} 筆<span v-if="matchingRows.length"> · 第 {{ pageStart }}–{{ pageEnd }} 筆</span>
         </p>
@@ -108,6 +111,7 @@ watch([() => props.stage, () => props.view, displayMode], () => {
       </div>
     </div>
     <p v-if="!matchingRows.length" class="empty">沒有符合的三元組</p>
+    <p v-else class="scroll-hint">表格可左右滑動查看完整欄位</p>
     <el-table :data="visibleRows" aria-label="推論三元組">
       <el-table-column label="主詞" min-width="160">
         <template #default="{ row }">
@@ -120,9 +124,7 @@ watch([() => props.stage, () => props.view, displayMode], () => {
       <el-table-column label="述詞" min-width="160">
         <template #default="{ row }">
           <code v-if="showRawUri">{{ row.triple[1] }}</code>
-          <code v-else class="term-predicate" :title="predicate(row.triple[1]).title">
-            {{ predicate(row.triple[1]).label }}
-          </code>
+          <code v-else class="term-predicate" :title="predicate(row.triple[1]).title"><template v-for="(part, partIndex) in predicateParts(row.triple[1])" :key="partIndex"><wbr v-if="partIndex" />{{ part }}</template></code>
         </template>
       </el-table-column>
       <el-table-column label="受詞" min-width="160">
@@ -145,19 +147,18 @@ watch([() => props.stage, () => props.view, displayMode], () => {
 </template>
 
 <style scoped>
-.facts-table { display: grid; gap: 4px; }
-.table-toolbar { display: grid; gap: 8px; margin-block: 12px; }
-.table-scope { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.table-toolbar { margin-block: 0; }
 .control-label { color: var(--muted); font-size: var(--text-sm); font-weight: 600; }
-.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
-.filter-field { display: grid; gap: 2px; flex: 1 1 14rem; min-width: 0; color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
-.filter-field.display-mode { flex: 0 1 10rem; }
-.filter-field :deep(.el-select), .filter-field :deep(.el-input) { width: 100%; }
+.filter-field { font-weight: 600; }
+.filter-field.display-mode { max-width: 10rem; }
 .uri-toggle { margin-bottom: 2px; }
-.count-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .result-count { margin: 0; color: var(--muted); font-size: var(--text-sm); }
 .empty { margin: 0; }
+.scroll-hint { display: none; margin: 0; color: var(--muted); font-size: var(--text-sm); }
+@media (max-width: 620px) {
+  .scroll-hint { display: block; }
+}
 .term-label { font-size: var(--text-sm); }
 .term-predicate { font-size: var(--text-sm); }
-.source-label { display: inline-block; padding: 1px 6px; border-radius: 4px; background: var(--surface-soft); color: var(--ink); font-size: var(--text-xs); font-weight: 600; }
+.source-label { display: inline-block; padding: 1px 6px; border-radius: var(--radius-xs); background: var(--surface-soft); color: var(--ink); font-size: var(--text-xs); font-weight: 600; }
 </style>
