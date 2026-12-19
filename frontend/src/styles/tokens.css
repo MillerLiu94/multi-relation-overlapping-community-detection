@@ -1,0 +1,36 @@
+/*
+ * 版面系統 token
+ *
+ * 沿用既有 --text-*、顏色、玻璃與圓角 token，不在此重新定義。
+ * 斷點語意常數（原生 CSS 的 var() 無法放入 @media，共用樣式直接寫數值）：
+ *   手機 620px、平板 760px、側欄收合 920px、緊湊桌面 1100px。
+ * 目前共用版面 class 使用 620px（.kv-list）與 920px（.with-sidebar）。
+ */
+:root {
+  /* 間距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* 圓角：僅供新增共用 class 與已遷移區塊使用 */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* 版面尺寸 */
+  --content-max: 1520px;
+  --page-gutter: clamp(16px, 3vw, 48px);
+  --rail-width: 76px;
+  --sidebar-min: 260px;
+  --sidebar-max: 360px;
+  --sidebar-width: 320px;
+  --kv-label-width: 72px;
+}
