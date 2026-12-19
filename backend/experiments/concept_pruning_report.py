@@ -1,7 +1,10 @@
 """未剪枝基準的封存、六人預期值、正式 E5 與重跑驗收檢查。"""
 from concept_pruning_benchmark_checks import (
     benchmark_baseline_checks, benchmark_pruning_checks,
-    benchmark_selection_checks, is_six_person_context,
+    is_six_person_context,
+)
+from concept_pruning_benchmark_selection_checks import (
+    benchmark_selection_checks,
 )
 from concept_pruning_compare import (
     expected_six_person_checks, expected_six_person_pruned_checks,
@@ -80,7 +83,8 @@ def acceptance_checks(context, pipeline_result, formal_comparison=None,
         checks.update(expected_six_person_checks(pipeline_result))
     else:
         checks.update(benchmark_baseline_checks(context, pipeline_result))
-        checks.update(benchmark_selection_checks(context))
+        checks.update(benchmark_selection_checks(
+            context, pipeline_result, pruning_comparison))
     if formal_comparison is not None:
         checks["formal_e5_is_unpruned"] = (
             formal_comparison.get("formal_e5_is_unpruned") is True)

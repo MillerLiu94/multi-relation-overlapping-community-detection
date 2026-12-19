@@ -28,7 +28,7 @@
       }
     },
     "initial_lattice": {
-      "id": "0710088bbf2643039d6e9a5f21fb8918",
+      "id": "b1c61a5816fc4f33b4c459d6423e3d24",
       "version": "7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6",
       "concept_count": 14
     },
@@ -43,29 +43,29 @@
     "formal_e5": true
   },
   "formal_e5_baseline": {
-    "benchmark_run_id": "20261219T102159Z-946fe04e",
-    "formal_e5_run_id": "e89a52d5d0984e14be8e5b3cf38764a8",
-    "e4_run_id": "926135eeda134c56b99ead5ed419c510",
+    "benchmark_run_id": "20261219T115148Z-500da225",
+    "formal_e5_run_id": "3c885f6b880d4523942751fd2151d026",
+    "e4_run_id": "353d4a11c23b40b491d29bda19c0cd67",
     "parent_run_id": null,
     "dataset_id": "aprioriPruningBenchmark",
     "data_version": "7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6",
     "comparison_kind": "formal",
     "formal_e5": true,
     "record": {
-      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/records/community-experiments/aprioriPruningBenchmark/e89a52d5d0984e14be8e5b3cf38764a8.json",
-      "sha256": "b63ab8cf1d89d7ae04b3161fa51140ecc54f137df1e8cce20a5156823eb6f114"
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/records/community-experiments/aprioriPruningBenchmark/3c885f6b880d4523942751fd2151d026.json",
+      "sha256": "32a898b31a403b7b623a91ce03c7776b1975b449eabf084487ccf4282a8ba469"
     },
     "source_turtle": {
-      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/inputs/aprioriPruningBenchmark.ttl",
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/inputs/aprioriPruningBenchmark.ttl",
       "sha256": "7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6"
     },
     "source_metadata": {
-      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/inputs/aprioriPruningBenchmark.json",
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/inputs/aprioriPruningBenchmark.json",
       "sha256": "01bc89ffff84666ead297a667cb9aee2faabab120523444c6aeb7d0ac13d1a01"
     },
     "selection": {
-      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/selection.json",
-      "sha256": "94a259a9254512cc1eba94a6b6cc1ab73c08e1fc64034351968d9430ff605d10"
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/selection.json",
+      "sha256": "5aef6455dae21f3b4f9c19cb0abcff01773dc12052864bb6fad6a848ee8f844c"
     }
   },
   "matrix": {
@@ -5434,8 +5434,8 @@
   "benchmark": {
     "selection_version": 1,
     "selection_record": {
-      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/selection.json",
-      "sha256": "94a259a9254512cc1eba94a6b6cc1ab73c08e1fc64034351968d9430ff605d10"
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/selection.json",
+      "sha256": "5aef6455dae21f3b4f9c19cb0abcff01773dc12052864bb6fad6a848ee8f844c"
     },
     "selected_key": "benchmarkNineFour",
     "selected_data_version": "7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6",

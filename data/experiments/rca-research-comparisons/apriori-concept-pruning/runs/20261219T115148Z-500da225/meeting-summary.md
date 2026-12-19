@@ -1,22 +1,22 @@
 # 一輪 RCA 縮放後 Apriori 剪枝：較大合成計時脈絡未剪枝基準
 
-重跑封存脈絡：`".venv/Scripts/python.exe" backend/experiments/run_apriori_pruning.py --context "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/context.json"`
+重跑封存脈絡：`".venv/Scripts/python.exe" backend/experiments/run_apriori_pruning.py --context "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/context.json"`
 
-執行識別：`20261219T102159Z-946fe04e`；建立時間：`2026-12-19T10:21:59.911947+00:00`；整體驗收：通過。
+執行識別：`20261219T115148Z-500da225`；建立時間：`2026-12-19T11:51:48.041706+00:00`；整體驗收：通過。
 
 完整設定見 [settings.json](settings.json)，可機讀結果見 [result.json](result.json)，封存脈絡見 [context.json](context.json)，執行清單見 [manifest.json](manifest.json)。
 
 ## 計時輸入選定
 
-- 選定輸入 `benchmarkNineFour`；資料版本 `7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6`；選定紀錄 [data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/selection.json](data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/selection.json)（sha256 `94a259a9254512cc1eba94a6b6cc1ab73c08e1fc64034351968d9430ff605d10`）；於基準執行與計時前完成。
+- 選定輸入 `benchmarkNineFour`；資料版本 `7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6`；選定紀錄 [data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/selection.json](data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/selection.json)（sha256 `5aef6455dae21f3b4f9c19cb0abcff01773dc12052864bb6fad6a848ee8f844c`）；於基準執行與計時前完成。
 - 脈絡規模：9 位人物 × 69 欄（621 格）；關係屬性 56 欄；未剪枝概念 106 個；候選人物集合 66 個；可剪分支 34 筆；低支持度概念 39 個。
 
 ## 封存脈絡
 
-- 脈絡檔：[context.json](context.json)（sha256 `c943de1f2ab4ea4eab6c12afc41f11e31dfac07b76a6918c6f72697e8237832f`）；執行命令：`".venv/Scripts/python.exe" backend/experiments/run_apriori_pruning_benchmark.py`。
+- 脈絡檔：[context.json](context.json)（sha256 `8045f3923e717205c3ce0da28e3a1e85e1e05934474ec86d598c5577b46d8398`）；執行命令：`".venv/Scripts/python.exe" backend/experiments/run_apriori_pruning_benchmark.py`。
 - 資料集 `aprioriPruningBenchmark`；資料版本 `7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6`；輸入來源 `snapshot_analysis`；推理來源階段 `（無）`（無表示原始快照分析）；推理工作 `（無）`。
-- 配對版本 `pairs-v1-4822f7a2c7e18bebf929c75b7098f954595b7db35e9759674e900b1768af80bc`；初始概念格 `0710088bbf2643039d6e9a5f21fb8918`（版本 `7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6`，14 個概念）；縮放規則 `one_round_existential`。
-- 正式 E5 基準：執行 `e89a52d5d0984e14be8e5b3cf38764a8`（E4 執行 `926135eeda134c56b99ead5ed419c510`）；紀錄 [data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/records/community-experiments/aprioriPruningBenchmark/e89a52d5d0984e14be8e5b3cf38764a8.json](data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/records/community-experiments/aprioriPruningBenchmark/e89a52d5d0984e14be8e5b3cf38764a8.json)（sha256 `b63ab8cf1d89d7ae04b3161fa51140ecc54f137df1e8cce20a5156823eb6f114`）。
+- 配對版本 `pairs-v1-4822f7a2c7e18bebf929c75b7098f954595b7db35e9759674e900b1768af80bc`；初始概念格 `b1c61a5816fc4f33b4c459d6423e3d24`（版本 `7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6`，14 個概念）；縮放規則 `one_round_existential`。
+- 正式 E5 基準：執行 `3c885f6b880d4523942751fd2151d026`（E4 執行 `353d4a11c23b40b491d29bda19c0cd67`）；紀錄 [data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/records/community-experiments/aprioriPruningBenchmark/3c885f6b880d4523942751fd2151d026.json](data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/records/community-experiments/aprioriPruningBenchmark/3c885f6b880d4523942751fd2151d026.json)（sha256 `32a898b31a403b7b623a91ce03c7776b1975b449eabf084487ccf4282a8ba469`）。
 - 封存矩陣：9 位人物 × 69 欄（原有屬性 13 欄、關係屬性 56 欄）；距離矩陣 9 人 × 9 人。
 - 距離矩陣人物順序：0001／0002／0003／0004／0005／0006／0007／0008／0009；距離門檻 `0.5`；最小群規模 `3`；距離模式 `frequency_weighted_reciprocal_sum_of_type_weights`；權重 `{'R1': 1.0, 'R2': 2.0, 'R3': 3.0, 'R4': 5.0}`。
 - 分群演算法版本 `maximal-cliques-v1`；候選內分群版本 `candidate-scoped-maximal-cliques-v1`；分群規則 `candidate_scoped_maximal_cliques_merge_same_members_exclude_strict_subset`。
@@ -403,10 +403,10 @@
 
 ## 兩組一致性核對與驗收
 
-- 共用封存脈絡 `c943de1f2ab4ea4eab6c12afc41f11e31dfac07b76a6918c6f72697e8237832f`；矩陣 sha256 `07f2ab5b6ab4d3139e04753742fd19c299a7ec8c186063dea7f7c6a5121b4afc`；距離矩陣 sha256 `65c8f0d6f086b9f610b62950f70d113c3bab75554af6e08c66e041175d4d5645`；推理來源階段 `（無）`。
+- 共用封存脈絡 `8045f3923e717205c3ce0da28e3a1e85e1e05934474ec86d598c5577b46d8398`；矩陣 sha256 `07f2ab5b6ab4d3139e04753742fd19c299a7ec8c186063dea7f7c6a5121b4afc`；距離矩陣 sha256 `65c8f0d6f086b9f610b62950f70d113c3bab75554af6e08c66e041175d4d5645`；推理來源階段 `（無）`。
 - 共用設定：支持度門檻／最小群規模 `3`；距離門檻 `0.5`；候選內分群版本 `candidate-scoped-maximal-cliques-v1`；剪枝組位置 `during_enumeration`。
 - 兩組達門檻概念、候選、社群與來源比對：全部通過（38 項）。
 - 剪枝組正式 E5 基準比對（達門檻概念與候選）：全部通過（11 項）。
 - 正式 E5 基準未剪枝：是；未剪枝組比對檢查：全部通過（11 項）。
-- 整體驗收：通過；全部通過（68 項）。
-- 另存重跑命令：`".venv/Scripts/python.exe" backend/experiments/run_apriori_pruning.py --context "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/context.json"`。
+- 整體驗收：通過；全部通過（70 項）。
+- 另存重跑命令：`".venv/Scripts/python.exe" backend/experiments/run_apriori_pruning.py --context "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/context.json"`。
