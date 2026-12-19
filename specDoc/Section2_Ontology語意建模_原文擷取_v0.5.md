@@ -72,7 +72,7 @@
 
 ### 1.2 現有 Ontology 與自訂關係規格（已確認）
 
-資訊來源：研究者於 2026-11-26 補充的現行資料模型。以下為已確認的專案規格，不代表已直接檢查程式碼或完整 RDF／RDFS Schema。
+資訊來源：研究者於 2026-11-26 補充的現行資料模型。以下詞彙已對照現行資料 Schema 與正式推理 Schema。
 
 **現有實體及身分詞彙**
 
@@ -84,7 +84,7 @@
 | 學生 | `ex:Student` | 專案自訂 | 標記學生身分 |
 | 教師 | `ex:Teacher` | 專案自訂 | 標記教師身分 |
 
-學生與教師可為同一人物的兩種身分。現行 Schema 已宣告兩者為 `foaf:Person` 的子類別，`ex:` 的完整命名空間為 `https://example.org/national-science/`。第一輪會以新版 Schema 加入第 10.1 節的修課與授課身分推理。
+學生與教師可為同一人物的兩種身分。現行 Schema 已宣告兩者為 `foaf:Person` 的子類別，`ex:` 的完整命名空間為 `https://example.org/national-science/`。第一輪正式推理 Schema 已依第 10.1 節加入修課與授課身分推理。
 
 **現有三種關係的對照**
 
@@ -194,10 +194,10 @@ RDFS 公理由子關係指向圖中的上位關係，使用 `rdfs:subPropertyOf`
 
 ## 5. RDF／RDFS 表示與關係推導
 
-以下 Turtle 與實例的詞彙已對齊第 4、10.1 節；`ex:` 使用示意命名空間，實際命名空間為 `https://example.org/national-science/`。第一輪開發與驗收採第 4、10.1 節的 URI 和已確認公理。
+以下 Turtle 與實例的詞彙及命名空間已對齊第 4、10.1 節，使用 `https://example.org/national-science/`。第一輪開發與驗收採同一組 URI 和已確認公理。
 
 ```turtle
-@prefix ex: <https://example.org/university/> .
+@prefix ex: <https://example.org/national-science/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix rel: <http://purl.org/vocab/relationship/> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -364,7 +364,10 @@ RDFS 的 `domain`／`range` 是推理公理而非輸入限制。若將一位原�
 PREFIX ex: <https://example.org/national-science/>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX aiiso: <http://purl.org/vocab/aiiso/schema#>
-CONSTRUCT { ?a ex:sharedCourseWith ?b . }
+CONSTRUCT {
+  ?a ex:sharedCourseWith ?b .
+  ?b ex:sharedCourseWith ?a .
+}
 WHERE {
   ?a a foaf:Person ; ex:enrolledIn ?course .
   ?b a foaf:Person ; ex:enrolledIn ?course .
@@ -511,7 +514,7 @@ RDFS 閉包可能含 `rdf:Property`、`rdfs:Resource` 等通用型別及 Schema 
 
 ### 13.4 待完成或確認事項（原第 10.2 節）
 
-完整推理證明鏈、本體階層視覺化、Ontology 編輯器、推導 RDF 匯出，以及階段權重與階段社群比較結果的獨立保存與匯出留待後續，詳見 [開發規格](../.scratch/ontology-semantic-modeling/spec.md#後續範圍)。
+完整推理證明鏈、本體階層視覺化、Ontology 編輯器與推導 RDF 匯出留待後續。階段權重與階段社群比較由已保存的推理工作即時重建；正式權重實驗的主動保存與 JSON 下載見 [Section 3 §6](./Section3_多重關係建模與權重定義_原文擷取_v0.5.md#section-6)，非正式實驗的獨立比較保存與匯出仍留待後續，詳見 [開發規格](../.scratch/ontology-semantic-modeling/spec.md#後續範圍)。
 
 <a id="sec-13-5"></a>
 

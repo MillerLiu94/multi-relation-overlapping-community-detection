@@ -309,7 +309,7 @@ test:A ex:biologicalSiblingOf test:B .
 
 **驗收用 Schema（S）**
 
-將下列公理及屬性作為固定的 v0.5 驗收用 Schema，以獨立檔案與版本識別。詞彙 URI 與 [Section 2 §10.1](./Section2_Ontology語意建模_原文擷取_v0.5.md#sec-10-1) 的正式推理 Schema 相同，但本驗收 Schema 只保留驗收所需的子類別、子屬性及 `rdfs:domain`／`rdfs:range` 公理（修課限定 `ex:Student`、授課限定 `ex:Teacher`），未載入 `rel:friendOf rdfs:subPropertyOf foaf:knows` 等外部公理、標籤與對稱宣告；兩份 Schema 不混用，避免公理衝突。
+將下列公理及屬性作為固定的 v0.5 驗收用 Schema，以獨立檔案與版本識別。詞彙 URI 與 [Section 2 §10.1](./Section2_Ontology語意建模_原文擷取_v0.5.md#sec-10-1) 的正式推理 Schema 相同，但本驗收 Schema 只保留驗收所需的子類別、子屬性及 `rdfs:domain`／`rdfs:range` 公理（修課限定 `ex:Student`、授課限定 `ex:Teacher`），未載入 `rel:friendOf rdfs:subPropertyOf foaf:knows` 等外部公理與詞彙標籤；現行資料 Schema 的 `owl:SymmetricProperty` 宣告也不在本次推理的兩份 Schema 內。兩份 Schema 不混用，避免公理衝突。
 
 ```turtle
 @prefix ex: <https://example.org/national-science/> .
