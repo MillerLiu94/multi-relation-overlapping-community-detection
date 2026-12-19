@@ -17,7 +17,8 @@ from concept_pruning_run_support import (
 )
 from concept_pruning_timing_acceptance import timing_acceptance_checks
 from concept_pruning_timing_inputs import (
-    is_timing_result, load_related, pruning_records_payload, rerun_comparison,
+    is_timing_result, load_source_and_baseline, pruning_records_payload,
+    rerun_comparison,
 )
 from concept_pruning_timing_measure import PAIR_COUNT, run_pairs, run_warmup
 from concept_pruning_timing_report import (
@@ -69,7 +70,7 @@ def run(context_path, output_root=None, run_id=None,
     if not context_path.is_file():
         raise FileNotFoundError(context_path)
     context_sha = file_sha256(context_path)
-    source_result, baseline_result, baseline_path = load_related(
+    source_result, baseline_result, baseline_path = load_source_and_baseline(
         context_path, baseline_result_path)
     source_dir = context_path.parent
     if output_root is not None:

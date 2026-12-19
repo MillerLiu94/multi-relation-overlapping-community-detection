@@ -3,6 +3,7 @@ from pathlib import Path
 
 from _locations import ROOT
 from concept_pruning_context import file_sha256
+from concept_pruning_timing_versions import versions_recorded
 from experiment_common import dict_or_empty
 
 
@@ -40,11 +41,8 @@ def reference_checks(result):
         "context_record_matches_reference": (
             bool(context_record.get("sha256"))
             and context_record.get("sha256") == context_reference.get("sha256")),
-        "enumerator_and_clustering_versions_recorded": all(
-            isinstance(versions.get(field), str) and versions.get(field)
-            for field in (
-                "enumerator_version", "candidate_clustering_version",
-                "candidate_clustering_rule", "clustering_algorithm_version")),
+        "enumerator_and_clustering_versions_recorded": versions_recorded(
+            versions),
         "execution_environment_recorded": (
             bool(environment.get("python_version"))
             and bool(environment.get("platform"))),

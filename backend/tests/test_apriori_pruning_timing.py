@@ -40,15 +40,6 @@ def timing_run(tmp_path_factory):
     }
 
 
-def _quantile(values, fraction):
-    ordered = sorted(values)
-    position = (len(ordered) - 1) * fraction
-    lower = math.floor(position)
-    upper = math.ceil(position)
-    return ordered[lower] + (
-        ordered[upper] - ordered[lower]) * (position - lower)
-
-
 def test_warmups_and_ten_alternating_pairs_record_stage_times_and_counts(
         timing_run):
     measurement = timing_run["result"]["measurement"]
@@ -108,11 +99,10 @@ def test_pairwise_difference_summary_recomputes_from_recorded_runs(timing_run):
         ]
         assert [row["differences"][stage]
                 for row in measurement["paired_differences"]] == differences
-        q1 = _quantile(differences, 0.25)
-        q3 = _quantile(differences, 0.75)
+        q1, median, q3 = statistics.quantiles(
+            differences, n=4, method="inclusive")
         expected = {
-            "median": statistics.median(differences),
-            "q1": q1, "q3": q3, "iqr": q3 - q1,
+            "median": median, "q1": q1, "q3": q3, "iqr": q3 - q1,
         }
         for field, value in expected.items():
             assert math.isclose(

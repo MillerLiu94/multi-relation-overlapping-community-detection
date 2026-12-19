@@ -9,6 +9,7 @@ from concept_pruning_timing_inputs import rerun_comparison as compare_timing_rer
 from concept_pruning_timing_reference_checks import (
     path_record_valid, reference_checks, resolve_path,
 )
+from concept_pruning_timing_versions import version_checks
 from experiment_common import dict_or_empty
 
 
@@ -19,24 +20,6 @@ def _load_record(record):
         return read_json(resolve_path(record["path"]))
     except (KeyError, OSError, TypeError, ValueError):
         return None
-
-
-def _version_checks(context, result):
-    versions = dict_or_empty(result.get("versions"))
-    settings = dict_or_empty(context.get("settings"))
-    distance = dict_or_empty(context.get("distance"))
-    return {
-        "recorded_versions_match_context": (
-            versions.get("enumerator_version")
-            == settings.get("enumerator_version")
-            and versions.get("candidate_clustering_version")
-            == distance.get("candidate_clustering_version")
-            and versions.get("candidate_clustering_rule")
-            == distance.get("candidate_clustering_rule")
-            and versions.get("clustering_algorithm_version")
-            == distance.get("algorithm_version")
-        ),
-    }
 
 
 def _recomputed_comparisons(context, result, groups):
@@ -117,6 +100,6 @@ def timing_acceptance_checks(context, result):
     checks.update(comparison_checks)
     checks.update(measurement_checks(result))
     checks.update(reference_checks(result))
-    checks.update(_version_checks(context, result))
+    checks.update(version_checks(context, result))
     checks.update(_rerun_checks(result, groups))
     return {"checks": checks, "passed": all(checks.values())}

@@ -2,6 +2,7 @@
 import math
 
 from concept_pruning_groups import GROUP_NAMES
+from concept_pruning_timing_inputs import measurement_counts_match_groups
 from concept_pruning_timing_measure import PAIR_COUNT
 from concept_pruning_timing_pipeline import COUNT_FIELDS
 from concept_pruning_timing_stats import DURATION_STAGES, paired_differences, summarize_pairs
@@ -153,39 +154,10 @@ def _summary_checks(measurement):
     }
 
 
-def _counts_match_verified_groups(pairs, warmup, pruning_comparison):
-    groups = dict_or_empty(dict_or_empty(pruning_comparison).get("groups"))
-    expected = {}
-    for group in GROUPS:
-        counts = dict_or_empty(dict_or_empty(groups.get(group)).get(
-            "enumeration")).get("counts")
-        if not isinstance(counts, dict) or not all(
-                type(counts.get(field)) is int for field in COUNT_FIELDS):
-            return False
-        expected[group] = {
-            field: counts[field] for field in COUNT_FIELDS}
-    observed = []
-    if isinstance(warmup, dict) and isinstance(warmup.get("runs"), dict):
-        observed.extend(
-            (group, warmup["runs"].get(group)) for group in GROUPS)
-    else:
-        return False
-    if not isinstance(pairs, list):
-        return False
-    for pair in pairs:
-        runs = dict_or_empty(pair).get("runs")
-        if not isinstance(runs, dict):
-            return False
-        observed.extend((group, runs.get(group)) for group in GROUPS)
-    return all(
-        isinstance(run, dict) and run.get("counts") == expected[group]
-        for group, run in observed)
-
-
 def measurement_checks(result):
     measurement = dict_or_empty(result.get("measurement"))
     verification = dict_or_empty(result.get("verification"))
-    pruning_comparison = verification.get("pruning_comparison")
+    pruning_comparison = dict_or_empty(verification.get("pruning_comparison"))
     checks = {
         "measurement_warmup_runs_valid": _warmup_checks(
             measurement.get("warmup")),
@@ -193,7 +165,6 @@ def measurement_checks(result):
     checks.update(_pair_checks(measurement.get("pairs")))
     checks.update(_summary_checks(measurement))
     checks["measurement_counts_match_verified_groups"] = (
-        _counts_match_verified_groups(
-            measurement.get("pairs"), measurement.get("warmup"),
-            pruning_comparison))
+        measurement_counts_match_groups(
+            measurement, pruning_comparison.get("groups")))
     return checks

@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from concept_pruning_context import file_sha256, read_json
-from concept_pruning_groups import GROUP_NAMES
+from concept_pruning_groups import GROUP_NAMES, counts_of
 from concept_pruning_result_checks import compare_rerun_groups
 from concept_pruning_timing_pipeline import COUNT_FIELDS
 from concept_pruning_timing_reference_checks import resolve_path
@@ -49,7 +49,7 @@ def _initial_baseline(result_path, sibling, baseline_result_path):
     raise FileNotFoundError("找不到可連回的未剪枝基準結果。")
 
 
-def load_related(context_path, baseline_result_path):
+def load_source_and_baseline(context_path, baseline_result_path):
     source_result_path = context_path.parent / "result.json"
     sibling = (
         read_json(source_result_path) if source_result_path.is_file() else None)
@@ -81,9 +81,8 @@ def _expected_counts(groups):
         return None
     expected = {}
     for group in GROUP_NAMES:
-        enumeration = (groups.get(group) or {}).get("enumeration")
-        counts = (
-            enumeration.get("counts") if isinstance(enumeration, dict) else None)
+        group_value = groups.get(group)
+        counts = counts_of(group_value) if isinstance(group_value, dict) else {}
         if not isinstance(counts, dict) or not all(
                 type(counts.get(field)) is int for field in COUNT_FIELDS):
             return None

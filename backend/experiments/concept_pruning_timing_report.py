@@ -7,6 +7,7 @@ from concept_pruning_timing_pipeline import TIMED_STAGES
 from concept_pruning_timing_stats import (
     DIFFERENCE_RULE, DURATION_STAGES, QUANTILE_METHOD,
 )
+from concept_pruning_timing_versions import version_info
 from experiment_common import dict_or_empty
 
 TIMING_SCRIPT = "backend/experiments/run_apriori_pruning_timing.py"
@@ -25,20 +26,6 @@ class TimingMetadata:
     environment: dict
     command: str
     rerun_command: str
-
-
-def version_info(context):
-    distance = context["distance"]
-    settings = context["settings"]
-    return {
-        "enumerator_version": settings.get("enumerator_version"),
-        "candidate_clustering_version": distance.get(
-            "candidate_clustering_version"),
-        "candidate_clustering_rule": distance.get(
-            "candidate_clustering_rule"),
-        "clustering_algorithm_version": distance.get("algorithm_version"),
-        "candidate_rule": settings.get("candidate_rule"),
-    }
 
 
 def timing_input(context):
