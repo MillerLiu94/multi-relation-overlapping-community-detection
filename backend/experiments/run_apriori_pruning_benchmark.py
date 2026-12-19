@@ -17,7 +17,7 @@ from concept_pruning_context import (
 from concept_pruning_record_context import context_from_record
 from concept_pruning_report import acceptance_checks, failed_checks
 from concept_pruning_run_support import (
-    RunMetadata, build_command, environment_info, rerun_command,
+    RunMetadata, build_command, context_command, environment_info,
     result_payload, run_identity,
 )
 import run_apriori_pruning as pruning_entry
@@ -106,7 +106,7 @@ def run(output_root=None, run_id=None):
         run_id=run_id, created_at=created_at, context=archived,
         context_record=saved_context_record, environment=environment_info(),
         command=build_command(SCRIPT),
-        rerun_command=rerun_command(context_path), script=SCRIPT)
+        rerun_command=context_command(context_path), script=SCRIPT)
     result = result_payload(
         meta, pipeline=groups["unpruned"], acceptance=acceptance,
         formal_comparison=formal_comparison,

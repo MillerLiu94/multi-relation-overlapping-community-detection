@@ -16,8 +16,8 @@ from concept_pruning_context import (
 from concept_pruning_pipeline import run_groups
 from concept_pruning_report import acceptance_checks, failed_checks
 from concept_pruning_run_support import (
-    RunMetadata, build_command, environment_info, manifest_payload,
-    rerun_command, result_payload, run_identity, settings_payload,
+    RunMetadata, build_command, context_command, environment_info,
+    manifest_payload, result_payload, run_identity, settings_payload,
 )
 from concept_pruning_summary import meeting_summary
 
@@ -74,7 +74,7 @@ def run(output_root=None, run_id=None, source_root=None):
     meta = RunMetadata(
         run_id=run_id, created_at=created_at, context=archived,
         context_record=saved_context_record, environment=environment_info(),
-        command=build_command(), rerun_command=rerun_command(context_path))
+        command=build_command(), rerun_command=context_command(context_path))
     result = result_payload(
         meta, pipeline=groups["unpruned"], acceptance=acceptance,
         formal_comparison=formal_comparison,
@@ -126,8 +126,8 @@ def rerun(context_path, output_root=None, run_id=None):
             "result": path_record(source_result_path),
             "context": path_record(context_path),
         }
-    command = rerun_command(context_path)
-    rerun_text = rerun_command(archived_context_path)
+    command = context_command(context_path)
+    rerun_text = context_command(archived_context_path)
     meta = RunMetadata(
         run_id=run_id, created_at=created_at, context=archived,
         context_record=archived_context_record, environment=environment_info(),

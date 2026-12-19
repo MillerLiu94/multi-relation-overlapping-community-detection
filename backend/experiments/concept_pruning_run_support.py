@@ -63,8 +63,8 @@ def build_command(script=SCRIPT):
     return f"{_argument(_executable())} {script}"
 
 
-def rerun_command(context_path):
-    return (f"{_argument(_executable())} {SCRIPT} "
+def context_command(context_path, script=SCRIPT):
+    return (f"{build_command(script)} "
             f"--context {_argument(display_path(context_path))}")
 
 

@@ -30,32 +30,59 @@ def _clustering_input(distance):
     }
 
 
-def run_pipeline(context, *, pruning=False):
+def stage_inputs(context):
+    """預先載入分階段共用的表格與距離輸入，供計時區間外準備。"""
+    return {
+        "original_table": _original_table(context["matrix"]),
+        "clustering_input": _clustering_input(context["distance"]),
+    }
+
+
+def enumerate_stage(context, pruning):
     matrix = context["matrix"]
     threshold = context["distance"]["minimum_size"]
-    enumeration = run_enumeration(
+    return run_enumeration(
         matrix["people"], matrix["columns"], matrix["values"],
         minimum_support=threshold if pruning else None)
-    concepts = enumeration["concepts"]
+
+
+def candidate_stage(context, prepared, enumeration):
+    matrix = context["matrix"]
+    threshold = context["distance"]["minimum_size"]
     diagnostics = _candidate_diagnostics(
-        _original_table(matrix),
+        prepared["original_table"],
         [{"id": row["id"], "objects": row["extent"], "attributes": row["intent"]}
-         for row in concepts],
+         for row in enumeration["concepts"]],
         matrix["relation_attributes"], threshold)
-    candidates = [row for row in diagnostics if row["eligible"]]
-    excluded = [row for row in diagnostics if not row["eligible"]]
-    clustering_result = _candidate_result(
-        _clustering_input(context["distance"]), candidates,
+    return {
+        "candidates": [row for row in diagnostics if row["eligible"]],
+        "excluded_concepts": [row for row in diagnostics if not row["eligible"]],
+    }
+
+
+def clustering_stage(prepared, candidate_selection):
+    return _candidate_result(
+        prepared["clustering_input"], candidate_selection["candidates"],
         rca={"status": "complete"})
+
+
+def assemble_pipeline(context, pruning, enumeration, candidate_selection,
+                      clustering_result):
     return {
         "settings": group_settings(context, pruning),
         "enumeration": enumeration,
-        "candidate_selection": {
-            "candidates": candidates,
-            "excluded_concepts": excluded,
-        },
+        "candidate_selection": candidate_selection,
         "clustering_result": clustering_result,
     }
+
+
+def run_pipeline(context, *, pruning=False):
+    prepared = stage_inputs(context)
+    enumeration = enumerate_stage(context, pruning)
+    candidate_selection = candidate_stage(context, prepared, enumeration)
+    clustering_result = clustering_stage(prepared, candidate_selection)
+    return assemble_pipeline(
+        context, pruning, enumeration, candidate_selection, clustering_result)
 
 
 def _annotate_pruning_records(records, unpruned_concepts):

@@ -1,6 +1,6 @@
 # Section 7｜一輪 RCA 縮放後的 Apriori 剪枝對照
 
-Status: ready-for-agent
+Status: completed
 
 ## Problem Statement
 

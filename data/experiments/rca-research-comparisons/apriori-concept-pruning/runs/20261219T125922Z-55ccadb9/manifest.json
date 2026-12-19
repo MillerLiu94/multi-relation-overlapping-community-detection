@@ -1,0 +1,97 @@
+{
+  "run_id": "20261219T125922Z-55ccadb9",
+  "created_at": "2026-12-19T12:59:22.863836+00:00",
+  "script": "backend/experiments/run_apriori_pruning_timing.py",
+  "command": "\".venv/Scripts/python.exe\" backend/experiments/run_apriori_pruning_timing.py --context \"data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T125917Z-0d0f58d9/context.json\"",
+  "rerun_command": "\".venv/Scripts/python.exe\" backend/experiments/run_apriori_pruning_timing.py --context \"data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T125922Z-55ccadb9/context.json\"",
+  "environment": {
+    "python_version": "3.14.6",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "executable": "C:\\Workspace\\Project\\web_dev\\national_science_project-sections\\.venv\\Scripts\\python.exe"
+  },
+  "context": {
+    "path": "context.json",
+    "sha256": "8045f3923e717205c3ce0da28e3a1e85e1e05934474ec86d598c5577b46d8398"
+  },
+  "versions": {
+    "enumerator_version": "close-by-one-v1",
+    "candidate_clustering_version": "candidate-scoped-maximal-cliques-v1",
+    "candidate_clustering_rule": "candidate_scoped_maximal_cliques_merge_same_members_exclude_strict_subset",
+    "clustering_algorithm_version": "maximal-cliques-v1",
+    "candidate_rule": "新增關係屬性且非全體人物概念"
+  },
+  "references": {
+    "context": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T125922Z-55ccadb9/context.json",
+      "sha256": "8045f3923e717205c3ce0da28e3a1e85e1e05934474ec86d598c5577b46d8398"
+    },
+    "unpruned_result": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T115148Z-500da225/result.json",
+      "sha256": "d9e0f9395ab1b87ddc97fb68befb321cae16f5daab638eaccdb241aec63646b9"
+    },
+    "pruning_records": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T125922Z-55ccadb9/pruning-records.json",
+      "sha256": "6f182915123440f5bf7236dd2aac73233a9e678b5b0c38b7e99047aff4d612ef"
+    }
+  },
+  "settings": "settings.json",
+  "result": "result.json",
+  "meeting_summary": "meeting-summary.md",
+  "pruning_records": "pruning-records.json",
+  "acceptance_passed": true,
+  "measurement": {
+    "warmup_run_count": 2,
+    "pair_count": 10,
+    "summary": {
+      "difference_rule": "unpruned_minus_pruned",
+      "unit": "seconds",
+      "sample_count": 10,
+      "quantile_method": "linear_interpolation_inclusive",
+      "stages": {
+        "concept_generation": {
+          "median": 0.003192199999999999,
+          "q1": 0.0022953,
+          "q3": 0.0033942,
+          "iqr": 0.0010988999999999999
+        },
+        "candidate_filtering": {
+          "median": 0.0007791999999999999,
+          "q1": 0.0004904000000000002,
+          "q3": 0.001027175,
+          "iqr": 0.0005367749999999998
+        },
+        "clustering": {
+          "median": -1.899999999999992e-06,
+          "q1": -0.0004953499999999999,
+          "q3": 0.00018759999999999968,
+          "iqr": 0.0006829499999999996
+        },
+        "total": {
+          "median": 0.003249450000000001,
+          "q1": 0.0020375249999999997,
+          "q3": 0.003775075000000001,
+          "iqr": 0.0017375500000000013
+        }
+      }
+    }
+  },
+  "source_record": {
+    "run_id": "20261219T125917Z-0d0f58d9",
+    "result": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T125917Z-0d0f58d9/result.json",
+      "sha256": "82af34764f403986498acb1d62ea8ee03f4b4b8cc19ff57533f322f9b1ce131a"
+    },
+    "context": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T125917Z-0d0f58d9/context.json",
+      "sha256": "8045f3923e717205c3ce0da28e3a1e85e1e05934474ec86d598c5577b46d8398"
+    }
+  },
+  "rerun_comparison": {
+    "source_run_id": "20261219T125917Z-0d0f58d9",
+    "passed": true
+  }
+}
