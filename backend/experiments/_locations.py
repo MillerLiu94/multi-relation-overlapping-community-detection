@@ -20,6 +20,7 @@ STAGE_COMPARISON_RUNS = ARTIFACT_ROOT / "stage-comparison" / "runs"
 RCA_COMPARISON_ROOT = ROOT / "data" / "experiments" / "rca-research-comparisons"
 CANDIDATE_SCOPE_RUNS = RCA_COMPARISON_ROOT / "candidate-scope-comparison" / "runs"
 THREE_CONTEXT_RUNS = RCA_COMPARISON_ROOT / "three-context-rca" / "runs"
+APRIORI_PRUNING_RUNS = RCA_COMPARISON_ROOT / "apriori-concept-pruning" / "runs"
 
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
