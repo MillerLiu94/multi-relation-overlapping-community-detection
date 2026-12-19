@@ -1,0 +1,156 @@
+@prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
+@prefix ex: <https://example.org/national-science/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ns1: <http://purl.org/vocab/relationship/> .
+
+<https://example.org/national-science/community/0001> a foaf:Group ;
+    foaf:member <https://example.org/national-science/person/0004> ;
+    foaf:name "網路安全研習社" ;
+    ex:activity <https://example.org/national-science/value/交流活動> ;
+    ex:communityType ex:興趣社團 ;
+    ex:theme <https://example.org/national-science/value/網路安全>,
+        <https://example.org/national-science/value/音樂> .
+
+<https://example.org/national-science/community/0002> a foaf:Group ;
+    foaf:member <https://example.org/national-science/person/0001>,
+        <https://example.org/national-science/person/0002>,
+        <https://example.org/national-science/person/0006>,
+        <https://example.org/national-science/person/0007>,
+        <https://example.org/national-science/person/0009> ;
+    foaf:name "網路安全探索社" ;
+    ex:activity <https://example.org/national-science/value/交流活動>,
+        <https://example.org/national-science/value/工作坊> ;
+    ex:communityType ex:興趣社團 ;
+    ex:theme <https://example.org/national-science/value/網路安全>,
+        <https://example.org/national-science/value/資料科學> .
+
+<https://example.org/national-science/community/0003> a foaf:Group ;
+    foaf:member <https://example.org/national-science/person/0002>,
+        <https://example.org/national-science/person/0006>,
+        <https://example.org/national-science/person/0009> ;
+    foaf:name "人工智慧研習社" ;
+    ex:activity <https://example.org/national-science/value/工作坊>,
+        <https://example.org/national-science/value/讀書會> ;
+    ex:communityType ex:興趣社團 ;
+    ex:theme <https://example.org/national-science/value/人工智慧> .
+
+<https://example.org/national-science/person/0003> a foaf:Person,
+        ex:Student ;
+    ns1:friendOf <https://example.org/national-science/person/0001>,
+        <https://example.org/national-science/person/0004>,
+        <https://example.org/national-science/person/0006> ;
+    foaf:name "謝志忠"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/攝影> ;
+    ex:bloodRelatedTo <https://example.org/national-science/person/0002>,
+        <https://example.org/national-science/person/0009> ;
+    ex:enrolledIn <https://example.org/national-science/course/0002>,
+        <https://example.org/national-science/course/0003> ;
+    ex:expertise <https://example.org/national-science/value/數學> .
+
+<https://example.org/national-science/person/0008> a foaf:Person,
+        ex:Teacher ;
+    ns1:friendOf <https://example.org/national-science/person/0001>,
+        <https://example.org/national-science/person/0006> ;
+    foaf:name "張雅惠"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/網路安全> ;
+    ex:bloodRelatedTo <https://example.org/national-science/person/0006>,
+        <https://example.org/national-science/person/0007> ;
+    ex:expertise <https://example.org/national-science/value/人工智慧> ;
+    ex:teachesCourse <https://example.org/national-science/course/0001> .
+
+<https://example.org/national-science/course/0003> a aiiso:Course ;
+    foaf:name "資料科學導論" ;
+    ex:difficulty ex:高級 ;
+    ex:field <https://example.org/national-science/value/資料科學>,
+        <https://example.org/national-science/value/音樂> ;
+    ex:teachingMethod <https://example.org/national-science/value/討論> .
+
+<https://example.org/national-science/course/0002> a aiiso:Course ;
+    foaf:name "程式設計應用實務" ;
+    ex:difficulty ex:中級 ;
+    ex:field <https://example.org/national-science/value/程式設計> ;
+    ex:teachingMethod <https://example.org/national-science/value/討論>,
+        <https://example.org/national-science/value/講授> .
+
+<https://example.org/national-science/person/0005> a foaf:Person,
+        ex:Student ;
+    foaf:name "段家榮"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/音樂> ;
+    ex:bloodRelatedTo <https://example.org/national-science/person/0001>,
+        <https://example.org/national-science/person/0009> ;
+    ex:enrolledIn <https://example.org/national-science/course/0001>,
+        <https://example.org/national-science/course/0003> ;
+    ex:expertise <https://example.org/national-science/value/數學> .
+
+<https://example.org/national-science/course/0004> a aiiso:Course ;
+    foaf:name "數學思維導論" ;
+    ex:difficulty ex:中級 ;
+    ex:field <https://example.org/national-science/value/數學>,
+        <https://example.org/national-science/value/資料科學> ;
+    ex:teachingMethod <https://example.org/national-science/value/實作>,
+        <https://example.org/national-science/value/討論> .
+
+<https://example.org/national-science/person/0001> a foaf:Person,
+        ex:Student ;
+    ns1:friendOf <https://example.org/national-science/person/0005> ;
+    foaf:name "林秀玲"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/音樂> ;
+    ex:bloodRelatedTo <https://example.org/national-science/person/0004> ;
+    ex:enrolledIn <https://example.org/national-science/course/0002> ;
+    ex:expertise <https://example.org/national-science/value/數學> .
+
+<https://example.org/national-science/person/0002> a foaf:Person,
+        ex:Student ;
+    ns1:friendOf <https://example.org/national-science/person/0004>,
+        <https://example.org/national-science/person/0005> ;
+    foaf:name "尤志忠"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/資料科學> ;
+    ex:bloodRelatedTo <https://example.org/national-science/person/0004> ;
+    ex:enrolledIn <https://example.org/national-science/course/0001>,
+        <https://example.org/national-science/course/0004> ;
+    ex:expertise <https://example.org/national-science/value/人工智慧> .
+
+<https://example.org/national-science/person/0009> a foaf:Person,
+        ex:Teacher ;
+    ns1:friendOf <https://example.org/national-science/person/0002>,
+        <https://example.org/national-science/person/0006>,
+        <https://example.org/national-science/person/0007> ;
+    foaf:name "方志忠"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/運動> ;
+    ex:expertise <https://example.org/national-science/value/資料科學> ;
+    ex:teachesCourse <https://example.org/national-science/course/0001> .
+
+<https://example.org/national-science/person/0004> a foaf:Person,
+        ex:Student ;
+    ns1:friendOf <https://example.org/national-science/person/0007> ;
+    foaf:name "柯美英"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/攝影> ;
+    ex:enrolledIn <https://example.org/national-science/course/0001>,
+        <https://example.org/national-science/course/0002>,
+        <https://example.org/national-science/course/0004> ;
+    ex:expertise <https://example.org/national-science/value/數學> .
+
+<https://example.org/national-science/person/0007> a foaf:Person,
+        ex:Student,
+        ex:Teacher ;
+    ns1:friendOf <https://example.org/national-science/person/0005> ;
+    foaf:name "張秀英"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/攝影> ;
+    ex:enrolledIn <https://example.org/national-science/course/0001> ;
+    ex:expertise <https://example.org/national-science/value/程式設計> ;
+    ex:teachesCourse <https://example.org/national-science/course/0004> .
+
+<https://example.org/national-science/person/0006> a foaf:Person,
+        ex:Student ;
+    foaf:name "許素珍"@zh ;
+    foaf:topic_interest <https://example.org/national-science/value/人工智慧> ;
+    ex:bloodRelatedTo <https://example.org/national-science/person/0007> ;
+    ex:enrolledIn <https://example.org/national-science/course/0001>,
+        <https://example.org/national-science/course/0004> ;
+    ex:expertise <https://example.org/national-science/value/網路安全> .
+
+<https://example.org/national-science/course/0001> a aiiso:Course ;
+    foaf:name "程式設計導論" ;
+    ex:difficulty ex:初級 ;
+    ex:field <https://example.org/national-science/value/程式設計> ;
+    ex:teachingMethod <https://example.org/national-science/value/講授> .

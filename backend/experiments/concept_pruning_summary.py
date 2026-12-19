@@ -36,8 +36,10 @@ def _context_lines(result):
         f"{(source.get('initial_lattice') or {}).get('concept_count')} 個概念）；"
         f"縮放規則 `{source.get('scaling_rule')}`。",
         f"- 正式 E5 基準：執行 `{baseline.get('formal_e5_run_id')}`"
-        f"（E4 執行 `{baseline.get('e4_run_id')}`；候選範圍對照執行 "
-        f"`{baseline.get('candidate_scope_run_id')}`）；紀錄 "
+        f"（E4 執行 `{baseline.get('e4_run_id')}`"
+        + (f"；候選範圍對照執行 `{baseline.get('candidate_scope_run_id')}`"
+           if baseline.get("candidate_scope_run_id") else "")
+        + f"）；紀錄 "
         f"[{baseline['record']['path']}]({baseline['record']['path']})"
         f"（sha256 `{baseline['record']['sha256']}`）。",
         f"- 封存矩陣：{summary['matrix_people']} 位人物 × "
@@ -108,9 +110,35 @@ def _comparison_lines(result):
     return lines
 
 
+def _benchmark_lines(result):
+    selection = result.get("benchmark_selection")
+    if not isinstance(selection, dict):
+        return []
+    metrics = selection.get("metrics") or {}
+    record = selection.get("selection_record") or {}
+    return [
+        "## 計時輸入選定", "",
+        f"- 選定輸入 `{selection.get('selected_key')}`；資料版本 "
+        f"`{selection.get('selected_data_version')}`；選定紀錄 "
+        f"[{record.get('path')}]({record.get('path')})"
+        f"（sha256 `{record.get('sha256')}`）；於基準執行與計時前完成。",
+        f"- 脈絡規模：{metrics.get('people')} 位人物 × "
+        f"{metrics.get('columns')} 欄（{metrics.get('matrix_cells')} 格）；"
+        f"關係屬性 {metrics.get('relation_attributes')} 欄；未剪枝概念 "
+        f"{metrics.get('retained_concepts')} 個；候選人物集合 "
+        f"{metrics.get('candidate_count')} 個；可剪分支 "
+        f"{metrics.get('pruned_branches')} 筆；低支持度概念 "
+        f"{metrics.get('low_support_concept_count')} 個。",
+        "",
+    ]
+
+
 def meeting_summary(result):
+    benchmark = isinstance(result.get("benchmark_selection"), dict)
     lines = [
-        "# 一輪 RCA 縮放後 Apriori 剪枝：六人未剪枝基準與剪枝對照", "",
+        ("# 一輪 RCA 縮放後 Apriori 剪枝：較大合成計時脈絡未剪枝基準"
+         if benchmark else
+         "# 一輪 RCA 縮放後 Apriori 剪枝：六人未剪枝基準與剪枝對照"), "",
         f"重跑封存脈絡：`{result['rerun_command']}`", "",
         f"執行識別：`{result['run_id']}`；建立時間：`{result['created_at']}`；"
         f"整體驗收：{'通過' if result['acceptance']['passed'] else '未通過'}。", "",
@@ -118,6 +146,7 @@ def meeting_summary(result):
         "[result.json](result.json)，封存脈絡見 [context.json](context.json)，"
         "執行清單見 [manifest.json](manifest.json)。", "",
     ]
+    lines.extend(_benchmark_lines(result))
     lines.extend(_context_lines(result))
     comparison = result.get("pruning_comparison")
     if isinstance(comparison, dict) and comparison.get("groups"):

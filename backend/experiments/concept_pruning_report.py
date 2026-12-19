@@ -1,4 +1,8 @@
 """未剪枝基準的封存、六人預期值、正式 E5 與重跑驗收檢查。"""
+from concept_pruning_benchmark_checks import (
+    benchmark_baseline_checks, benchmark_pruning_checks,
+    benchmark_selection_checks, is_six_person_context,
+)
 from concept_pruning_compare import (
     expected_six_person_checks, expected_six_person_pruned_checks,
 )
@@ -70,8 +74,13 @@ def archive_checks(context):
 
 def acceptance_checks(context, pipeline_result, formal_comparison=None,
                       rerun_comparison=None, pruning_comparison=None):
+    six_person = is_six_person_context(context)
     checks = archive_checks(context)
-    checks.update(expected_six_person_checks(pipeline_result))
+    if six_person:
+        checks.update(expected_six_person_checks(pipeline_result))
+    else:
+        checks.update(benchmark_baseline_checks(context, pipeline_result))
+        checks.update(benchmark_selection_checks(context))
     if formal_comparison is not None:
         checks["formal_e5_is_unpruned"] = (
             formal_comparison.get("formal_e5_is_unpruned") is True)
@@ -85,11 +94,14 @@ def acceptance_checks(context, pipeline_result, formal_comparison=None,
             pruning_comparison.get("passed") is True)
         checks.update(prefixed_checks(
             "pruning_", pruning_comparison.get("checks")))
-        pruned = dict_or_empty(pruning_comparison.get("groups")).get("pruned")
-        if isinstance(pruned, dict):
-            checks.update(expected_six_person_pruned_checks(pruned))
+        if six_person:
+            pruned = dict_or_empty(pruning_comparison.get("groups")).get("pruned")
+            if isinstance(pruned, dict):
+                checks.update(expected_six_person_pruned_checks(pruned))
+            else:
+                checks["pruned_six_person_checks_present"] = False
         else:
-            checks["pruned_six_person_checks_present"] = False
+            checks.update(benchmark_pruning_checks(pruning_comparison))
     if rerun_comparison is not None:
         checks["rerun_comparison_passed"] = rerun_comparison.get("passed") is True
         checks.update(prefixed_checks(

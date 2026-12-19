@@ -1,0 +1,118 @@
+{
+  "run_id": "20261219T102159Z-946fe04e",
+  "created_at": "2026-12-19T10:21:59.911947+00:00",
+  "script": "backend/experiments/run_apriori_pruning_benchmark.py",
+  "command": "\".venv/Scripts/python.exe\" backend/experiments/run_apriori_pruning_benchmark.py",
+  "rerun_command": "\".venv/Scripts/python.exe\" backend/experiments/run_apriori_pruning.py --context \"data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/context.json\"",
+  "environment": {
+    "python_version": "3.14.6",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "executable": "C:\\Workspace\\Project\\web_dev\\national_science_project-sections\\.venv\\Scripts\\python.exe"
+  },
+  "context": {
+    "path": "context.json",
+    "sha256": "c943de1f2ab4ea4eab6c12afc41f11e31dfac07b76a6918c6f72697e8237832f"
+  },
+  "settings": "settings.json",
+  "result": "result.json",
+  "meeting_summary": "meeting-summary.md",
+  "formal_e5_baseline": {
+    "benchmark_run_id": "20261219T102159Z-946fe04e",
+    "formal_e5_run_id": "e89a52d5d0984e14be8e5b3cf38764a8",
+    "e4_run_id": "926135eeda134c56b99ead5ed419c510",
+    "parent_run_id": null,
+    "dataset_id": "aprioriPruningBenchmark",
+    "data_version": "7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6",
+    "comparison_kind": "formal",
+    "formal_e5": true,
+    "record": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/records/community-experiments/aprioriPruningBenchmark/e89a52d5d0984e14be8e5b3cf38764a8.json",
+      "sha256": "b63ab8cf1d89d7ae04b3161fa51140ecc54f137df1e8cce20a5156823eb6f114"
+    },
+    "source_turtle": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/inputs/aprioriPruningBenchmark.ttl",
+      "sha256": "7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6"
+    },
+    "source_metadata": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/inputs/aprioriPruningBenchmark.json",
+      "sha256": "01bc89ffff84666ead297a667cb9aee2faabab120523444c6aeb7d0ac13d1a01"
+    },
+    "selection": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/selection.json",
+      "sha256": "94a259a9254512cc1eba94a6b6cc1ab73c08e1fc64034351968d9430ff605d10"
+    }
+  },
+  "acceptance_passed": true,
+  "benchmark_selection": {
+    "selection_record": {
+      "path": "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T102159Z-946fe04e/selection.json",
+      "sha256": "94a259a9254512cc1eba94a6b6cc1ab73c08e1fc64034351968d9430ff605d10"
+    },
+    "selected_key": "benchmarkNineFour",
+    "selected_data_version": "7264ff6327485661f4eb633bde964da43d7c465dba79b07d58b8b5c86eecf8a6",
+    "criteria": {
+      "minimum_people_exclusive": 6,
+      "requires_larger_than_six_people": true,
+      "requires_prunable_branches": true,
+      "requires_nonempty_candidates": true,
+      "minimum_pruned_branches": 1,
+      "minimum_candidates": 1,
+      "ranking": [
+        "matrix_cells",
+        "retained_concepts",
+        "pruned_branches"
+      ],
+      "ranking_order": "descending",
+      "minimum_support_rule": "minimum_size",
+      "minimum_size": 3,
+      "distance_threshold": 0.5,
+      "selected_types": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "scaling_rule": "one_round_existential",
+      "rca_rounds": 1,
+      "data_version_rule": "sha256_of_archived_turtle_bytes",
+      "selection_completed_before_baseline": true
+    },
+    "metrics": {
+      "people": 9,
+      "columns": 69,
+      "matrix_cells": 621,
+      "initial_concepts": 14,
+      "relation_attributes": 56,
+      "retained_concepts": 106,
+      "pruned_branches": 34,
+      "candidate_count": 66,
+      "low_support_concept_count": 39,
+      "nonempty_low_support_concept_count": 38,
+      "e4_community_count": 6,
+      "overlapping_member_count": 7
+    }
+  },
+  "pruning_comparison": {
+    "passed": true,
+    "counts": {
+      "unpruned": {
+        "retained_concepts": 106,
+        "visited_branches": 106,
+        "pruned_branches": 0
+      },
+      "pruned": {
+        "retained_concepts": 67,
+        "visited_branches": 101,
+        "pruned_branches": 34
+      }
+    },
+    "pruning_record_counts": {
+      "unpruned": 0,
+      "pruned": 34
+    }
+  }
+}

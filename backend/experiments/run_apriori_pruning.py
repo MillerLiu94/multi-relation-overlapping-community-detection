@@ -1,9 +1,7 @@
 """建立及重跑 Section 7 六人未剪枝研究基準。"""
 import argparse
 import shutil
-from datetime import datetime, timezone
 from pathlib import Path
-from uuid import uuid4
 
 from _locations import APRIORI_PRUNING_RUNS
 from concept_pruning_archive import (
@@ -19,17 +17,12 @@ from concept_pruning_pipeline import run_groups
 from concept_pruning_report import acceptance_checks, failed_checks
 from concept_pruning_run_support import (
     RunMetadata, build_command, environment_info, manifest_payload,
-    rerun_command, result_payload, settings_payload,
+    rerun_command, result_payload, run_identity, settings_payload,
 )
 from concept_pruning_summary import meeting_summary
 
 
-def _identity(run_id):
-    now = datetime.now(timezone.utc)
-    return now.isoformat(), run_id or now.strftime("%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
-
-
-def _write_artifacts(run_dir, result, meta):
+def write_artifacts(run_dir, result, meta):
     write_json(run_dir / "result.json", result)
     write_json(run_dir / "settings.json", settings_payload(
         meta, result.get("pruning_comparison")))
@@ -44,7 +37,7 @@ def _write_artifacts(run_dir, result, meta):
     }
 
 
-def _evaluate(archived, context_record, formal_record=None):
+def evaluate_archived_context(archived, context_record, formal_record=None):
     groups = run_groups(archived)
     formal_comparison = None
     pruned_formal_comparison = None
@@ -61,7 +54,7 @@ def _evaluate(archived, context_record, formal_record=None):
 
 def run(output_root=None, run_id=None, source_root=None):
     root = Path(output_root) if output_root is not None else APRIORI_PRUNING_RUNS
-    created_at, run_id = _identity(run_id)
+    created_at, run_id = run_identity(run_id)
     run_dir = root / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     context = build_section6_context(source_root)
@@ -69,7 +62,7 @@ def run(output_root=None, run_id=None, source_root=None):
     save_context(context_path, context)
     archived = load_context(context_path)
     saved_context_record = context_record(context_path)
-    groups, pruning_comparison, formal_comparison = _evaluate(
+    groups, pruning_comparison, formal_comparison = evaluate_archived_context(
         archived, saved_context_record,
         formal_record=load_section6_formal_record(source_root))
     acceptance = acceptance_checks(
@@ -86,7 +79,7 @@ def run(output_root=None, run_id=None, source_root=None):
         meta, pipeline=groups["unpruned"], acceptance=acceptance,
         formal_comparison=formal_comparison,
         pruning_comparison=pruning_comparison)
-    return _write_artifacts(run_dir, result, meta)
+    return write_artifacts(run_dir, result, meta)
 
 
 def rerun(context_path, output_root=None, run_id=None):
@@ -105,7 +98,7 @@ def rerun(context_path, output_root=None, run_id=None):
         root = source_dir.parent
     else:
         root = APRIORI_PRUNING_RUNS
-    created_at, run_id = _identity(run_id)
+    created_at, run_id = run_identity(run_id)
     run_dir = root / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     archived_context_path = run_dir / CONTEXT_FILENAME
@@ -114,7 +107,7 @@ def rerun(context_path, output_root=None, run_id=None):
         raise ValueError("複製封存脈絡後雜湊不一致。")
     archived = load_context(archived_context_path)
     archived_context_record = context_record(archived_context_path)
-    groups, pruning_comparison, _ = _evaluate(
+    groups, pruning_comparison, _ = evaluate_archived_context(
         archived, archived_context_record)
     rerun_comparison = (compare_rerun(
         source_result, groups["unpruned"],
@@ -143,7 +136,7 @@ def rerun(context_path, output_root=None, run_id=None):
         meta, pipeline=groups["unpruned"], acceptance=acceptance,
         rerun_comparison=rerun_comparison,
         pruning_comparison=pruning_comparison)
-    return _write_artifacts(run_dir, result, meta)
+    return write_artifacts(run_dir, result, meta)
 
 
 def main(argv=None):

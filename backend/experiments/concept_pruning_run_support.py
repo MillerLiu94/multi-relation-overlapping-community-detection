@@ -2,6 +2,8 @@
 import platform
 import sys
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from uuid import uuid4
 
 from concept_pruning_context import display_path
 from concept_pruning_groups import group_counts, group_record_counts
@@ -23,6 +25,7 @@ class RunMetadata:
     command: str
     rerun_command: str
     source_record: dict | None = None
+    script: str = SCRIPT
 
 
 def environment_info():
@@ -48,8 +51,16 @@ def _executable():
     return display_path(sys.executable)
 
 
-def build_command():
-    return f"{_argument(_executable())} {SCRIPT}"
+def run_identity(run_id):
+    now = datetime.now(timezone.utc)
+    return (
+        now.isoformat(),
+        run_id or now.strftime("%Y%m%dT%H%M%SZ-") + uuid4().hex[:8],
+    )
+
+
+def build_command(script=SCRIPT):
+    return f"{_argument(_executable())} {script}"
 
 
 def rerun_command(context_path):
@@ -77,7 +88,7 @@ def _execution_fields(meta):
     payload = {
         "run_id": meta.run_id,
         "created_at": meta.created_at,
-        "script": SCRIPT,
+        "script": meta.script,
         "method": METHOD,
         "command": meta.command,
         "rerun_command": meta.rerun_command,
@@ -107,6 +118,9 @@ def result_payload(meta, *, pipeline, acceptance, formal_comparison=None,
         result["pruning_comparison"] = pruning_comparison
     if formal_comparison is not None:
         result["formal_e5_comparison"] = formal_comparison
+    benchmark = meta.context.get("benchmark")
+    if isinstance(benchmark, dict):
+        result["benchmark_selection"] = benchmark
     if rerun_comparison is not None:
         result["rerun_comparison"] = rerun_comparison
     return result
@@ -131,7 +145,7 @@ def manifest_payload(meta, result):
     payload = {
         "run_id": meta.run_id,
         "created_at": meta.created_at,
-        "script": SCRIPT,
+        "script": meta.script,
         "command": meta.command,
         "rerun_command": meta.rerun_command,
         "environment": meta.environment,
@@ -144,6 +158,15 @@ def manifest_payload(meta, result):
     }
     if meta.source_record is not None:
         payload["source_record"] = meta.source_record
+    selection = result.get("benchmark_selection")
+    if isinstance(selection, dict):
+        payload["benchmark_selection"] = {
+            "selection_record": selection.get("selection_record"),
+            "selected_key": selection.get("selected_key"),
+            "selected_data_version": selection.get("selected_data_version"),
+            "criteria": selection.get("criteria"),
+            "metrics": selection.get("metrics"),
+        }
     comparison = result.get("pruning_comparison")
     if isinstance(comparison, dict):
         groups = comparison.get("groups")
