@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from _locations import ROOT
+from experiment_common import write_json
 
 CONTEXT_FORMAT_VERSION = 1
 CONTEXT_FILENAME = "context.json"
@@ -11,13 +12,6 @@ CONTEXT_FILENAME = "context.json"
 
 def file_sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def write_json(path, value):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8", newline="\n")
 
 
 def read_json(path):
@@ -30,6 +24,14 @@ def display_path(path):
         return resolved.relative_to(ROOT).as_posix()
     except ValueError:
         return resolved.as_posix()
+
+
+def path_record(path):
+    return {"path": display_path(path), "sha256": file_sha256(path)}
+
+
+def context_record(path):
+    return {"path": CONTEXT_FILENAME, "sha256": file_sha256(path)}
 
 
 def _strings(value, label):

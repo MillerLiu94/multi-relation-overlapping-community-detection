@@ -1,9 +1,5 @@
 """輸出六人未剪枝基準單次執行的會議摘要。"""
-from concept_pruning_identities import short
-
-
-def _names(uris):
-    return "／".join(short(uri) for uri in uris) if uris else "（空集合）"
+from experiment_common import display_names
 
 
 def _attributes(items):
@@ -20,7 +16,7 @@ def _optional(value):
 
 def _source_text(source, candidates_by_id):
     candidate = candidates_by_id.get(source.get("candidate_id"))
-    label = _names(candidate["people"]) if candidate else f"候選 {source.get('candidate_id')}"
+    label = display_names(candidate["people"]) if candidate else f"候選 {source.get('candidate_id')}"
     return (
         f"{label}（候選 {source.get('candidate_id')}；初始概念 "
         f"{source.get('initial_concepts')}；關係屬性 "
@@ -46,7 +42,7 @@ def _context_lines(result):
     return [
         "## 封存脈絡", "",
         f"- 脈絡檔：[context.json]({context['path']})"
-        f"（sha256 `{context['sha256']}`）；建立命令：`{result['command']}`。",
+        f"（sha256 `{context['sha256']}`）；執行命令：`{result['command']}`。",
         f"- 資料集 `{source.get('dataset_id')}`；資料版本 `{source.get('data_version')}`；"
         f"輸入來源 `{source.get('input_source')}`；推理來源階段 "
         f"`{_optional(source.get('source_stage'))}`（無表示原始快照分析）；推理工作 "
@@ -66,7 +62,7 @@ def _context_lines(result):
         f"{summary['original_attribute_count']} 欄、關係屬性 "
         f"{summary['relation_attribute_count']} 欄）；距離矩陣 "
         f"{summary['distance_people']} 人 × {summary['distance_matrix_size']} 人。",
-        f"- 距離矩陣人物順序：{_names(distance.get('people', []))}；"
+        f"- 距離矩陣人物順序：{display_names(distance.get('people', []))}；"
         f"距離門檻 `{distance.get('threshold')}`；最小群規模 "
         f"`{distance.get('minimum_size')}`；距離模式 "
         f"`{distance.get('distance_mode')}`；權重 `{distance.get('weights')}`。",
@@ -88,7 +84,7 @@ def _concept_lines(result):
     lines = ["## 完整未剪枝概念列舉", ""]
     for concept in result["enumeration"]["concepts"]:
         lines.append(
-            f"- 概念 {concept['id']}：外延 {_names(concept['extent'])}；"
+            f"- 概念 {concept['id']}：外延 {display_names(concept['extent'])}；"
             f"支持度 {len(concept['extent'])}；意涵 "
             f"{_attributes(concept['intent'])}。")
     lines.append("")
@@ -102,7 +98,7 @@ def _clustering_lines(result):
     lines = ["## 候選與候選內分群", ""]
     for candidate in candidates:
         lines.append(
-            f"- 候選 {candidate['concept_id']}：人物 {_names(candidate['people'])}；"
+            f"- 候選 {candidate['concept_id']}：人物 {display_names(candidate['people'])}；"
             f"關係屬性 {candidate['relation_attributes']}；初始概念 "
             f"{candidate['initial_concepts']}；支持配對 "
             f"{len(candidate['supporting_pairs'])} 筆；關係屬性縮小範圍："
@@ -111,8 +107,8 @@ def _clustering_lines(result):
         sources = "；".join(
             _source_text(source, by_id)
             for source in group.get("candidate_sources", []))
-        lines.append(f"- 最終人物社群 {_names(group['people'])}；候選來源：{sources}。")
-    lines.append(f"- 重疊成員：{_names(clustering['overlapping_members'])}。")
+        lines.append(f"- 最終人物社群 {display_names(group['people'])}；候選來源：{sources}。")
+    lines.append(f"- 重疊成員：{display_names(clustering['overlapping_members'])}。")
     lines.append("")
     return lines
 

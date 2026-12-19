@@ -11,14 +11,14 @@ from concept_pruning_archive import (
 )
 from concept_pruning_compare import compare_formal_e5, compare_rerun
 from concept_pruning_context import (
-    CONTEXT_FILENAME, display_path, file_sha256, load_context, read_json,
-    save_context, write_json,
+    CONTEXT_FILENAME, context_record, file_sha256, load_context, path_record,
+    read_json, save_context, write_json,
 )
 from concept_pruning_pipeline import run_pipeline
 from concept_pruning_report import acceptance_checks, failed_checks
 from concept_pruning_run_support import (
-    SCRIPT, environment_info, manifest_payload, rerun_command,
-    result_payload, settings_payload,
+    RunMetadata, build_command, environment_info, manifest_payload,
+    rerun_command, result_payload, settings_payload,
 )
 from concept_pruning_summary import meeting_summary
 
@@ -28,24 +28,12 @@ def _identity(run_id):
     return now.isoformat(), run_id or now.strftime("%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
 
 
-def _write_artifacts(run_dir, result, context, *, context_record,
-                     environment, command, rerun_text, source_record=None):
+def _write_artifacts(run_dir, result, meta):
     write_json(run_dir / "result.json", result)
-    write_json(
-        run_dir / "settings.json",
-        settings_payload(
-            run_id=result["run_id"], created_at=result["created_at"],
-            context=context, context_record=context_record,
-            environment=environment, command=command,
-            rerun_command_text=rerun_text, source_record=source_record))
+    write_json(run_dir / "settings.json", settings_payload(meta))
     (run_dir / "meeting-summary.md").write_text(
         meeting_summary(result), encoding="utf-8", newline="\n")
-    write_json(
-        run_dir / "manifest.json",
-        manifest_payload(
-            result=result, context_record=context_record,
-            environment=environment, command=command,
-            rerun_command_text=rerun_text, source_record=source_record))
+    write_json(run_dir / "manifest.json", manifest_payload(meta, result))
     return {
         "run_id": result["run_id"], "run_dir": str(run_dir), "result": result,
         "result_path": str(run_dir / "result.json"),
@@ -63,9 +51,7 @@ def run(output_root=None, run_id=None, source_root=None):
     context_path = run_dir / CONTEXT_FILENAME
     save_context(context_path, context)
     archived = load_context(context_path)
-    context_record = {
-        "path": CONTEXT_FILENAME, "sha256": file_sha256(context_path),
-    }
+    saved_context_record = context_record(context_path)
     pipeline = run_pipeline(archived)
     formal_comparison = compare_formal_e5(
         pipeline, load_section6_formal_record(source_root))
@@ -74,24 +60,21 @@ def run(output_root=None, run_id=None, source_root=None):
     if not acceptance["passed"]:
         raise AssertionError(
             f"apriori pruning baseline acceptance failed: {failed_checks(acceptance)}")
-    environment = environment_info()
-    command = f"python {SCRIPT}"
-    rerun_text = rerun_command(context_path)
-    result = result_payload(
+    meta = RunMetadata(
         run_id=run_id, created_at=created_at, context=archived,
-        context_record=context_record, environment=environment,
-        command=command, rerun_command_text=rerun_text, pipeline=pipeline,
-        acceptance=acceptance, formal_comparison=formal_comparison)
-    return _write_artifacts(
-        run_dir, result, archived, context_record=context_record,
-        environment=environment, command=command, rerun_text=rerun_text)
+        context_record=saved_context_record, environment=environment_info(),
+        command=build_command(), rerun_command=rerun_command(context_path))
+    result = result_payload(
+        meta, pipeline=pipeline, acceptance=acceptance,
+        formal_comparison=formal_comparison)
+    return _write_artifacts(run_dir, result, meta)
 
 
 def rerun(context_path, output_root=None, run_id=None):
     context_path = Path(context_path).resolve()
     if not context_path.is_file():
         raise FileNotFoundError(context_path)
-    context_sha = file_sha256(context_path)
+    context_sha = path_record(context_path)["sha256"]
     context = load_context(context_path)
     source_dir = context_path.parent
     source_result_path = source_dir / "result.json"
@@ -123,28 +106,20 @@ def rerun(context_path, output_root=None, run_id=None):
     if source_result is not None:
         source_record = {
             "run_id": source_result.get("run_id") or source_dir.name,
-            "result": {
-                "path": display_path(source_result_path),
-                "sha256": file_sha256(source_result_path),
-            },
-            "context": {"path": display_path(context_path), "sha256": context_sha},
+            "result": path_record(source_result_path),
+            "context": path_record(context_path),
         }
-    environment = environment_info()
+    archived_context_record = context_record(archived_context_path)
     command = rerun_command(context_path)
     rerun_text = rerun_command(archived_context_path)
-    context_record = {
-        "path": CONTEXT_FILENAME, "sha256": file_sha256(archived_context_path),
-    }
-    result = result_payload(
+    meta = RunMetadata(
         run_id=run_id, created_at=created_at, context=archived,
-        context_record=context_record, environment=environment,
-        command=command, rerun_command_text=rerun_text, pipeline=pipeline,
-        acceptance=acceptance, rerun_comparison=rerun_comparison,
-        source_record=source_record)
-    return _write_artifacts(
-        run_dir, result, archived, context_record=context_record,
-        environment=environment, command=command, rerun_text=rerun_text,
-        source_record=source_record)
+        context_record=archived_context_record, environment=environment_info(),
+        command=command, rerun_command=rerun_text, source_record=source_record)
+    result = result_payload(
+        meta, pipeline=pipeline, acceptance=acceptance,
+        rerun_comparison=rerun_comparison)
+    return _write_artifacts(run_dir, result, meta)
 
 
 def main(argv=None):

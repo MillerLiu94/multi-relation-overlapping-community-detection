@@ -9,7 +9,7 @@ from app.formal_contexts.tables import convert_dataset
 from app.relationship_analysis.rca_scaling import _augment
 from concept_enumeration import ENUMERATOR_VERSION
 from concept_pruning_context import (
-    CONTEXT_FORMAT_VERSION, display_path, file_sha256, read_json,
+    CONTEXT_FORMAT_VERSION, file_sha256, path_record, read_json,
     validate_context,
 )
 
@@ -27,7 +27,7 @@ def section6_paths(source_root=None):
     result = read_json(result_path)
     case = result["cases"][SECTION6_CASE]
     return {
-        "root": root, "result": result_path, "case": case,
+        "root": root, "result": result_path,
         "record": root / case["records"]["original_record"],
         "meeting_summary": root / "meeting-summary.md",
     }
@@ -158,21 +158,10 @@ def build_section6_context(source_root=None):
         "data_version": data_version,
         "comparison_kind": record.get("comparison_kind"),
         "formal_e5": record.get("formal_e5"),
-        "record": {
-            "path": display_path(paths["record"]),
-            "sha256": file_sha256(paths["record"]),
-        },
-        "source_turtle": {
-            "path": display_path(turtle), "sha256": file_sha256(turtle),
-        },
-        "candidate_scope_result": {
-            "path": display_path(paths["result"]),
-            "sha256": file_sha256(paths["result"]),
-        },
-        "meeting_summary": {
-            "path": display_path(paths["meeting_summary"]),
-            "sha256": file_sha256(paths["meeting_summary"]),
-        },
+        "record": path_record(paths["record"]),
+        "source_turtle": path_record(turtle),
+        "candidate_scope_result": path_record(paths["result"]),
+        "meeting_summary": path_record(paths["meeting_summary"]),
     }
     context = {
         "format_version": CONTEXT_FORMAT_VERSION,

@@ -1,14 +1,14 @@
 # 一輪 RCA 縮放後 Apriori 剪枝：六人未剪枝基準
 
-重跑封存脈絡：`C:/Workspace/Project/web_dev/national_science_project-sections/.venv/Scripts/python.exe backend/experiments/run_apriori_pruning.py --context data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T075131Z-b0147afd/context.json`
+重跑封存脈絡：`".venv/Scripts/python.exe" backend/experiments/run_apriori_pruning.py --context "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T081825Z-dd44ea28/context.json"`
 
-執行識別：`20261219T075131Z-b0147afd`；建立時間：`2026-12-19T07:51:31.173714+00:00`；整體驗收：通過。
+執行識別：`20261219T081825Z-dd44ea28`；建立時間：`2026-12-19T08:18:25.474893+00:00`；整體驗收：通過。
 
 完整設定見 [settings.json](settings.json)，可機讀結果見 [result.json](result.json)，封存脈絡見 [context.json](context.json)，執行清單見 [manifest.json](manifest.json)。
 
 ## 封存脈絡
 
-- 脈絡檔：[context.json](context.json)（sha256 `b05cd3517fc12299216ae174d39a290885d0a9a329d88cbbd798daf356281b76`）；建立命令：`python backend/experiments/run_apriori_pruning.py`。
+- 脈絡檔：[context.json](context.json)（sha256 `b05cd3517fc12299216ae174d39a290885d0a9a329d88cbbd798daf356281b76`）；執行命令：`".venv/Scripts/python.exe" backend/experiments/run_apriori_pruning.py`。
 - 資料集 `candidateScopeSix`；資料版本 `cbd9bf06c1d049856c01ea9f143e711dd5b0217132e8c0bd4e3f8f2bc38d7b54`；輸入來源 `snapshot_analysis`；推理來源階段 `（無）`（無表示原始快照分析）；推理工作 `（無）`。
 - 配對版本 `pairs-v1-df85e32bb581d820b53b6437e18a6a639c3bbaa2db7153ef9e4c3790bcb27400`；初始概念格 `0eb783a65f0d4b43ab78a048a9ae250b`（版本 `cbd9bf06c1d049856c01ea9f143e711dd5b0217132e8c0bd4e3f8f2bc38d7b54`，3 個概念）；縮放規則 `one_round_existential`。
 - 正式 E5 基準：執行 `4d99537e7bab4caab107a38fbeaaa2ba`（E4 執行 `5195c9dfc4d0409f8b8688c0504f12cc`；候選範圍對照執行 `20261218T061026Z-71b1f5d3`）；紀錄 [data/experiments/rca-research-comparisons/candidate-scope-comparison/runs/20261218T061026Z-71b1f5d3/records/community-experiments/candidateScopeSix/4d99537e7bab4caab107a38fbeaaa2ba.json](data/experiments/rca-research-comparisons/candidate-scope-comparison/runs/20261218T061026Z-71b1f5d3/records/community-experiments/candidateScopeSix/4d99537e7bab4caab107a38fbeaaa2ba.json)（sha256 `b7d9242f1380f648f2b20c6284e18d8a10fce5af5693ed2a1faad131ad4172ca`）。
@@ -40,4 +40,4 @@
 
 - 正式 E5 基準未剪枝：是；比對檢查：全部通過（11 項）。
 - 整體驗收：通過；全部通過（27 項）。
-- 另存重跑命令：`C:/Workspace/Project/web_dev/national_science_project-sections/.venv/Scripts/python.exe backend/experiments/run_apriori_pruning.py --context data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T075131Z-b0147afd/context.json`。
+- 另存重跑命令：`".venv/Scripts/python.exe" backend/experiments/run_apriori_pruning.py --context "data/experiments/rca-research-comparisons/apriori-concept-pruning/runs/20261219T081825Z-dd44ea28/context.json"`。

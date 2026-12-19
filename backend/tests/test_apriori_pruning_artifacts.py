@@ -13,6 +13,7 @@ EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
 if str(EXPERIMENTS) not in sys.path:
     sys.path.insert(0, str(EXPERIMENTS))
 import run_apriori_pruning as script
+from experiment_common import short_tuple
 
 REPO = Path(__file__).resolve().parents[2]
 PEOPLE = [f"https://example.org/rca-six/{name}" for name in "ABCDEF"]
@@ -28,8 +29,9 @@ def _sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def _names(uris):
-    return tuple(uri.rsplit("/", 1)[-1] for uri in uris)
+def _resolve(token):
+    path = Path(token)
+    return path.resolve() if path.is_absolute() else (REPO / path).resolve()
 
 
 def _signature(result):
@@ -38,27 +40,27 @@ def _signature(result):
     communities = result["clustering_result"]["communities"]
     return {
         "concepts": {
-            (tuple(sorted(_names(row["extent"]))), frozenset(row["intent"]))
+            (tuple(sorted(short_tuple(row["extent"]))), frozenset(row["intent"]))
             for row in result["enumeration"]["concepts"]
         },
         "candidates": {
-            (tuple(sorted(_names(row["people"]))), frozenset(row["intent"]),
+            (tuple(sorted(short_tuple(row["people"]))), frozenset(row["intent"]),
              tuple(sorted(row["relation_attributes"])),
              tuple(sorted(row["initial_concepts"])),
              frozenset(tuple(pair) for pair in row["supporting_pairs"]))
             for row in candidates
         },
         "communities": {
-            (tuple(sorted(_names(group["people"]))),
+            (tuple(sorted(short_tuple(group["people"]))),
              frozenset((
-                 tuple(sorted(_names(by_id[source["candidate_id"]]["people"]))),
+                 tuple(sorted(short_tuple(by_id[source["candidate_id"]]["people"]))),
                  tuple(sorted(source["initial_concepts"])),
                  tuple(sorted(source["relation_attributes"])),
                  frozenset(tuple(pair) for pair in source["supporting_pairs"]),
              ) for source in group["candidate_sources"]))
             for group in communities
         },
-        "overlap": tuple(sorted(_names(result["clustering_result"]["overlapping_members"]))),
+        "overlap": tuple(sorted(short_tuple(result["clustering_result"]["overlapping_members"]))),
     }
 
 
@@ -122,7 +124,9 @@ def test_run_saves_archived_context_settings_manifest_and_summary(baseline):
     assert result["context"]["sha256"] == _sha(run_dir / "context.json")
 
     assert manifest["run_id"] == result["run_id"] == "artifact-run"
-    assert manifest["command"] == "python backend/experiments/run_apriori_pruning.py"
+    command = shlex.split(manifest["command"])
+    assert _resolve(command[0]) == Path(sys.executable).resolve()
+    assert command[1] == "backend/experiments/run_apriori_pruning.py"
     assert "--context" in manifest["rerun_command"]
     assert manifest["context"]["sha256"] == _sha(run_dir / "context.json")
     assert manifest["acceptance_passed"] is True
@@ -149,12 +153,10 @@ def test_run_saves_archived_context_settings_manifest_and_summary(baseline):
 def test_saved_rerun_command_reads_archived_context_and_matches(baseline):
     run_dir, root, files = baseline
     tokens = shlex.split(files["manifest"]["rerun_command"])
-    assert Path(tokens[0]).resolve() == Path(sys.executable).resolve()
+    assert _resolve(tokens[0]) == Path(sys.executable).resolve()
     assert tokens[1] == "backend/experiments/run_apriori_pruning.py"
-    context_path = Path(tokens[tokens.index("--context") + 1])
-    if not context_path.is_absolute():
-        context_path = REPO / context_path
-    assert context_path.resolve() == (run_dir / "context.json").resolve()
+    context_path = _resolve(tokens[tokens.index("--context") + 1])
+    assert context_path == (run_dir / "context.json").resolve()
     completed = subprocess.run(
         tokens, cwd=REPO, check=True, capture_output=True, text=True)
     new_manifest_path = Path(completed.stdout.strip())

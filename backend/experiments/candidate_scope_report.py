@@ -1,17 +1,10 @@
 """建立 E5 候選範圍對照的報表檢查與摘要。"""
-import json
-
 from app.relationship_analysis.candidate_experiments import CANDIDATE_RULE, RCA_ROUNDS
 from app.relationship_analysis.rca_scaling import SCALING_RULE
 from candidate_scope_analysis import (
     candidate_source, candidate_summary, people_key, short,
 )
-
-
-def write_json(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8", newline="\n")
+from experiment_common import write_json
 
 
 def regression_summary(spec, original, fetched, replay, fetched_replay):

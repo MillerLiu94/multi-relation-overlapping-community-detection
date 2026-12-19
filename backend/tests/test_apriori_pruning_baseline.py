@@ -9,6 +9,7 @@ EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
 if str(EXPERIMENTS) not in sys.path:
     sys.path.insert(0, str(EXPERIMENTS))
 import run_apriori_pruning as script
+from experiment_common import short_tuple
 
 FORMAL_RECORD = (
     Path(__file__).resolve().parents[2] / "data" / "experiments"
@@ -18,12 +19,8 @@ FORMAL_RECORD = (
 )
 
 
-def _names(uris):
-    return tuple(uri.rsplit("/", 1)[-1] for uri in uris)
-
-
 def _extents(concepts):
-    return {tuple(sorted(_names(row["extent"]))) for row in concepts}
+    return {tuple(sorted(short_tuple(row["extent"]))) for row in concepts}
 
 
 @pytest.fixture(scope="module")
@@ -42,7 +39,7 @@ def test_six_person_unpruned_concepts_candidates_and_communities(baseline_run):
         ("C", "D", "E", "F"), ("A", "B", "C", "D", "E", "F"),
     }
     intents = {
-        tuple(sorted(_names(row["extent"]))): set(row["intent"])
+        tuple(sorted(short_tuple(row["extent"]))): set(row["intent"])
         for row in concepts
     }
     assert intents[("A", "B", "C")] == {
@@ -53,14 +50,14 @@ def test_six_person_unpruned_concepts_candidates_and_communities(baseline_run):
 
     selection = result["candidate_selection"]
     assert {
-        tuple(sorted(_names(row["people"]))) for row in selection["candidates"]
+        tuple(sorted(short_tuple(row["people"]))) for row in selection["candidates"]
     } == {("A", "B", "C"), ("D", "E", "F"), ("C", "D", "E", "F")}
 
     clustering = result["clustering_result"]
     assert {
-        tuple(sorted(_names(group["people"]))) for group in clustering["communities"]
+        tuple(sorted(short_tuple(group["people"]))) for group in clustering["communities"]
     } == {("A", "B", "C"), ("C", "D", "E", "F")}
-    assert _names(clustering["overlapping_members"]) == ("C",)
+    assert short_tuple(clustering["overlapping_members"]) == ("C",)
     for group in clustering["communities"]:
         assert group["candidate_sources"]
         for source in group["candidate_sources"]:
@@ -86,11 +83,11 @@ def test_six_person_baseline_matches_saved_formal_e5_record(baseline_run):
     assert formal["config"]["scaling_rule"] == "one_round_existential"
     assert result["formal_e5_comparison"]["formal_e5_is_unpruned"] is True
     by_people = {
-        tuple(sorted(_names(row["people"]))): row
+        tuple(sorted(short_tuple(row["people"]))): row
         for row in result["candidate_selection"]["candidates"]
     }
     for candidate in formal["rca"]["candidates"]:
-        key = tuple(sorted(_names(candidate["people"])))
+        key = tuple(sorted(short_tuple(candidate["people"])))
         actual = by_people[key]
         assert set(actual["relation_attributes"]) == set(candidate["relation_attributes"])
         assert {tuple(pair) for pair in actual["supporting_pairs"]} == {
@@ -103,3 +100,33 @@ def test_acceptance_checks_reject_malformed_context_without_crashing():
     assert concept_pruning_report.acceptance_checks(None, {})["passed"] is False
     assert concept_pruning_report.archive_checks(
         {"matrix": []})["context_structure_valid"] is False
+
+
+def test_formal_unpruned_accepts_explicitly_disabled_pruning(baseline_run):
+    import copy
+    import concept_pruning_compare
+    _, _, result = baseline_run
+    formal = json.loads(FORMAL_RECORD.read_text(encoding="utf-8"))
+    disabled = copy.deepcopy(formal)
+    disabled["config"]["pruning"] = {"enabled": False}
+    assert concept_pruning_compare.compare_formal_e5(
+        result, disabled)["formal_e5_is_unpruned"] is True
+    enabled = copy.deepcopy(formal)
+    enabled["config"]["pruning"] = {"enabled": True}
+    assert concept_pruning_compare.compare_formal_e5(
+        result, enabled)["formal_e5_is_unpruned"] is False
+
+
+def test_candidate_map_keeps_duplicate_people_candidates():
+    import concept_pruning_identities as identities
+    candidates = [
+        {"people": ["https://example.org/X", "https://example.org/Y"],
+         "intent": ["a"], "relation_attributes": ["r1"],
+         "initial_concepts": [1], "supporting_pairs": []},
+        {"people": ["https://example.org/X", "https://example.org/Y"],
+         "intent": ["b"], "relation_attributes": ["r2"],
+         "initial_concepts": [1], "supporting_pairs": []},
+    ]
+    mapping = identities.candidate_map(candidates, "relation_attributes")
+    assert len(mapping) == 2
+    assert {row[1] for row in mapping} == {("r1",), ("r2",)}

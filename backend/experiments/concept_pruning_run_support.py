@@ -1,12 +1,24 @@
 """研究入口共用的執行環境、設定、結果與清單內容。"""
 import platform
 import sys
-from pathlib import Path
+from dataclasses import dataclass
 
 from concept_pruning_context import display_path
 
 SCRIPT = "backend/experiments/run_apriori_pruning.py"
 METHOD = "one-round RCA scaled person context unpruned concept enumeration baseline"
+
+
+@dataclass(frozen=True)
+class RunMetadata:
+    run_id: str
+    created_at: str
+    context: dict
+    context_record: dict
+    environment: dict
+    command: str
+    rerun_command: str
+    source_record: dict | None = None
 
 
 def environment_info():
@@ -23,12 +35,21 @@ def environment_info():
 
 def _argument(value):
     text = str(value)
-    return f'"{text}"' if any(character.isspace() for character in text) else text
+    if any(character.isspace() or character in "/\\" for character in text):
+        return f'"{text}"'
+    return text
+
+
+def _executable():
+    return display_path(sys.executable)
+
+
+def build_command():
+    return f"{_argument(_executable())} {SCRIPT}"
 
 
 def rerun_command(context_path):
-    executable = Path(sys.executable).as_posix()
-    return (f"{_argument(executable)} {SCRIPT} "
+    return (f"{_argument(_executable())} {SCRIPT} "
             f"--context {_argument(display_path(context_path))}")
 
 
@@ -48,24 +69,31 @@ def distance_settings(distance):
     return {key: value for key, value in distance.items() if key != "matrix"}
 
 
-def result_payload(*, run_id, created_at, context, context_record,
-                   environment, command, rerun_command_text, pipeline,
-                   acceptance, formal_comparison=None, rerun_comparison=None,
-                   source_record=None):
-    result = {
-        "run_id": run_id,
-        "created_at": created_at,
+def _execution_fields(meta):
+    payload = {
+        "run_id": meta.run_id,
+        "created_at": meta.created_at,
         "script": SCRIPT,
         "method": METHOD,
-        "command": command,
-        "rerun_command": rerun_command_text,
-        "environment": environment,
-        "context": context_record,
-        "context_summary": context_summary(context),
-        "source": context["source"],
-        "formal_e5_baseline": context["formal_e5_baseline"],
-        "settings": context["settings"],
-        "distance_settings": distance_settings(context["distance"]),
+        "command": meta.command,
+        "rerun_command": meta.rerun_command,
+        "environment": meta.environment,
+        "source": meta.context["source"],
+        "formal_e5_baseline": meta.context["formal_e5_baseline"],
+        "settings": meta.context["settings"],
+        "distance_settings": distance_settings(meta.context["distance"]),
+    }
+    if meta.source_record is not None:
+        payload["source_record"] = meta.source_record
+    return payload
+
+
+def result_payload(meta, *, pipeline, acceptance, formal_comparison=None,
+                   rerun_comparison=None):
+    result = {
+        **_execution_fields(meta),
+        "context": meta.context_record,
+        "context_summary": context_summary(meta.context),
         "enumeration": pipeline["enumeration"],
         "candidate_selection": pipeline["candidate_selection"],
         "clustering_result": pipeline["clustering_result"],
@@ -75,50 +103,32 @@ def result_payload(*, run_id, created_at, context, context_record,
         result["formal_e5_comparison"] = formal_comparison
     if rerun_comparison is not None:
         result["rerun_comparison"] = rerun_comparison
-    if source_record is not None:
-        result["source_record"] = source_record
     return result
 
 
-def settings_payload(*, run_id, created_at, context, context_record,
-                     environment, command, rerun_command_text,
-                     source_record=None):
-    payload = {
-        "run_id": run_id,
-        "created_at": created_at,
-        "script": SCRIPT,
-        "method": METHOD,
-        "command": command,
-        "rerun_command": rerun_command_text,
-        "environment": environment,
-        "context_file": context_record,
-        "context_summary": context_summary(context),
-        "source": context["source"],
-        "formal_e5_baseline": context["formal_e5_baseline"],
-        "settings": context["settings"],
-        "distance_settings": distance_settings(context["distance"]),
+def settings_payload(meta):
+    return {
+        **_execution_fields(meta),
+        "context_file": meta.context_record,
+        "context_summary": context_summary(meta.context),
     }
-    if source_record is not None:
-        payload["source_record"] = source_record
-    return payload
 
 
-def manifest_payload(*, result, context_record, environment, command,
-                     rerun_command_text, source_record=None):
+def manifest_payload(meta, result):
     payload = {
-        "run_id": result["run_id"],
-        "created_at": result["created_at"],
+        "run_id": meta.run_id,
+        "created_at": meta.created_at,
         "script": SCRIPT,
-        "command": command,
-        "rerun_command": rerun_command_text,
-        "environment": environment,
-        "context": context_record,
+        "command": meta.command,
+        "rerun_command": meta.rerun_command,
+        "environment": meta.environment,
+        "context": meta.context_record,
         "settings": "settings.json",
         "result": "result.json",
         "meeting_summary": "meeting-summary.md",
         "formal_e5_baseline": result["formal_e5_baseline"],
         "acceptance_passed": result["acceptance"]["passed"],
     }
-    if source_record is not None:
-        payload["source_record"] = source_record
+    if meta.source_record is not None:
+        payload["source_record"] = meta.source_record
     return payload

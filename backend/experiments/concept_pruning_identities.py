@@ -1,12 +1,9 @@
 """以人物、屬性與來源身分建立不受列舉順序影響的比較鍵。"""
-
-
-def short(uri):
-    return uri.rsplit("/", 1)[-1]
+from experiment_common import dict_or_empty, short, short_tuple
 
 
 def people_names(uris):
-    return tuple(sorted(short(uri) for uri in uris))
+    return short_tuple(uris)
 
 
 def full_people(uris):
@@ -39,10 +36,6 @@ def candidate_keys(candidates):
     return {candidate_key(candidate) for candidate in candidates}
 
 
-def _dict(value):
-    return value if isinstance(value, dict) else {}
-
-
 def candidate_map(candidates, field):
     getters = {
         "relation_attributes": lambda row: tuple(sorted(row.get("relation_attributes", []))),
@@ -58,11 +51,15 @@ def candidate_map(candidates, field):
     if field not in getters:
         raise ValueError(f"未知候選欄位：{field}")
     getter = getters[field]
-    result = {}
+    rows = []
     for candidate in candidates:
-        people = full_people(candidate.get("people", candidate.get("extent", [])))
-        result[people] = getter(candidate)
-    return result
+        base = (
+            full_people(candidate.get("people", candidate.get("extent", []))),
+            tuple(sorted(candidate.get("intent", []))),
+            tuple(sorted(candidate.get("initial_concepts", []))),
+        )
+        rows.append((base, getter(candidate)))
+    return sorted(rows, key=repr)
 
 
 def _source_key(source, candidates_by_id):
@@ -108,16 +105,16 @@ def overlap_key(uris):
 
 
 def result_concepts(result):
-    return _dict(_dict(result).get("enumeration")).get("concepts") or []
+    return dict_or_empty(dict_or_empty(result).get("enumeration")).get("concepts") or []
 
 
 def result_candidates(result):
-    return _dict(_dict(result).get("candidate_selection")).get("candidates") or []
+    return dict_or_empty(dict_or_empty(result).get("candidate_selection")).get("candidates") or []
 
 
 def result_communities(result):
-    return _dict(_dict(result).get("clustering_result")).get("communities") or []
+    return dict_or_empty(dict_or_empty(result).get("clustering_result")).get("communities") or []
 
 
 def result_overlap(result):
-    return _dict(_dict(result).get("clustering_result")).get("overlapping_members") or []
+    return dict_or_empty(dict_or_empty(result).get("clustering_result")).get("overlapping_members") or []

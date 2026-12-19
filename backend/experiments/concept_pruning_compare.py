@@ -38,6 +38,13 @@ def expected_six_person_checks(pipeline_result):
     return checks
 
 
+def _pruning_enabled(config):
+    pruning = config.get("pruning")
+    if isinstance(pruning, dict):
+        return pruning.get("enabled") is True
+    return pruning is True
+
+
 def _formal_is_unpruned(formal_record):
     config = formal_record.get("config") or {}
     rca = formal_record.get("rca") or {}
@@ -47,7 +54,7 @@ def _formal_is_unpruned(formal_record):
         and config.get("scaling_rule") == "one_round_existential"
         and rca.get("status") == "complete"
         and rca.get("comparison_kind") == "formal"
-        and not config.get("pruning")
+        and not _pruning_enabled(config)
     )
 
 

@@ -1,10 +1,7 @@
 """未剪枝基準的封存、六人預期值、正式 E5 與重跑驗收檢查。"""
 from concept_pruning_compare import expected_six_person_checks
 from concept_pruning_context import validate_context
-
-
-def _dict(value):
-    return value if isinstance(value, dict) else {}
+from experiment_common import dict_or_empty
 
 
 def _list(value):
@@ -19,19 +16,19 @@ def archive_checks(context):
         valid = True
     except ValueError:
         valid = False
-    matrix = _dict(context.get("matrix"))
-    distance = _dict(context.get("distance"))
-    source = _dict(context.get("source"))
-    formal = _dict(context.get("formal_e5_baseline"))
-    settings = _dict(context.get("settings"))
+    matrix = dict_or_empty(context.get("matrix"))
+    distance = dict_or_empty(context.get("distance"))
+    source = dict_or_empty(context.get("source"))
+    formal = dict_or_empty(context.get("formal_e5_baseline"))
+    settings = dict_or_empty(context.get("settings"))
     relation_attributes = _list(matrix.get("relation_attributes"))
     distance_people = _list(distance.get("people"))
     distance_matrix = _list(distance.get("matrix"))
-    pruning = _dict(settings.get("pruning"))
+    pruning = dict_or_empty(settings.get("pruning"))
     people = _list(matrix.get("people"))
     columns = _list(matrix.get("columns"))
     values = _list(matrix.get("values"))
-    original_attributes = _dict(matrix.get("original_attributes"))
+    original_attributes = dict_or_empty(matrix.get("original_attributes"))
     checks = {
         "context_structure_valid": valid,
         "matrix_people_and_columns_ordered": (
@@ -59,7 +56,7 @@ def archive_checks(context):
         "provenance_links_present": (
             bool(context.get("data_version")) and "source_stage" in source
             and bool(formal.get("formal_e5_run_id"))
-            and bool(_dict(formal.get("record")).get("path"))),
+            and bool(dict_or_empty(formal.get("record")).get("path"))),
         "unpruned_baseline_settings": (
             pruning.get("enabled") is False and pruning.get("position") == "none"
             and settings.get("support_threshold") == distance.get("minimum_size")),

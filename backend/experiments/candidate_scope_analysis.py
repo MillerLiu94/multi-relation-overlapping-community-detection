@@ -1,12 +1,9 @@
 """依範圍拆分正式 E5 候選，並比較共用輸入的基準組與研究組。"""
 from app.relationship_analysis.candidate_experiments import _candidate_result
+from experiment_common import short
 
 NARROWED_REASON = "relation_attributes_not_narrowed"
 NARROWED_LABEL = "關係屬性未縮小範圍"
-
-
-def short(uri):
-    return uri.rsplit("/", 1)[-1]
 
 
 def people_key(people):
