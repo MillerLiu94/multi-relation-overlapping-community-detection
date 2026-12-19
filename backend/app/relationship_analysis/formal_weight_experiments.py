@@ -1,25 +1,23 @@
 """Build and persist version-pinned formal weight experiment results."""
 from datetime import datetime, timezone
 
-from ..ontology import inference_jobs
 from .formal_weight_experiment_store import save_experiment
-from .stage_weight_comparison import stage_weight_comparison
-from .stage_weights import stage_weights
 from .stage_evidence import STAGES
+from .stage_source import InferenceStageSource
+from .stage_weight_comparison import compare_stages
+from .stage_weights import stage_response
 
 
 def create_experiment(store, dataset_id, job_id, stages, people=None):
-    job = inference_jobs.read_job(store, dataset_id, job_id)
+    source = InferenceStageSource(store, dataset_id, job_id)
+    job = source.job
     if not stages or len(set(stages)) != len(stages) or any(stage not in STAGES for stage in stages):
         raise ValueError("請選擇一個或多個不同的推理階段。")
     ordered = [stage for stage in STAGES if stage in stages]
     if len(ordered) == 1:
-        result = stage_weights(store, dataset_id, job_id, ordered[0], people,
-                               include_all_pairs=True)
-        result.pop("_all_pairs", None)
+        result = stage_response(source, ordered[0], people)
     else:
-        result = stage_weight_comparison(store, dataset_id, job_id, ordered, people,
-                                         include_pairs=True)
+        result = compare_stages(source, ordered, people, include_pairs=True)
     profile = result["weight_profile"]
     return save_experiment(store, {
         "dataset_id": dataset_id,

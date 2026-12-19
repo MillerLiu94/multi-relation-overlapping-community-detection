@@ -204,8 +204,8 @@ def cancel(store, dataset_id, job_id):
     return _state.cancel(_directory(store, dataset_id), job_id)
 
 
-def read_result(store, dataset_id, job_id):
-    job = read_job(store, dataset_id, job_id)
+def read_result(store, dataset_id, job_id, job=None):
+    job = job if job is not None else read_job(store, dataset_id, job_id)
     if job["status"] != "completed":
         raise ValueError("工作完成後才能查詢結果。")
     result = _state.read(store.directory / job["result_location"])

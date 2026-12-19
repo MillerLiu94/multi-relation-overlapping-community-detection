@@ -7,7 +7,8 @@ from .catalog import RELATION_TYPES
 from .rca_input import issue_affects_type, source_analysis_versions
 from .stage_evidence import STAGES
 from .stage_pair_results import stage_pairs
-from .stage_weights import stage_weights
+from .stage_source import InferenceStageSource
+from .stage_weights import stage_response
 
 PAIR_VERSION_PREFIX = "pairs-v1-"
 
@@ -27,10 +28,12 @@ def load_inference_stage_input(store, dataset_id, job_id, stage):
     job = inference_jobs.read_job(store, dataset_id, job_id)
     if job.get("status") != "completed":
         raise ValueError("推理工作尚未完成，無法作為正式 E5 輸入。")
-    summary = stage_weights(store, dataset_id, job_id, stage, include_all_pairs=True)
-    people = [row["id"] for row in summary["people"]]
+    source = InferenceStageSource(store, dataset_id, job_id, job=job)
+    view = source.stage(stage)
+    summary = stage_response(source, stage)
+    people = source.person_ids
     _, missing, pairs = stage_pairs(
-        people, summary["_all_pairs"], summary["coverage"], summary["issues"],
+        people, view.weight_rows, summary["coverage"], summary["issues"],
         summary["weight_profile"]["weights"])
     coverage = {kind: summary["coverage"].get(kind) for kind in RELATION_TYPES}
     issues = summary["issues"]

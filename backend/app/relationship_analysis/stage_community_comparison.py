@@ -1,20 +1,18 @@
 """Compare stage-specific relationship communities and one-round RCA results."""
-from rdflib import Graph
-
 from ..formal_contexts.tables import convert_dataset
 from ..lattices.results import complete
 from ..lattices.service import build, save as save_lattice
-from ..ontology import inference_jobs
 from .catalog import RELATION_TYPES
 from .distance import symmetric_distance_matrix
 from .input_provenance import inference_stage_provenance, rca_provenance_fields
 from .maximal_cliques import cluster_distances
 from .rca import scale_rca
 from .rca_input import prepare_binary_rca_input
-from .stage_evidence import STAGES, StageEvidence, job_people
+from .stage_evidence import STAGES
 from .stage_pair_results import stage_pairs
 from .stage_rca_changes import stage_change_records
-from .stage_weights import stage_weights
+from .stage_source import InferenceStageSource
+from .stage_weights import stage_response
 from .weights import EXAMPLE
 
 SELECTED_TYPES = list(RELATION_TYPES)
@@ -41,9 +39,9 @@ def _shared_lattice(store, dataset_id, version, raw):
 
 
 def stage_community_comparison(store, dataset_id, job_id, stages=None):
-    job = inference_jobs.read_job(store, dataset_id, job_id)
-    result = inference_jobs.read_result(store, dataset_id, job_id)
-    available = [name for name in STAGES if name in result["stages"]]
+    source = InferenceStageSource(store, dataset_id, job_id)
+    job = source.job
+    available = source.available_stages
     selected = STAGES if stages is None else stages
     if len(selected) < 2 or len(set(selected)) != len(selected):
         raise ValueError("請選擇至少兩個不同的推理階段。")
@@ -51,28 +49,28 @@ def stage_community_comparison(store, dataset_id, job_id, stages=None):
         raise ValueError("選擇的推理階段不在此已完成工作中。")
     if "S0" not in selected:
         raise ValueError("階段 RCA 必須包含共用的 S0 人物初始脈絡。")
-    if not result.get("raw_turtle") or "S0" not in available:
+    if not source.result.get("raw_turtle") or "S0" not in available:
         raise ValueError("推理紀錄缺少可重建的 S0 原始輸入。")
 
     ordered = [name for name in STAGES if name in selected]
-    raw = Graph().parse(data=result["raw_turtle"], format="turtle",
-                        publicID=job.get("data_base_iri"))
-    people = list(job_people(result["stages"], raw))
-    summaries, tables = {}, {}
+    people = source.person_ids
+    summaries, tables, rows_by_stage = {}, {}, {}
     for stage in ordered:
-        summary = stage_weights(store, dataset_id, job_id, stage, include_all_pairs=True)
+        view = source.stage(stage)
+        summary = stage_response(source, stage)
         if [person["id"] for person in summary["people"]] != people:
             raise ValueError("各階段人物 URI 不一致，無法建立共用對照。")
-        evidence = StageEvidence(result["stages"], stage, raw, result.get("schema_turtle"))
-        tables[stage] = convert_dataset(evidence.graph)["people"]
+        tables[stage] = convert_dataset(view.graph)["people"]
         if {row["uri"] for row in tables[stage].row_entities} != set(people):
             raise ValueError("階段人物形式脈絡與推理工作人物名單不一致。")
         summaries[stage] = summary
+        rows_by_stage[stage] = view.weight_rows
 
     base_table = tables["S0"]
     initial_context = _context_rows(base_table)
     initial_concepts = build(base_table)["concepts"]
-    saved_lattice = _shared_lattice(store, dataset_id, job["data_version"], raw)
+    saved_lattice = _shared_lattice(
+        store, dataset_id, job["data_version"], source.raw_input_graph)
     if saved_lattice["lattices"]["people"]["concepts"] != initial_concepts:
         raise ValueError("已保存的 S0 初始概念格與推理工作 S0 形式脈絡不一致。")
     lattice_id = saved_lattice["id"]
@@ -84,7 +82,7 @@ def stage_community_comparison(store, dataset_id, job_id, stages=None):
     for stage in ordered:
         summary = summaries[stage]
         rows, missing, pairs = stage_pairs(
-            people, summary["_all_pairs"], summary["coverage"], summary["issues"],
+            people, rows_by_stage[stage], summary["coverage"], summary["issues"],
             summary["weight_profile"]["weights"])
         matrix = symmetric_distance_matrix(people, rows)
         edges, communities, overlapping = cluster_distances(
