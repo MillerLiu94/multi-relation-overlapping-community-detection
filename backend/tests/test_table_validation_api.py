@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from app.http import routes
-from app.main import app
+from app.datasets.store import DatasetStore
+from app.main import create_app
 from app.validation import tables as table_checks
 
 
@@ -13,8 +13,8 @@ def setup_client(monkeypatch, tmp_path):
     source = tmp_path / 'sample.ttl'
     source.write_text(fixture.read_text(encoding='utf-8'), encoding='utf-8')
     (tmp_path / 'sample.json').write_text('{}', encoding='utf-8')
-    monkeypatch.setattr(routes, 'store', routes.DatasetStore(tmp_path))
-    return TestClient(app), source
+    store = DatasetStore(tmp_path)
+    return TestClient(create_app(store)), source
 
 
 def test_table_errors_and_recheck(monkeypatch, tmp_path):

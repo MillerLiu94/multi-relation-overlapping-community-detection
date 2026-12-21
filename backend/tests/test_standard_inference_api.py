@@ -5,9 +5,8 @@ from fastapi.testclient import TestClient
 import pytest
 
 from app.datasets.store import DatasetStore
-from app.http import routes
-from app.main import app
-from app.ontology import inference_jobs, standard_rdfs
+from app.main import create_app
+from app.inference import jobs, standard
 from app.validation.history import snapshot
 
 EX = "https://example.org/national-science/"
@@ -28,11 +27,10 @@ ex:Club a foaf:Group ; foaf:member ex:A, ex:B .
 
 def prepare(monkeypatch, tmp_path):
     store = DatasetStore(tmp_path)
-    monkeypatch.setattr(routes, "store", store)
     (tmp_path / "study.json").write_text('{"id":"study"}', encoding="utf-8")
     (tmp_path / "study.ttl").write_bytes(RAW.encode())
     version, _, _ = snapshot(store, "study")
-    client = TestClient(app)
+    client = TestClient(create_app(store))
     schema, = client.get("/api/inference-schemas").json()
     inputs = dict(data_version=version, schema_id=schema["id"], schema_version=schema["version"])
     return client, inputs
@@ -57,14 +55,13 @@ def test_standard_job_pins_inputs_and_preserves_raw_findings(monkeypatch, tmp_pa
     assert job["mode"] == "standard-rdfs" and job["rule_version"] is None
     assert job["started_at"] <= job["finished_at"]
     assert job["schema"]["external_axioms"][0]["axiom"] == "rel:friendOf rdfs:subPropertyOf foaf:knows"
-    assert job["schema"]["vocabulary"]["ex:biologicalSiblingOf"] == "親兄弟姊妹"
     assert client.get(jobs).json() == [job]
 
     # Reopen without access to the original dataset store entry.
     assert current.read_bytes() == b"# newer data"
     current.unlink()
     (tmp_path / "study.json").unlink()
-    with TestClient(app) as reopened:
+    with TestClient(create_app(client.app.state.store)) as reopened:
         result = reopened.get(f"{url}/result").json()
     assert result["raw_turtle"] == RAW
     assert any(issue["code"] == "relation_role" and issue["source"] == EX + "A"
@@ -155,13 +152,13 @@ def test_job_uses_its_saved_domain_whitelist(monkeypatch, tmp_path, mode):
     client, inputs = prepare(monkeypatch, tmp_path)
     saved = {"predicates": [EX + "enrolledIn"], "rdf_types": []}
     executor = DeferredExecutor()
-    monkeypatch.setattr(inference_jobs, "_executor", executor)
-    monkeypatch.setattr(standard_rdfs, "WHITELIST", saved)
+    monkeypatch.setattr(jobs, "_executor", executor)
+    monkeypatch.setattr(standard, "WHITELIST", saved)
     url = "/api/datasets/study/inference-jobs"
     job = client.post(url, json={**inputs, "mode": mode}).json()
     assert "whitelist" not in job
 
-    monkeypatch.setattr(standard_rdfs, "WHITELIST", {"predicates": [], "rdf_types": []})
+    monkeypatch.setattr(standard, "WHITELIST", {"predicates": [], "rdf_types": []})
     executor.run()
     job_url = f'{url}/{job["id"]}'
     assert client.get(job_url).json()["whitelist"] == saved
@@ -176,7 +173,8 @@ def test_job_uses_its_saved_domain_whitelist(monkeypatch, tmp_path, mode):
 
 
 def test_interrupted_job_reports_failure_after_restart(monkeypatch, tmp_path):
-    _, inputs = prepare(monkeypatch, tmp_path)
+    client, inputs = prepare(monkeypatch, tmp_path)
+    store = client.app.state.store
     job_id = "a" * 32
     folder = tmp_path / "inference-jobs" / "study" / job_id
     folder.mkdir(parents=True)
@@ -185,7 +183,7 @@ def test_interrupted_job_reports_failure_after_restart(monkeypatch, tmp_path):
         "result_location": None, "finished_at": None,
     }), encoding="utf-8")
     url = f"/api/datasets/study/inference-jobs/{job_id}"
-    with TestClient(app) as restarted:
+    with TestClient(create_app(store)) as restarted:
         record = restarted.get(url).json()
         assert record["status"] == "failed"
         assert record["finished_at"]

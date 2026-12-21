@@ -1,1 +1,1 @@
-"""Generation configuration, vocabulary, and RDF synthesis."""
+"""資料集生成設定與 RDF 合成。"""

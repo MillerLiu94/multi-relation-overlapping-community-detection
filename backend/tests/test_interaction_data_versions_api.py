@@ -4,15 +4,15 @@ from fastapi.testclient import TestClient
 from rdflib import RDF
 from copy import deepcopy
 
-from app.generation.vocabulary import FOAF
-from app.http import routes
-from app.main import app
+from app.vocabulary import FOAF
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 @pytest.fixture
 def api(monkeypatch, tmp_path):
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    return TestClient(app)
+    store = DatasetStore(tmp_path)
+    return TestClient(create_app(store))
 
 
 def study(api):
@@ -22,7 +22,7 @@ def study(api):
     })
     assert response.status_code == 201, response.text
     identifier = response.json()["id"]
-    graph, _ = routes.store.load(identifier)
+    graph, _ = api.app.state.store.load(identifier)
     people = sorted(map(str, graph.subjects(RDF.type, FOAF.Person)))
     data_version = api.get(f"/api/datasets/{identifier}/relationship-analysis").json()["data_version"]
     export = {

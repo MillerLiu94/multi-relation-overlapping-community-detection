@@ -4,9 +4,9 @@ import json
 from fastapi.testclient import TestClient
 from rdflib import Graph, Literal, RDF
 
-from app.generation.vocabulary import AIISO, ENROLLED_IN, EX, FOAF
-from app.http import routes
-from app.main import app
+from app.vocabulary import AIISO, ENROLLED_IN, EX, FOAF
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 def test_legacy_dataset_shared_community_evidence_is_recomputed(monkeypatch, tmp_path):
@@ -32,8 +32,8 @@ def test_legacy_dataset_shared_community_evidence_is_recomputed(monkeypatch, tmp
     graph.add((EX['not-a-group'], FOAF.member, solo))
     (tmp_path / 'old.json').write_text(json.dumps({'id': 'old', 'generator_version': '1.1.1'}), encoding='utf-8')
     graph.serialize(destination=tmp_path / 'old.ttl', format='turtle')
-    monkeypatch.setattr(routes, 'store', routes.DatasetStore(tmp_path))
-    client = TestClient(app)
+    store = DatasetStore(tmp_path)
+    client = TestClient(create_app(store))
 
     result = client.get('/api/datasets/old/person-relationships').json()
     assert result['rule_version'] == 'shared-participation-v1'

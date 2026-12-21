@@ -2,7 +2,7 @@
 import pytest
 from rdflib import RDF
 
-from app.generation.vocabulary import COMMUNITY, FOAF
+from app.vocabulary import COMMUNITY, FOAF
 
 from .community_name_helpers import joint_case
 from .course_name_helpers import client, create

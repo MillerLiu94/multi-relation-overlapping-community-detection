@@ -7,18 +7,17 @@ from fastapi.testclient import TestClient
 from rdflib import Graph, Literal, RDF, URIRef
 from rdflib.namespace import FOAF
 
-from app.generation.vocabulary import BLOOD_RELATED_TO, EX, STUDENT, TEACHER
-from app.http import routes
-from app.main import app
+from app.vocabulary import BLOOD_RELATED_TO, EX, STUDENT, TEACHER
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 FRIEND = "http://purl.org/vocab/relationship/friendOf"
 
 
 @pytest.fixture
 def client_and_store(monkeypatch, tmp_path):
-    store = routes.DatasetStore(tmp_path)
-    monkeypatch.setattr(routes, "store", store)
-    return TestClient(app), store
+    store = DatasetStore(tmp_path)
+    return TestClient(create_app(store)), store
 
 
 def create(client, blood=None, friends=None, **overrides):
@@ -117,7 +116,7 @@ def test_impossible_bounds_report_reason_without_saving(client_and_store):
     assert store.list() == []
 
 
-def test_legacy_status_and_duplicate_reverse_facts(client_and_store):
+def test_legacy_status_and_duplicate_reverse_facts(client_and_store, tmp_path):
     client, store = client_and_store
     a, b = EX["person/a"], EX["person/b"]
     graph = Graph()
@@ -127,8 +126,8 @@ def test_legacy_status_and_duplicate_reverse_facts(client_and_store):
     graph.add((a, BLOOD_RELATED_TO, b))
     graph.add((b, BLOOD_RELATED_TO, a))
     graph.add((a, BLOOD_RELATED_TO, a))
-    graph.serialize(destination=store.directory / "current.ttl", format="turtle")
-    (store.directory / "current.json").write_text(json.dumps({
+    graph.serialize(destination=tmp_path / "current.ttl", format="turtle")
+    (tmp_path / "current.json").write_text(json.dumps({
         "id": "current", "generator_version": "1.5.0",
         "generation_status": {"friends": "generated", "blood": "generated"},
     }), encoding="utf-8")
@@ -138,8 +137,8 @@ def test_legacy_status_and_duplicate_reverse_facts(client_and_store):
 
     legacy = Graph()
     legacy.add((a, RDF.type, FOAF.Person))
-    legacy.serialize(destination=store.directory / "old.ttl", format="turtle")
-    path = store.directory / "old.json"
+    legacy.serialize(destination=tmp_path / "old.ttl", format="turtle")
+    path = tmp_path / "old.json"
     path.write_text(json.dumps({"id": "old", "generator_version": "1.3.1"}), encoding="utf-8")
     view = client.get("/api/datasets/old/person-relationships").json()
     assert view["generation_status"]["blood"] == "not_generated"

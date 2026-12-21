@@ -4,10 +4,10 @@ from functools import cache
 
 from rdflib import Graph, RDF, URIRef
 
-from ..generation.vocabulary import AIISO, ENROLLED_IN, FOAF, STUDENT
+from ..vocabulary import AIISO, ENROLLED_IN, FOAF, STUDENT
 from ..ontology.relationship_rules_v1 import RULE_VERSION, _generation_status
 from ..ontology.rule_history import project
-from .catalog import ASSERTED_TYPES, PREDICATE_LABELS, SHARED_TYPES
+from ..relation_catalog import ASSERTED_TYPES, PREDICATE_LABELS, SHARED_TYPES
 
 
 def typed_uris(graph, kind):

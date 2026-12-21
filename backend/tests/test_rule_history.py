@@ -5,10 +5,9 @@ from fastapi.testclient import TestClient
 from rdflib import Graph, Literal, RDF, URIRef
 
 from app.datasets.store import DatasetStore
-from app.generation.vocabulary import AIISO, BIOLOGICAL_PARENT_OF, ENROLLED_IN, EX, FOAF
+from app.vocabulary import AIISO, BIOLOGICAL_PARENT_OF, ENROLLED_IN, EX, FOAF
 from app.generation.config import GenerationConfig
-from app.http import routes
-from app.main import app
+from app.main import create_app
 from app.ontology.relationship_rules_v1 import person_relationships as frozen_v1
 from app.ontology.shared_participation import person_relationships as current_projection
 
@@ -35,8 +34,8 @@ def test_rule_and_data_snapshot_can_be_selected_independently(monkeypatch, tmp_p
     graph.add((EX["person/alice"], EX["unrelated"], Literal("snapshot one")))
     graph.serialize(destination=tmp_path / "study.ttl", format="turtle")
     (tmp_path / "study.json").write_text(json.dumps({"id": "study"}), encoding="utf-8")
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    client = TestClient(app)
+    store = DatasetStore(tmp_path)
+    client = TestClient(create_app(store))
 
     first = client.get("/api/datasets/study/person-relationships").json()
     old_data_version = first["data_version"]
@@ -71,8 +70,8 @@ def test_rule_catalog_exposes_versioned_schema_and_rejects_missing_inputs(monkey
     graph, _, _, _, _ = source_graph()
     graph.serialize(destination=tmp_path / "study.ttl", format="turtle")
     (tmp_path / "study.json").write_text(json.dumps({"id": "study"}), encoding="utf-8")
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    client = TestClient(app)
+    store = DatasetStore(tmp_path)
+    client = TestClient(create_app(store))
 
     catalog = client.get("/api/person-relationship-rules").json()
     assert [rule["id"] for rule in catalog] == ["shared-course-v1", "shared-participation-v1"]
@@ -103,7 +102,7 @@ def test_frozen_v1_keeps_the_released_relationship_semantics():
 def test_unreadable_source_is_not_reported_as_a_completed_recalculation(monkeypatch, tmp_path):
     (tmp_path / "broken.json").write_text(json.dumps({"id": "broken"}), encoding="utf-8")
     (tmp_path / "broken.ttl").write_text("invalid turtle {", encoding="utf-8")
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    response = TestClient(app).get("/api/datasets/broken/person-relationships")
+    store = DatasetStore(tmp_path)
+    response = TestClient(create_app(store)).get("/api/datasets/broken/person-relationships")
     assert response.status_code == 422
     assert "無法使用資料版本" in response.json()["detail"]

@@ -2,8 +2,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.http import routes
-from app.main import app
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 FIELDS = {
@@ -32,8 +32,8 @@ DEFAULTS = {
 
 @pytest.fixture
 def client(monkeypatch, tmp_path):
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    with TestClient(app) as api:
+    store = DatasetStore(tmp_path)
+    with TestClient(create_app(store)) as api:
         yield api
 
 

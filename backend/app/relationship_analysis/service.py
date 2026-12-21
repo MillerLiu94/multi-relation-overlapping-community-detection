@@ -1,10 +1,10 @@
 """Build weighted and binary projections from the same validated relationship facts."""
 import hashlib
 
-from ..ontology.relationship_history import relationship_source
+from .history import relationship_source
 from ..ontology.shared_participation import RULE_VERSION
 from ..ontology.rule_history import analysis_types_for, schema_for
-from .catalog import ANALYSIS_STRATEGIES, RELATION_TYPES, STRATEGY_VERSION
+from ..relation_catalog import ANALYSIS_STRATEGIES, RELATION_TYPES, STRATEGY_VERSION
 from .sources import collect_sources, relationship_coverage
 from .weights import load_weights
 

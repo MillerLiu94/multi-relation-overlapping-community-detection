@@ -1,13 +1,12 @@
-@prefix aiiso: <http://purl.org/vocab/aiiso/schema#> .
-@prefix ex: <https://example.org/national-science/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ns1: <https://example.org/national-science/> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-aiiso:Course a rdfs:Class,
+<http://purl.org/vocab/aiiso/schema#Course> a rdfs:Class,
         rdfs:Resource ;
-    rdfs:subClassOf aiiso:Course,
+    rdfs:subClassOf <http://purl.org/vocab/aiiso/schema#Course>,
         rdfs:Resource .
 
 rdf:Alt a rdfs:Class,
@@ -358,24 +357,19 @@ foaf:Person a rdfs:Class,
 
 <https://example.org/national-science/test/rdfs-v05/A> a rdfs:Resource,
         foaf:Person,
-        ex:Student ;
-    ex:biologicalKinshipWith <https://example.org/national-science/test/rdfs-v05/B> ;
-    ex:bloodRelatedTo <https://example.org/national-science/test/rdfs-v05/B> ;
-    ex:personRelation <https://example.org/national-science/test/rdfs-v05/B> .
+        ns1:Student ;
+    ns1:bloodRelativeOf <https://example.org/national-science/test/rdfs-v05/B> ;
+    ns1:kinshipRelation <https://example.org/national-science/test/rdfs-v05/B> ;
+    ns1:personRelation <https://example.org/national-science/test/rdfs-v05/B> .
 
-<https://example.org/national-science/test/rdfs-v05/Course1> a aiiso:Course,
+<https://example.org/national-science/test/rdfs-v05/Course1> a <http://purl.org/vocab/aiiso/schema#Course>,
         rdfs:Resource .
 
 <https://example.org/national-science/test/rdfs-v05/Group1> a rdfs:Resource .
 
 <https://example.org/national-science/test/rdfs-v05/T> a rdfs:Resource,
         foaf:Person,
-        ex:Teacher .
-
-<http://purl.org/vocab/relationship/friendOf> a rdf:Property,
-        rdfs:Resource ;
-    rdfs:subPropertyOf <http://purl.org/vocab/relationship/friendOf>,
-        ex:personRelation .
+        ns1:Teacher .
 
 rdf:first a rdf:Property,
         rdfs:Resource ;
@@ -472,46 +466,55 @@ foaf:member a rdf:Property,
         rdfs:Resource ;
     rdfs:subPropertyOf foaf:member .
 
-ex:biologicalParentOf a rdf:Property,
+ns1:biologicalParentOf a rdf:Property,
         rdfs:Resource ;
-    rdfs:subPropertyOf ex:biologicalKinshipWith,
-        ex:biologicalParentOf,
-        ex:personRelation .
+    rdfs:subPropertyOf ns1:biologicalParentOf,
+        ns1:kinshipRelation,
+        ns1:personRelation .
 
-ex:biologicalSiblingOf a rdf:Property,
+ns1:biologicalSiblingOf a rdf:Property,
         rdfs:Resource ;
-    rdfs:subPropertyOf ex:biologicalKinshipWith,
-        ex:biologicalSiblingOf,
-        ex:personRelation .
+    rdfs:subPropertyOf ns1:biologicalSiblingOf,
+        ns1:kinshipRelation,
+        ns1:personRelation .
 
-ex:bloodRelatedTo a rdf:Property,
+ns1:bloodRelativeOf a rdf:Property,
         rdfs:Resource ;
-    rdfs:subPropertyOf ex:bloodRelatedTo,
-        ex:personRelation .
+    rdfs:subPropertyOf ns1:bloodRelativeOf,
+        ns1:personRelation .
 
-ex:enrolledIn a rdfs:Resource ;
-    rdfs:subPropertyOf ex:enrolledIn .
-
-ex:sharedCommunityWith a rdf:Property,
+ns1:closeFriendOf a rdf:Property,
         rdfs:Resource ;
-    rdfs:subPropertyOf ex:personRelation,
-        ex:sharedCommunityWith .
+    rdfs:subPropertyOf ns1:closeFriendOf,
+        ns1:personRelation .
 
-ex:sharedCourseWith a rdf:Property,
+ns1:coStudiesWith a rdf:Property,
         rdfs:Resource ;
-    rdfs:subPropertyOf ex:personRelation,
-        ex:sharedCourseWith .
+    rdfs:subPropertyOf ns1:coStudiesWith,
+        ns1:personRelation .
 
-ex:sharedParticipationWith a rdf:Property,
+ns1:enrolledIn a rdfs:Resource ;
+    rdfs:subPropertyOf ns1:enrolledIn .
+
+ns1:learningRelation a rdf:Property,
         rdfs:Resource ;
-    rdfs:subPropertyOf ex:sharedParticipationWith .
+    rdfs:subPropertyOf ns1:learningRelation .
 
-ex:socialRelationshipWith a rdf:Property,
+ns1:sharedParticipationRelation a rdf:Property,
         rdfs:Resource ;
-    rdfs:subPropertyOf ex:socialRelationshipWith .
+    rdfs:subPropertyOf ns1:sharedParticipationRelation .
 
-ex:teachesCourse a rdfs:Resource ;
-    rdfs:subPropertyOf ex:teachesCourse .
+ns1:sharesGroupWith a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:personRelation,
+        ns1:sharesGroupWith .
+
+ns1:socialRelation a rdf:Property,
+        rdfs:Resource ;
+    rdfs:subPropertyOf ns1:socialRelation .
+
+ns1:teachesCourse a rdfs:Resource ;
+    rdfs:subPropertyOf ns1:teachesCourse .
 
 rdfs:seeAlso a rdf:Property,
         rdfs:Resource ;
@@ -519,21 +522,20 @@ rdfs:seeAlso a rdf:Property,
     rdfs:range rdfs:Resource ;
     rdfs:subPropertyOf rdfs:seeAlso .
 
-ex:Student a rdfs:Resource ;
+ns1:Student a rdfs:Resource ;
     rdfs:subClassOf rdfs:Resource,
-        ex:Student .
+        ns1:Student .
 
-ex:Teacher a rdfs:Resource ;
+ns1:Teacher a rdfs:Resource ;
     rdfs:subClassOf rdfs:Resource,
-        ex:Teacher .
+        ns1:Teacher .
 
-ex:biologicalKinshipWith a rdf:Property,
+ns1:kinshipRelation a rdf:Property,
         rdfs:Resource ;
-    rdfs:subPropertyOf ex:biologicalKinshipWith .
+    rdfs:subPropertyOf ns1:kinshipRelation .
 
 <https://example.org/national-science/test/rdfs-v05/B> a rdfs:Resource,
         foaf:Person .
 
-ex:personRelation a rdfs:Resource ;
-    rdfs:subPropertyOf ex:personRelation .
-
+ns1:personRelation a rdfs:Resource ;
+    rdfs:subPropertyOf ns1:personRelation .

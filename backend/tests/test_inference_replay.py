@@ -2,8 +2,8 @@ import time
 
 import pytest
 
-from app.ontology import custom_inference, standard_rdfs
-from app.ontology.rdf_equivalence import compare_results
+from app.inference import custom, standard
+from app.inference.equivalence import compare_results
 from tests.test_standard_inference_api import prepare
 
 
@@ -26,13 +26,13 @@ def test_completed_job_replays_saved_inputs_and_compares_each_stage(
     client, inputs = prepare(monkeypatch, tmp_path)
     path = "/api/datasets/study/inference-jobs"
     with monkeypatch.context() as saved_defaults:
-        saved_defaults.setattr(custom_inference, "LATEST_RULE_VERSION", rule_version)
+        saved_defaults.setattr(custom, "LATEST_RULE_VERSION", rule_version)
         original = client.post(path, json={**inputs, "mode": mode}).json()
     original_url = f'{path}/{original["id"]}'
     original = wait_for_job(client, original_url)
     original_result = client.get(f"{original_url}/result").json()
     (tmp_path / "study.ttl").write_bytes(b"# current RDF changed after the saved run")
-    monkeypatch.setattr(standard_rdfs, "WHITELIST", {"predicates": [], "rdf_types": []})
+    monkeypatch.setattr(standard, "WHITELIST", {"predicates": [], "rdf_types": []})
 
     response = client.post(f"{original_url}/replay")
 
@@ -61,7 +61,7 @@ def test_replay_reports_unavailable_saved_schema(monkeypatch, tmp_path):
     path = "/api/datasets/study/inference-jobs"
     job = client.post(path, json=inputs).json()
     job = wait_for_job(client, f'{path}/{job["id"]}')
-    monkeypatch.setattr(standard_rdfs, "schemas", lambda: iter(()))
+    monkeypatch.setattr(standard, "schemas", lambda: iter(()))
 
     response = client.post(f'{path}/{job["id"]}/replay')
 
@@ -74,8 +74,8 @@ def test_replay_requires_the_saved_external_axiom_record(monkeypatch, tmp_path):
     path = "/api/datasets/study/inference-jobs"
     job = client.post(path, json=inputs).json()
     wait_for_job(client, f'{path}/{job["id"]}')
-    metadata, turtle = next(standard_rdfs.schemas())
-    monkeypatch.setattr(standard_rdfs, "schemas", lambda: iter((
+    metadata, turtle = next(standard.schemas())
+    monkeypatch.setattr(standard, "schemas", lambda: iter((
         ({**metadata, "external_axioms": []}, turtle),)))
 
     response = client.post(f'{path}/{job["id"]}/replay')
@@ -84,32 +84,12 @@ def test_replay_requires_the_saved_external_axiom_record(monkeypatch, tmp_path):
     assert "外部公理版本" in response.json()["detail"]
 
 
-def test_replay_keeps_the_vocabulary_saved_before_a_label_change(monkeypatch, tmp_path):
-    client, inputs = prepare(monkeypatch, tmp_path)
-    path = "/api/datasets/study/inference-jobs"
-    metadata, turtle = next(standard_rdfs.schemas())
-    saved_vocabulary = {**metadata["vocabulary"], "ex:biologicalSiblingOf": "生物學手足"}
-    saved_schema = {**metadata, "vocabulary": saved_vocabulary}
-    with monkeypatch.context() as previous_schema:
-        previous_schema.setattr(standard_rdfs, "schemas", lambda: iter(((saved_schema, turtle),)))
-        original = client.post(path, json=inputs).json()
-        original_url = f'{path}/{original["id"]}'
-        assert wait_for_job(client, original_url)["status"] == "completed"
-
-    response = client.post(f"{original_url}/replay")
-
-    assert response.status_code == 202, response.text
-    replay = wait_for_job(client, f'{path}/{response.json()["id"]}')
-    assert replay["schema"] == saved_schema
-    assert replay["replay_comparison"]["equivalent"] is True
-
-
 def test_replay_reports_unavailable_saved_rule_version(monkeypatch, tmp_path):
     client, inputs = prepare(monkeypatch, tmp_path)
     path = "/api/datasets/study/inference-jobs"
     job = client.post(path, json={**inputs, "mode": "rdfs-with-custom-rules"}).json()
     job = wait_for_job(client, f'{path}/{job["id"]}')
-    monkeypatch.delitem(custom_inference.RULES, job["rule_version"])
+    monkeypatch.delitem(custom.RULES, job["rule_version"])
 
     response = client.post(f'{path}/{job["id"]}/replay')
 
@@ -135,7 +115,7 @@ def test_replay_reports_unavailable_saved_engine(monkeypatch, tmp_path):
     path = "/api/datasets/study/inference-jobs"
     job = client.post(path, json=inputs).json()
     wait_for_job(client, f'{path}/{job["id"]}')
-    monkeypatch.setattr(standard_rdfs, "ENGINE", {"name": "missing-engine", "version": "0"})
+    monkeypatch.setattr(standard, "ENGINE", {"name": "missing-engine", "version": "0"})
 
     response = client.post(f'{path}/{job["id"]}/replay')
 

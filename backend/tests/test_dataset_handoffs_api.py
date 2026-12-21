@@ -5,8 +5,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.datasets.store import DatasetStore
-from app.http import routes
-from app.main import app
+from app.main import create_app
 from app.validation.history import snapshot
 
 
@@ -16,9 +15,8 @@ def test_handoffs_pin_snapshot_and_schema_versions(monkeypatch, tmp_path):
     (tmp_path / "legacy.ttl").write_bytes(original)
     (tmp_path / "legacy.json").write_text('{"id":"legacy"}', encoding="utf-8")
     store = DatasetStore(tmp_path)
-    monkeypatch.setattr(routes, "store", store)
     version, _, _ = snapshot(store, "legacy")
-    client = TestClient(app)
+    client = TestClient(create_app(store))
 
     schemas = [
         "shared-course-v1",
@@ -65,8 +63,8 @@ def test_handoffs_pin_snapshot_and_schema_versions(monkeypatch, tmp_path):
 def test_handoff_rejects_missing_snapshot_without_using_current(monkeypatch, tmp_path):
     (tmp_path / "legacy.ttl").write_text("@prefix ex: <https://example.test/> .", encoding="utf-8")
     (tmp_path / "legacy.json").write_text('{"id":"legacy"}', encoding="utf-8")
-    monkeypatch.setattr(routes, "store", DatasetStore(tmp_path))
-    response = TestClient(app).post("/api/datasets/legacy/handoffs", json={
+    store = DatasetStore(tmp_path)
+    response = TestClient(create_app(store)).post("/api/datasets/legacy/handoffs", json={
         "data_version": "0" * 64, "schema_version": "schema-v1",
     })
     assert response.status_code == 404

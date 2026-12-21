@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&display=swap');
+
+:root {
+  --font-ui: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --el-font-family: var(--font-ui);
+  --el-font-size-base: var(--text-sm);
+  --ink: #263645;
+  --muted: #61717e;
+  --accent: #355f7a;
+  --success: #39765a;
+  --line: #d9e1e8;
+  --page: #f3f5f7;
+  --surface: #fff;
+  --surface-soft: #e9eef2;
+  --accent-soft: #e5edf3;
+  --danger: #b83f3f;
+  --person: #4c9673;
+  --person-soft: #d3eee0;
+  --course: #c58b38;
+  --course-soft: #f8dfb5;
+  --community: #8068b5;
+  --community-soft: #e3dcf7;
+  --graph-edge: #9daeba;
+  --el-color-primary: var(--accent);
+  --el-color-primary-light-3: #6d8aa0;
+  --el-color-primary-light-5: #9db1c1;
+  --el-color-primary-light-7: #cad6df;
+  --el-color-primary-light-8: #dce5eb;
+  --el-color-primary-light-9: #edf2f5;
+  --el-color-primary-dark-2: #294c63;
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink);
+  --el-text-color-secondary: var(--muted);
+  --el-text-color-placeholder: var(--muted);
+  --el-border-color: var(--line);
+}

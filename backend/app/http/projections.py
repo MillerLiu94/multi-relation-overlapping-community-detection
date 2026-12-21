@@ -2,11 +2,11 @@
 from rdflib import Graph, URIRef
 from rdflib.namespace import RDF
 
-from ..generation.vocabulary import (ACTIVITY, AIISO, COMMUNITY, COMMUNITY_TYPE,
+from ..vocabulary import (ACTIVITY, AIISO, COMMUNITY, COMMUNITY_TYPE,
                                     BIOLOGICAL_PARENT_OF, BIOLOGICAL_SIBLING_OF,
                                     BLOOD_RELATED_TO, DIFFICULTY, ENROLLED_IN, EX,
-                                    EXPERTISE, FIELD, FOAF, INTEREST, STUDENT,
-                                    TEACHER, TEACHES_COURSE, TEACHING_METHOD, THEME)
+                                    EXPERTISE, FIELD, FOAF, FRIEND_OF, INTEREST,
+                                    TEACHES_COURSE, TEACHING_METHOD, THEME)
 from ..ontology.shared_participation import person_relationships
 
 TYPES = {FOAF.Person: "person", AIISO.Course: "course", COMMUNITY: "community"}
@@ -15,7 +15,7 @@ RELATIONS = {ENROLLED_IN: "enrollment", TEACHES_COURSE: "teaching",
 PERSON_RELATION_KINDS = {
     str(EX.sharedCourseWith): "shared-course",
     str(EX.sharedCommunityWith): "shared-community",
-    "http://purl.org/vocab/relationship/friendOf": "friend",
+    str(FRIEND_OF): "friend",
     str(BLOOD_RELATED_TO): "blood",
     str(BIOLOGICAL_SIBLING_OF): "blood",
     str(BIOLOGICAL_PARENT_OF): "blood",

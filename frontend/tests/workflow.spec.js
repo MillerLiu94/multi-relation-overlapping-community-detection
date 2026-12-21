@@ -2,8 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('researcher can generate, inspect, and render a dataset', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '資料集庫' }).click()
-  await page.getByTestId('create-dataset').click()
+  await page.getByRole('button', { name: '建立資料集' }).click()
   const created = page.waitForResponse(response =>
     response.request().method() === 'POST' && response.url().endsWith('/api/datasets'))
   await page.getByRole('button', { name: '生成並保存小型資料集' }).click()
@@ -17,6 +16,7 @@ test('researcher can generate, inspect, and render a dataset', async ({ page }) 
 
   await page.getByRole('tab', { name: '六張二元表' }).click()
   await expect(page.locator('.table-heading h3').first()).toHaveText('人物形式脈絡')
+  await page.getByRole('tab', { name: '關係分析', exact: true }).click()
   await page.getByRole('tab', { name: '互動關係圖' }).click()
   await expect(page.getByTestId('relationship-graph'))
     .toHaveAttribute('data-ready', 'true')

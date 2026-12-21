@@ -44,7 +44,6 @@ Status: ready-for-agent
 - `ex:biologicalSiblingOf` 與 `ex:biologicalParentOf` 皆為 `ex:bloodRelatedTo` 的子屬性。生物學親子原始事實由父母指向子女。血緣上位事實可支援對稱配對分析，原始親子證據保留其方向。
 - `foaf:member` 在 RDF 中為社團 → 成員，既有成員脈絡以人物 → 社團呈現。
 - 以獨立版本保存 Turtle Schema、詞彙對照與公理清單。只載入研究需要的外部公理，逐項保存來源及版本。第一輪包含 `rel:friendOf rdfs:subPropertyOf foaf:knows`。
-- 正式推理固定使用 `backend/app/ontology/standard-rdfs-v1.ttl`（`university-rdfs/1`）。專案另保留 `backend/app/ontology/schema.ttl` 作為現行資料與即時查看的 Schema，其 `ex:enrolledIn`、`ex:teachesCourse` 的 domain 為 `foaf:Person`；兩份 Schema 不混用。
 
 ## RDFS-02　推理與自訂規則
 
@@ -73,7 +72,6 @@ Status: ready-for-agent
 - 同一工作固定人物、課程、社團的名單與欄位。第一輪提供人物身分、R1–R4 人物配對，以及適用的既有脈絡格值比較。原有三張形式脈絡與三張關係脈絡沿用既有規格。
 - 每組只讀本組 RDF。`1` 表示該組有對應事實，`0` 表示在該組未取得對應事實。例如原始圖只有生物學手足時，S0 的 R4 是 `0`，直到 S1 推得血緣事實才成為 `1`。即時查看的推導有自己的入口與結果。
 - 保持 [ADR-0003](../../docs/adr/0003-fixed-relationship-analysis.md) 的分析層級。生物學手足、親子和其他上位分類提供語意及證據，R1–R4 配對各自按類型計一次。
-- 固定脈絡比較隨推理結果保存；階段權重與階段社群比較由已保存的推理工作即時重建，回應附資料集、Schema 及規則版本。獨立保存的分析產物以正式權重實驗為範圍，保存階段、資料版本、Schema、規則及權重版本。
 
 ## 既有資料與功能相容性
 
@@ -99,4 +97,4 @@ RDFS-T08 的示範權重和距離保留作既有固定分析層級的相容性�
 
 ## 後續範圍
 
-人物社群變化、完整的 R1–R4 人物 × 人物關係脈絡、RCA、權重與頻率實驗、距離模型、完整推理證明鏈、本體階層視覺化、Ontology 編輯器、推導後 RDF 匯出及階段權重與階段社群比較結果的獨立保存與匯出，留待各自的後續規格。具體 API 路徑、儲存格式、引擎版本及實際外部公理版本於實作時選定並留下版本紀錄。
+人物社群變化、完整的 R1–R4 人物 × 人物關係脈絡、RCA、權重與頻率實驗、距離模型、完整推理證明鏈、本體階層視覺化、Ontology 編輯器及推導後 RDF 匯出，留待各自的後續規格。具體 API 路徑、儲存格式、引擎版本及實際外部公理版本於實作時選定並留下版本紀錄。

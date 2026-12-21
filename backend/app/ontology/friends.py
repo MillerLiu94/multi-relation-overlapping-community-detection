@@ -1,10 +1,6 @@
 """Read explicit friendship facts as unique symmetric person relationships."""
-from rdflib import URIRef
-
-from ..generation.vocabulary import FOAF
+from ..vocabulary import FOAF, FRIEND_OF
 from .undirected import undirected_relationships
-
-FRIEND_OF = URIRef("http://purl.org/vocab/relationship/friendOf")
 
 
 def friend_relationships(graph, people):

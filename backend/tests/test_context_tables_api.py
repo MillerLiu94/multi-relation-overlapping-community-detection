@@ -1,7 +1,7 @@
 from pathlib import Path
 from fastapi.testclient import TestClient
-from app.http import routes
-from app.main import app
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 def test_tables_identify_entities_and_keep_unrelated_people(monkeypatch, tmp_path):
@@ -12,8 +12,8 @@ def test_tables_identify_entities_and_keep_unrelated_people(monkeypatch, tmp_pat
 <https://example.org/national-science/person/0001> ex:enrolledIn <https://example.org/national-science/course/0001> .\n'''
     (tmp_path / 'sample.ttl').write_text(data, encoding='utf-8')
     (tmp_path / 'sample.json').write_text('{}', encoding='utf-8')
-    monkeypatch.setattr(routes, 'store', routes.DatasetStore(tmp_path))
-    response = TestClient(app).get('/api/datasets/sample/tables')
+    store = DatasetStore(tmp_path)
+    response = TestClient(create_app(store)).get('/api/datasets/sample/tables')
     assert response.status_code == 200
     tables = response.json()
     people = tables['people']['row_entities']

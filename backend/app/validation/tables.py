@@ -1,7 +1,7 @@
 """Check the shape, identities and cells of the six generated tables."""
 from rdflib.namespace import RDF
 from ..formal_contexts.tables import convert_dataset, attribute_values
-from ..generation import vocabulary as v
+from .. import vocabulary as v
 
 KINDS = {'people': v.FOAF.Person, 'courses': v.AIISO.Course, 'communities': v.COMMUNITY}
 TARGETS = {

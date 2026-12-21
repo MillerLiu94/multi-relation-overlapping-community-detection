@@ -5,7 +5,7 @@ from random import Random
 import pytest
 
 from app.generation.config import GenerationConfig
-from app.generation.vocabulary import OPTIONS
+from app.vocabulary import OPTIONS
 
 
 def assert_community_names(detail, count):
@@ -24,12 +24,12 @@ def assert_community_names(detail, count):
         assert len(community["properties"]["社團類型"]) == 1
         kind = community["properties"]["社團類型"][0]
         if kind == "研究團隊":
-            assert name.endswith(("研究團隊", "研究小組", "專題小組"))
+            assert name.endswith(("研究團隊", "研究小組", "研究協作團隊", "研究專題組"))
         else:
             assert kind == "興趣社團"
             assert "研究" not in name
             assert name.endswith(("研習社", "探索社", "欣賞社", "創作社", "交流社",
-                                  "同好會", "社群", "同好社", "社"))
+                                  "研習會", "實踐社群", "同好社"))
     return communities
 
 

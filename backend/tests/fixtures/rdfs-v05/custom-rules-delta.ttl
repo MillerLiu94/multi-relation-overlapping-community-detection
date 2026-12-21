@@ -1,5 +1,5 @@
 @prefix ex: <https://example.org/national-science/> .
 @prefix test: <https://example.org/national-science/test/rdfs-v05/> .
 
-test:A ex:sharedCourseWith test:B ; ex:sharedCommunityWith test:B .
-test:B ex:sharedCourseWith test:A ; ex:sharedCommunityWith test:A .
+test:A ex:coStudiesWith test:B ; ex:sharesGroupWith test:B .
+test:B ex:coStudiesWith test:A ; ex:sharesGroupWith test:A .

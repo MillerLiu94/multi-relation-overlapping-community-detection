@@ -4,7 +4,7 @@ from functools import cache
 from rdflib import BNode, Graph, RDF, RDFS, URIRef
 from rdflib.util import from_n3
 
-from ..generation.vocabulary import (
+from ..vocabulary import (
     BIOLOGICAL_PARENT_OF, BIOLOGICAL_SIBLING_OF, ENROLLED_IN, FOAF, STUDENT, TEACHER,
 )
 

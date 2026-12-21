@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-import { openDataset } from './dataset-helpers.js'
-
 const fields = [
   ['人物興趣', 6, 3], ['人物專長', 5, 2], ['課程領域', 6, 2],
   ['課程教學型態', 3, 2], ['社團主題', 6, 2], ['社團活動特徵', 4, 2],
@@ -9,8 +7,7 @@ const fields = [
 
 test('attribute inputs retain their defaults and limit both ends to candidate capacity', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '資料集庫' }).click()
-  await page.getByTestId('create-dataset').click()
+  await page.getByRole('button', { name: '建立資料集' }).click()
   await page.getByRole('button', { name: '進階設定' }).click()
   for (const [index, [, capacity, maximum]] of fields.entries()) {
     const inputs = page.locator('.range-row').nth(index).getByRole('spinbutton')
@@ -35,8 +32,7 @@ test('each attribute explains reversed or missing bounds and prevents submission
     if (request.method() === 'POST' && request.url().endsWith('/api/datasets')) submissions += 1
   })
   await page.goto('/')
-  await page.getByRole('button', { name: '資料集庫' }).click()
-  await page.getByTestId('create-dataset').click()
+  await page.getByRole('button', { name: '建立資料集' }).click()
   await page.getByRole('button', { name: '進階設定' }).click()
   const submit = page.getByRole('button', { name: '生成並保存小型資料集' })
   for (const [index, [label, , maximum]] of fields.entries()) {
@@ -59,8 +55,7 @@ test('each attribute explains reversed or missing bounds and prevents submission
 
 test('all six zero ranges survive generation, saving, and browser reload', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '資料集庫' }).click()
-  await page.getByTestId('create-dataset').click()
+  await page.getByRole('button', { name: '建立資料集' }).click()
   await page.getByRole('button', { name: '進階設定' }).click()
   for (const [label] of fields) {
     await page.getByRole('spinbutton', { name: label + '最小值', exact: true }).fill('0')
@@ -72,8 +67,13 @@ test('all six zero ranges survive generation, saving, and browser reload', async
   const response = await createdResponse
   expect(response.status()).toBe(201)
   const { id } = await response.json()
-  await openDataset(page, id)
-  await expect(page.getByRole('tab', { name: '六張二元表' })).toBeVisible()
+  const saved = page.locator(`[data-dataset-id="${id}"]`)
+  await expect(saved).toBeVisible()
+  await expect(page.getByText('資料集檢視')).toBeVisible()
+  await page.reload()
+  await expect(saved).toBeVisible()
+  await saved.getByRole('button').click()
+  await expect(page.getByText('資料集檢視')).toBeVisible()
   const reloadedResponse = await page.request.get(`${response.url()}/${id}`)
   expect(reloadedResponse.ok()).toBeTruthy()
   const reloaded = await reloadedResponse.json()

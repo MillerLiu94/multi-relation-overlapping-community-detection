@@ -4,7 +4,7 @@ from dataclasses import asdict
 from random import Random
 
 from app.generation.config import GenerationConfig
-from app.generation.vocabulary import OPTIONS
+from app.vocabulary import OPTIONS
 
 from .course_name_helpers import assert_course_names, client, create
 
@@ -41,9 +41,9 @@ def test_300_courses_exhaust_catalog_and_skip_collisions(client, monkeypatch, se
     if mode in {"single", "zero"}:
         stem = "人工智慧" if mode == "single" else "綜合研習"
         # The third catalog title also occurs as the first composed candidate.
-        assert courses[2]["label"] == f"{stem}基礎概念課程"
-        assert courses[3]["label"] == f"{stem}基礎概念研習"
-        assert all("：" not in course["label"] for course in courses)
+        assert courses[2]["label"] == f"{stem}：基礎概念研習"
+        assert courses[3]["label"] == f"{stem}：基礎概念探究"
+        assert any("：" in course["label"] for course in courses[3:])
 
 
 def test_course_count_is_not_limited_by_catalog_or_300(client):
@@ -56,10 +56,10 @@ def test_course_count_is_not_limited_by_catalog_or_300(client):
 
 def test_saved_metadata_identifies_naming_resources(client):
     detail, _ = create(client)
-    assert detail["generator_version"] == "1.6.0"
+    assert detail["generator_version"] == "1.5.0"
     resource = detail["naming_resources"]["courses"]
-    assert resource["catalog_version"] == "synthetic-course-names-v2"
-    assert resource["rule_version"] == "composed-names-v2"
-    assert len(resource["sha256"]) == 64
-    assert resource["sha256"] != "6ef85b725ed437595057517c0c67857673ac8d3d9c32a9d4e0aac46c5240db01"
+    assert resource["catalog_version"] == "synthetic-course-names-v1"
+    assert resource["rule_version"] == "composed-names-v1"
+    # Resource fingerprint captured from the unchanged 1.2.0 course catalog.
+    assert resource["sha256"] == "6ef85b725ed437595057517c0c67857673ac8d3d9c32a9d4e0aac46c5240db01"
     assert "communities" in detail["naming_resources"]

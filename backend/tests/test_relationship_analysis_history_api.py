@@ -4,30 +4,29 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app.http import routes
-from app.main import app
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 @pytest.fixture
 def api(monkeypatch, tmp_path):
-    store = routes.DatasetStore(tmp_path)
-    monkeypatch.setattr(routes, "store", store)
-    return TestClient(app), store
+    store = DatasetStore(tmp_path)
+    return TestClient(create_app(store)), tmp_path
 
 
 def test_historical_coverage_uses_snapshot_metadata_and_matching_export(api):
-    client, store = api
+    client, directory = api
     created = client.post("/api/datasets", json={
         "friends": {"minimum": 0, "maximum": 0},
         "blood": {"minimum": 0, "maximum": 0},
     }).json()
     url = f"/api/datasets/{created['id']}/relationship-analysis"
     first = client.get(url).json()
-    metadata_path = store.directory / f"{created['id']}.json"
+    metadata_path = directory / f"{created['id']}.json"
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     metadata["generation_status"]["friends"] = "not_generated"
     metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
-    rdf_path = store.directory / f"{created['id']}.ttl"
+    rdf_path = directory / f"{created['id']}.ttl"
     rdf_path.write_bytes(rdf_path.read_bytes() + b"\n# new current version\n")
 
     current = client.get(url).json()
@@ -41,7 +40,7 @@ def test_historical_coverage_uses_snapshot_metadata_and_matching_export(api):
     assert historical["coverage_basis"]["source"] == "snapshot_metadata"
     assert historical["generation"]["scope"] == "dataset"
 
-    metadata_snapshot = (store.directory / "versions" / created["id"] /
+    metadata_snapshot = (directory / "versions" / created["id"] /
                          f"{first['data_version']}.json")
     metadata_snapshot.unlink()
     unknown = client.get(url, params={"data_version": first["data_version"]}).json()

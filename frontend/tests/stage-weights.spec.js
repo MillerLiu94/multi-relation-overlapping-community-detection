@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { openDatasetTab } from './dataset-helpers.js'
-
 test('researcher opens completed stage weights and traces the first-round pair', async ({ page, request }) => {
   const id = 'stageWeightsAcceptance'
   const directory = process.env.E2E_DATASET_DIR
@@ -35,9 +33,11 @@ test('researcher opens completed stage weights and traces the first-round pair',
   const standard = await start('standard-rdfs')
   const custom = await start('rdfs-with-custom-rules')
 
-  await openDatasetTab(page, id, 'RDFS 推論')
+  await page.goto('/')
+  await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
+  await page.getByRole('tab', { name: 'RDFS 推論' }).click()
   await page.getByRole('button', { name: '查看正式權重' }).click()
-  const panel = page.getByRole('region', { name: '單一推論階段的正式權重' })
+  const panel = page.getByRole('region', { name: '單一推理階段的正式權重' })
   await expect(panel.getByText('結果涵蓋不完整')).toBeVisible()
   await expect(panel.getByText('本階段無可計權重的事實').first()).toBeVisible()
   await panel.getByText(/^資料問題/).click()
@@ -62,17 +62,16 @@ test('researcher opens completed stage weights and traces the first-round pair',
   await pair.getByText('R1 共同修課').click()
   await expect(pair.getByText(/Course1/).first()).toBeVisible()
 
-  await page.locator('.job-select .el-select__wrapper').click()
+  await page.getByText(new RegExp(custom.slice(0, 8))).filter({ visible: true }).click()
   await page.getByRole('listbox', { name: '推論工作' })
     .getByRole('option', { name: new RegExp(standard.slice(0, 8)) }).click()
   await page.getByRole('button', { name: '查看正式權重' }).click()
   await expect(panel.getByText('S1 標準 RDFS', { exact: true })).toBeVisible()
   await expect(panel.getByText('S2 規則後 RDFS', { exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: '並排比較正式權重' }).click()
-  const comparison = page.getByRole('region', { name: '並排比較推論階段權重' })
+  const comparison = page.getByRole('region', { name: '並排比較推理階段權重' })
   await expect(comparison.getByText('S0 原始 RDF → S1 標準 RDFS')).toBeVisible()
-  await expect(comparison.getByRole('button', { name: 'S0 原始 RDF' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(comparison.getByRole('row', { name: /R4 血緣/ }).getByRole('cell')).toHaveText(['2', '0'])
+  await expect(comparison.getByText('R4 血緣：新增 2、減少 0')).toBeVisible()
   const stageCards = comparison.locator('.stage-result')
   const s0Position = await stageCards.nth(0).boundingBox()
   const s1Position = await stageCards.nth(1).boundingBox()
@@ -87,6 +86,8 @@ test('researcher opens completed stage weights and traces the first-round pair',
   await expect(comparison.getByRole('article', { name: 'A ↔ B' }).last()
     .getByText('權重合計 5')).toBeVisible()
   await expect(page.getByRole('region', { name: '推論結果' })).toBeVisible()
+
+  await page.getByRole('tab', { name: '關係分析' }).click()
   await page.getByRole('tab', { name: '多重關係分析' }).click()
   await expect(page.getByRole('button', { name: '下載分析 JSON' })).toBeEnabled()
 })

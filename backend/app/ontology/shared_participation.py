@@ -4,7 +4,7 @@ from itertools import combinations
 
 from rdflib import Graph, RDF
 
-from ..generation.vocabulary import EX, FOAF, STUDENT, TEACHER
+from ..vocabulary import EX, FOAF, STUDENT, TEACHER
 from .shared_courses import shared_courses
 from .friends import friend_relationships
 from .kinship import kinship_relationships

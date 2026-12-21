@@ -15,4 +15,6 @@
 
 ## Comments
 
-- 收尾稽核（2026-12-12）確認 `backend/app/datasets/handoffs.py` 建立含 `dataset_id`、`data_version`、`schema_version` 的交接紀錄，並在建立前先讀取指定快照；`test_dataset_handoffs_api.py` 驗同一快照可搭配兩個 Schema；`validation/history.py` 以內容雜湊定版本。`backend` 完整 pytest 套件通過，狀態改為 completed。
+### 2026-12-21 狀態整理
+
+- 原實作與驗收項目均已勾選（提交 `0dac292` 及 `backend/tests/test_dataset_handoffs_api.py`）；本次將 Status 更新為 `completed`。

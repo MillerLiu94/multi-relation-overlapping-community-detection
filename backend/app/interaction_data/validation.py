@@ -1,5 +1,5 @@
 """Validate interaction records against an exact snapshot's people."""
-from ..relationship_analysis.catalog import RELATION_TYPES
+from ..relation_catalog import RELATION_TYPES
 from .common import parse_day, validate_pair
 from .coverage import normalize_coverage
 

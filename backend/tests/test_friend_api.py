@@ -7,18 +7,17 @@ from fastapi.testclient import TestClient
 from rdflib import Graph, Literal, RDF, URIRef
 from rdflib.namespace import FOAF
 
-from app.generation.vocabulary import AIISO, ENROLLED_IN, EX, STUDENT, TEACHER
-from app.http import routes
-from app.main import app
+from app.vocabulary import AIISO, ENROLLED_IN, EX, STUDENT, TEACHER
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 FRIEND = URIRef('http://purl.org/vocab/relationship/friendOf')
 
 
 @pytest.fixture
 def client_and_store(monkeypatch, tmp_path):
-    store = routes.DatasetStore(tmp_path)
-    monkeypatch.setattr(routes, 'store', store)
-    return TestClient(app), store
+    store = DatasetStore(tmp_path)
+    return TestClient(create_app(store)), store
 
 
 def create(client, friends=None, **overrides):
@@ -100,23 +99,23 @@ def test_provably_impossible_bounds_report_error(client_and_store):
         assert response.json()['detail']
 
 
-def test_legacy_dataset_is_not_mistaken_for_generated_empty(client_and_store):
+def test_legacy_dataset_is_not_mistaken_for_generated_empty(client_and_store, tmp_path):
     client, store = client_and_store
     person = EX['person/legacy']
     graph = Graph()
     graph.add((person, RDF.type, FOAF.Person))
     graph.add((person, FOAF.name, Literal('legacy')))
-    graph.serialize(destination=store.directory / 'old.ttl', format='turtle')
-    (store.directory / 'old.json').write_text(
+    graph.serialize(destination=tmp_path / 'old.ttl', format='turtle')
+    (tmp_path / 'old.json').write_text(
         json.dumps({'id': 'old', 'generator_version': '1.3.1'}), encoding='utf-8')
     response = client.get('/api/datasets/old/person-relationships')
     assert response.status_code == 200
     assert response.json()['generation_status']['friends'] == 'not_generated'
-    (store.directory / 'old.json').write_text(json.dumps({'id': 'old'}), encoding='utf-8')
+    (tmp_path / 'old.json').write_text(json.dumps({'id': 'old'}), encoding='utf-8')
     assert client.get('/api/datasets/old/person-relationships').json()['generation_status']['friends'] == 'unknown'
 
 
-def test_view_deduplicates_reverse_facts_and_keeps_other_relationships(client_and_store):
+def test_view_deduplicates_reverse_facts_and_keeps_other_relationships(client_and_store, tmp_path):
     client, store = client_and_store
     graph = Graph()
     a, b = EX['person/a'], EX['person/b']
@@ -133,8 +132,8 @@ def test_view_deduplicates_reverse_facts_and_keeps_other_relationships(client_an
     graph.add((a, FRIEND, b))
     graph.add((b, FRIEND, a))
     graph.add((a, FRIEND, a))
-    graph.serialize(destination=store.directory / 'example.ttl', format='turtle')
-    (store.directory / 'example.json').write_text(json.dumps({
+    graph.serialize(destination=tmp_path / 'example.ttl', format='turtle')
+    (tmp_path / 'example.json').write_text(json.dumps({
         'id': 'example', 'generator_version': '1.4.0',
         'generation_status': {'friends': 'generated', 'blood': 'not_generated'},
     }), encoding='utf-8')

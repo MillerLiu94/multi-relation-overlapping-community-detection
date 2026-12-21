@@ -1,5 +1,5 @@
 """Project explicit symmetric facts as unique undirected relationships."""
-from ..generation.vocabulary import FOAF
+from ..vocabulary import FOAF
 
 
 def undirected_relationships(graph, people, predicate, label, category, category_label):

@@ -1,6 +1,6 @@
 import pytest
 
-from app.ontology import custom_inference, standard_rdfs
+from app.inference import custom, standard
 
 EX = "https://example.org/national-science/"
 FOAF = "http://xmlns.com/foaf/0.1/"
@@ -16,8 +16,8 @@ ex:notAGroup foaf:member ex:alice, ex:teacher .
 
 
 def run_custom():
-    schema = next(standard_rdfs.schemas())[1]
-    return custom_inference.infer(RAW.encode(), schema, "https://example.org/data/")
+    schema = next(standard.schemas())[1]
+    return custom.infer(RAW.encode(), schema, "https://example.org/data/")
 
 
 def test_custom_stages_preserve_sources_and_aggregate_evidence():
@@ -61,27 +61,27 @@ def test_custom_course_rule_rejects_literals_and_preserves_resources():
         ex:alice ex:enrolledIn _:course, "not a course" .
         ex:bob ex:enrolledIn _:course .
         ex:carol ex:enrolledIn "not a course" .'''.encode()
-    schema = next(standard_rdfs.schemas())[1]
+    schema = next(standard.schemas())[1]
     base = "https://example.org/data/"
 
-    current = custom_inference.infer(raw, schema, base)
+    current = custom.infer(raw, schema, base)
     course, = current["rule_relationships"]
     assert [person["id"] for person in course["people"]] == [EX + "alice", EX + "bob"]
     assert len(course["evidence"]) == 1
     assert course["evidence"][0]["id"] != "not a course"
 
-    historical = custom_inference.infer(raw, schema, base, rule_version="shared-participation-v1")
+    historical = custom.infer(raw, schema, base, rule_version="shared-participation-v1")
     assert any(item["id"] == "not a course" for row in historical["rule_relationships"]
                for item in row["evidence"])
 
 
-@pytest.mark.parametrize("infer", [standard_rdfs.infer, custom_inference.infer])
+@pytest.mark.parametrize("infer", [standard.infer, custom.infer])
 def test_r4_uses_the_blood_predicate_in_each_stage(infer):
     raw = f'''@prefix ex: <{EX}> .
         ex:A ex:bloodRelatedTo ex:B .
         ex:C ex:biologicalSiblingOf ex:D .
         ex:E ex:biologicalKinshipWith ex:F .'''.encode()
-    schema = next(standard_rdfs.schemas())[1]
+    schema = next(standard.schemas())[1]
     result = infer(raw, schema, "https://example.org/data/")
     stages = result["comparison"]["stages"]
     s0 = stages["S0"]["tables"]["person_pairs"]

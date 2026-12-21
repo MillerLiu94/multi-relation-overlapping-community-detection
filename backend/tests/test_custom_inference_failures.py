@@ -1,27 +1,29 @@
 from fastapi.testclient import TestClient
 
-from app.main import app
-from app.ontology import custom_rules_v2, inference_jobs
+from app.main import create_app
+from app.inference import jobs
+from app.inference.job_records import PRIVATE_FIELDS
+from app.ontology import custom_rules_v2
 from tests.test_inference_cancellation import DeferredExecutor, RAW, prepare, wait_terminal
 
 
 def _submit(monkeypatch, tmp_path):
     store, raw_path, inputs = prepare(monkeypatch, tmp_path)
     executor = DeferredExecutor()
-    monkeypatch.setattr(inference_jobs, "_executor", executor)
-    client = TestClient(app)
+    monkeypatch.setattr(jobs, "_executor", executor)
+    client = TestClient(create_app(store))
     response = client.post("/api/datasets/study/inference-jobs", json={
         **inputs, "mode": "rdfs-with-custom-rules"})
     job = response.json()
     assert job["status"] == "waiting"
-    assert inference_jobs._state.private_fields.isdisjoint(job)
+    assert PRIVATE_FIELDS.isdisjoint(job)
     return client, store, raw_path, executor, job
 
 
 def test_custom_rule_cancellation_does_not_publish_partial_results(monkeypatch, tmp_path):
     client, store, raw_path, executor, job = _submit(monkeypatch, tmp_path)
-    job_path = store.directory / "inference-jobs/study" / job["id"]
-    cancellation = inference_jobs._state.cancellations[job_path.resolve()]
+    job_path = tmp_path / "inference-jobs/study" / job["id"]
+    cancellation = jobs._runtime.cancellations[("study", job["id"])]
     derive = custom_rules_v2.derive
 
     def cancel_during_rules(graph):
@@ -55,6 +57,6 @@ def test_custom_rule_failure_does_not_publish_partial_results(monkeypatch, tmp_p
     assert "data_version" not in record
     assert "rule_version" not in record
     assert client.get(f"{url}/result").status_code == 409
-    assert not (store.directory / "inference-jobs/study" / job["id"] / "result.json").exists()
+    assert not (tmp_path / "inference-jobs/study" / job["id"] / "result.json").exists()
     assert raw_path.read_text(encoding="utf-8") == RAW
     client.close()

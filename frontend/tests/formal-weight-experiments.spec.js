@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { openDataset } from './dataset-helpers.js'
-
 test('researcher saves, reopens, and downloads stage weight experiments', async ({ page, request }) => {
   const id = 'formalWeightAcceptance'
   const directory = process.env.E2E_DATASET_DIR
@@ -50,16 +48,17 @@ test('researcher saves, reopens, and downloads stage weight experiments', async 
       ...response.headers(), 'access-control-allow-origin': origin,
     } })
   })
-  await openDataset(page, id)
+  await page.goto('/')
+  await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
   await page.getByRole('tab', { name: 'RDFS 推論' }).click()
   await page.getByRole('button', { name: '查看正式權重' }).click()
-  const single = page.getByRole('region', { name: '單一推論階段的正式權重' })
+  const single = page.getByRole('region', { name: '單一推理階段的正式權重' })
   await expect(single.getByRole('button', { name: '儲存目前結果' })).toBeEnabled()
   await single.getByRole('button', { name: '儲存目前結果' }).click()
   await expect(single.getByText(/資料版本/)).toBeVisible()
 
   await page.getByRole('button', { name: '並排比較正式權重' }).click()
-  const comparison = page.getByRole('region', { name: '並排比較推論階段權重' })
+  const comparison = page.getByRole('region', { name: '並排比較推理階段權重' })
   await expect(comparison.getByText('全資料集有效配對變動')).toBeVisible()
   const historyPanel = comparison.getByRole('region', { name: '已保存正式權重實驗' })
   await historyPanel.getByRole('button', { name: '儲存目前結果' }).click()

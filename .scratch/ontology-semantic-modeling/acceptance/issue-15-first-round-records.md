@@ -4,11 +4,11 @@
 
 共同 Schema 為 `university-rdfs/1`，SHA-256 `5e2389c05d3821b1ec84b2148fc4f748de3957dee0736ca65ddc145aa9e0e023`。引擎為 OWL-RL `RDFS_Semantics 7.6.2`、RDFLib `7.6.0`，設定為 `axiomatic_triples=true`、`datatype_axioms=true`、`improved_datatypes=false`、`rdfs_closure=true`。外部公理為 `rel:friendOf rdfs:subPropertyOf foaf:knows`，版本記為 `RELATIONSHIP 2010-04-19 publication`。工作紀錄保存 Schema、公理、引擎、完整白名單及模式。自訂模式使用 `shared-participation-v2`。
 
-**2026-12-06 Demo 資料清理。** 為了讓下次 demo 從空資料開始，工作區已清除先前的資料集。下列數值為第一輪執行時的驗收結果。需要重跑本輪推理或多重關係 issue 07、08 的 `0／5／8` 驗收時，請在獨立的測試環境從 Git 提交 `a3eaa5e` 取回原始資料集與對應版本快照。階段權重測試與前端回歸改讀 `backend/tests/fixtures/rdfs-v05/standard-acceptance.ttl`，不再依賴已清理的 `data/datasets/rdfsV05acceptance.ttl`。
+**2026-12-06 Demo 資料清理。** 為了讓下次 demo 從空資料開始，工作區已清除先前的資料集。下列數值為第一輪執行時的驗收結果。若要用原始版本重跑本輪推理，可在獨立的測試環境從 Git 提交 `a3eaa5e` 取回原始資料集與對應版本快照。多重關係 issue 07、08 的 `0／5／8` 驗收測試會從 [固定測試樣本](../../../backend/tests/fixtures/rdfs-v05/standard-acceptance.ttl) 建立隔離的測試資料集。
 
 ## 獨立小案例
 
-資料集 `rdfsV05acceptance`，版本 `b3c9233ca51f10db79aeb9bf2cb50e8a3df762ca492012816868d647b9c35963`，S0 有 10 個三元組。原始 Turtle 與資料集紀錄在提交 `a3eaa5e` 的 `data/datasets/rdfsV05acceptance.ttl`、`data/datasets/rdfsV05acceptance.json`，固定版本在 `data/datasets/versions/rdfsV05acceptance/`；測試用固定副本為 `backend/tests/fixtures/rdfs-v05/standard-acceptance.ttl`。案例刻意省略 A 的 `ex:Student`、T 的 `ex:Teacher` 及課程型別。
+資料集 `rdfsV05acceptance`，版本 `b3c9233ca51f10db79aeb9bf2cb50e8a3df762ca492012816868d647b9c35963`，S0 有 10 個三元組。原始 Turtle 與資料集紀錄在提交 `a3eaa5e` 的 `data/datasets/rdfsV05acceptance.ttl`、`data/datasets/rdfsV05acceptance.json`，固定版本在 `data/datasets/versions/rdfsV05acceptance/`。案例刻意省略 A 的 `ex:Student`、T 的 `ex:Teacher` 及課程型別。
 
 **RDFS-T01–T07、T09–T10 對照：**
 
@@ -47,5 +47,3 @@ T08 沿用既有相容性案例：R1／R2／R4 權重為 1／2／5，距離為 1
 相容性測試涵蓋七類預設關係、篩選、完整結果分頁、歷史規則切換，以及好友與血緣的尚未生成、涵蓋未知、生成零配對、生成失敗和設定保留。
 
 後端 282 項測試、前端 27 項瀏覽器回歸及 production build 均通過。另以開啟 Windows 換行轉換的隔離 Git checkout 讀取 8 份工作與結果，驗證兩份原始資料的版本雜湊，並重新提交 4 次重跑，逐階段核對 RDF 圖等價。
-
-2026-12-11 重跑：全後端 302 項通過、1 項因本機缺少正式頻率實驗產物而跳過（Section 5）；前端 30 項瀏覽器回歸及 production build 通過。Windows 換行轉換的隔離 checkout 驗證未重跑。

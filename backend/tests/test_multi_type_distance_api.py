@@ -2,16 +2,16 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.http import routes
-from app.main import app
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 ALICE, BOB, SOLO = "https://example.org/Alice", "https://example.org/Bob", "urn:person:Solo"
 
 
 @pytest.fixture
 def api(monkeypatch, tmp_path):
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    return TestClient(app)
+    store = DatasetStore(tmp_path)
+    return TestClient(create_app(store))
 
 
 def export(absence=None):

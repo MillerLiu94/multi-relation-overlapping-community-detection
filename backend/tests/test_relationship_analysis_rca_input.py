@@ -2,7 +2,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
+from app.main import create_app
 
 
 @pytest.fixture
@@ -24,7 +24,7 @@ def export():
 
 
 def post(export, selected):
-    return TestClient(app).post("/api/relationship-analysis/rca-input", json={
+    return TestClient(create_app()).post("/api/relationship-analysis/rca-input", json={
         "analysis_export": export, "selected_types": selected,
     })
 

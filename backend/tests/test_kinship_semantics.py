@@ -4,13 +4,13 @@ from fastapi.testclient import TestClient
 from rdflib import Graph, Literal, RDF
 from rdflib.namespace import FOAF, OWL, RDFS
 
-from app.generation.vocabulary import BLOOD_RELATED_TO, EX
-from app.http import routes
-from app.main import app
+from app.vocabulary import BLOOD_RELATED_TO, EX
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 def test_schema_preserves_directional_and_symmetric_kinship_semantics():
-    response = TestClient(app).get("/api/schema")
+    response = TestClient(create_app()).get("/api/schema")
     schema = Graph().parse(data=response.text, format="turtle")
     assert response.status_code == 200
     assert (EX.biologicalSiblingOf, RDF.type, OWL.SymmetricProperty) in schema
@@ -33,8 +33,8 @@ def test_specific_facts_show_their_supertype_and_infer_only_blood(monkeypatch, t
 
     (tmp_path / "facts.json").write_text(json.dumps({"id": "facts"}), encoding="utf-8")
     graph.serialize(destination=tmp_path / "facts.ttl", format="turtle")
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    response = TestClient(app).get("/api/datasets/facts/person-relationships")
+    store = DatasetStore(tmp_path)
+    response = TestClient(create_app(store)).get("/api/datasets/facts/person-relationships")
     assert response.status_code == 200
     relationships = response.json()["relationships"]
     by_type = {item["type"]["id"]: item for item in relationships}
