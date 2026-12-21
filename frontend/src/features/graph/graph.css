@@ -1,0 +1,6 @@
+.network-canvas {
+  height: 480px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}

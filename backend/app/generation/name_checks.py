@@ -7,7 +7,7 @@ from rdflib.term import Node
 from .course_names import rules_for_fields
 from .community_names import rules_for_community
 from .naming import NamingRule
-from .vocabulary import AIISO, COMMUNITY, FIELD, FOAF
+from ..vocabulary import AIISO, COMMUNITY, FIELD, FOAF
 
 
 def validate_names(graph: Graph, kind: URIRef,

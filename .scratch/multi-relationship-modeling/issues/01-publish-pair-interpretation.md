@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** ready-for-agent
 
 - [x] 目前資料與示範權重仍可開啟分析。API、分析頁和下載可逐類區分 `complete`、`not_generated`、`unknown`，並明示該類未列配對為 0 或未知。完整涵蓋且無相關資料問題的空配對清單可判為 0。
 - [x] 有有效證據的配對一律為 1。涵蓋不足或有可能影響該類型的資料問題時，該類未列配對保留未知。用可控 RDF 驗證問題只影響單一類型與影響範圍不明兩種情況。

@@ -4,8 +4,8 @@
 @prefix test: <https://example.org/national-science/test/rdfs-v05/> .
 
 test:A a ex:Student, foaf:Person ;
-    ex:bloodRelatedTo test:B ;
-    ex:biologicalKinshipWith test:B ;
+    ex:bloodRelativeOf test:B ;
+    ex:kinshipRelation test:B ;
     ex:personRelation test:B .
 test:B a foaf:Person .
 test:T a ex:Teacher, foaf:Person .

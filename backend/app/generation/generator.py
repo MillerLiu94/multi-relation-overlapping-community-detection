@@ -9,12 +9,12 @@ from .friendships import friendship_edges
 from .community_names import assign_community_names
 from .course_names import assign_course_names
 from .name_checks import validate_generated_names
-from .vocabulary import (ACTIVITY, AIISO, COMMUNITY, COMMUNITY_TYPE, DIFFICULTY,
-                         ENROLLED_IN, EX, EXPERTISE, FIELD, FOAF, INTEREST,
+from ..vocabulary import (ACTIVITY, AIISO, COMMUNITY, COMMUNITY_TYPE, DIFFICULTY,
+                         ENROLLED_IN, EX, EXPERTISE, FIELD, FOAF, FRIEND_OF, INTEREST,
                          OPTIONS, STUDENT, TEACHER, TEACHES_COURSE,
                          TEACHING_METHOD, THEME, BLOOD_RELATED_TO)
 
-GENERATOR_VERSION = "1.6.0"
+GENERATOR_VERSION = "1.5.0"
 PREDICATES = {"person_interests": INTEREST, "person_expertise": EXPERTISE,
               "course_fields": FIELD, "course_methods": TEACHING_METHOD,
               "community_themes": THEME, "community_activities": ACTIVITY}
@@ -95,9 +95,8 @@ def generate_rdf(config: GenerationConfig) -> Graph:
                 graph.add((target, FOAF.member, source))
             else:
                 graph.add((source, predicate, target))
-    friend_of = URIRef("http://purl.org/vocab/relationship/friendOf")
     for person, friend in friendship_edges(people, config.friends, config.seed):
-        graph.add((person, friend_of, friend))
+        graph.add((person, FRIEND_OF, friend))
     for person, relative in blood_edges(people, config.blood, config.seed):
         graph.add((person, BLOOD_RELATED_TO, relative))
     assign_course_names(graph, courses)

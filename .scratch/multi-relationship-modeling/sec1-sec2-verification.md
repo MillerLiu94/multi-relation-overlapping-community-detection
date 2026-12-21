@@ -13,6 +13,8 @@
 
 **文件落差。** 主規格仍標為 `needs-info` 且寫著尚未實作，三張實作票已有完成記錄。詞彙盤點中的 Schema 缺口反映 Sec1 的盤點時點，應搭配 Sec2 的現行 Schema 閱讀。原附件的五人研究示範資料、延伸脈絡表與權重等功能分屬後續範圍。 [Sec1 規格](../dataset-generator/spec.md) · [Sec1 訪談紀錄](../dataset-generator/discussion.md)
 
+**後續更新（2026-12-21）。** Section 1 主規格已於 2026-12-03 依 v0.5 訪談更新為現行版本；實作票為 01–04、06，狀態皆為 `completed`。社團命名的類型語意已補入 Section 1 第 2.4 節與開發規格；五人重疊社群案例已依同日範圍調整移出 Section 1，改列下游參考。
+
 ## Sec2｜Ontology 語意建模
 
 | 已確認範圍 | 核對結果 | 依據 |
@@ -21,7 +23,7 @@
 | 親屬階層與既有關係 | 生物學手足、親子可提供血緣推論；親子保留方向，原有六張二元表可使用，`foaf:member` 的 RDF 與表格方向經測試。 | [親屬語意測試](../../backend/tests/test_kinship_semantics.py)、[六張表瀏覽器測試](../../frontend/tests/context-tables.spec.js) |
 | 查看、相容與歷史 | 圖可篩選七種關係，列表可完整分頁瀏覽。歷史 RDF 與可執行規則可分別選取，舊資料未生成的類型和已生成的零配對可區分。 | [歷史規則測試](../../backend/tests/test_rule_history.py)、[關係圖測試](../../frontend/tests/relationship-graph.spec.js)、[大型結果測試](../../frontend/tests/large-relationship-results.spec.js) |
 
-**追溯邊界。** 歷史重算會選取指定 RDF 快照及規則版本，生成設定的後設資料來自該資料集紀錄。歷史 RDF 快照沒有各自的生成設定檔。 [歷史資料來源](../../backend/app/ontology/relationship_history.py)
+**追溯邊界。** 歷史重算會選取指定 RDF 快照及規則版本，生成設定的後設資料來自該資料集紀錄。歷史 RDF 快照沒有各自的生成設定檔。 [歷史資料來源](../../backend/app/relationship_analysis/history.py)
 
 **文件落差。** 主規格仍標為待確認草案。前七張實作票的分流狀態仍為 `ready-for-agent`，驗收項目已勾選。推導後 RDF 匯出在訪談中仍是範圍假設。 [Sec2 規格](../ontology-semantic-modeling/spec.md) · [Sec2 訪談紀錄](../ontology-semantic-modeling/discussion.md)
 

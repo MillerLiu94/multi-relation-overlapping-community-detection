@@ -2,8 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('six tables support search, identity and relation direction', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '資料集庫' }).click()
-  await page.getByTestId('create-dataset').click()
+  await page.getByRole('button', { name: '建立資料集' }).click()
   await page.getByRole('button', { name: '生成並保存小型資料集' }).click()
   await page.getByRole('tab', { name: '六張二元表' }).click()
   const names = ['人物形式脈絡', '課程形式脈絡', '社團形式脈絡', '選修關係', '教授關係', '社團參與關係']

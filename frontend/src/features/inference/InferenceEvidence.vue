@@ -1,0 +1,32 @@
+<script setup>
+defineProps({ relationships: { type: Array, required: true } })
+</script>
+
+<template>
+  <section aria-label="共同參與證據">
+    <h4>共同修課與共同社團證據</h4>
+    <p v-if="!relationships.length">沒有符合規則的共同參與配對</p>
+    <el-table v-else :data="relationships" aria-label="共同參與證據清單">
+      <el-table-column label="規則" width="150">
+        <template #default="{ row }">{{ row.rule }} · {{ row.rule === 'R1' ? '共同修課' : '共同社團' }}</template>
+      </el-table-column>
+      <el-table-column label="人物配對" min-width="250">
+        <template #default="{ row }">
+          <span v-for="(person, index) in row.people" :key="person.id">
+            {{ index ? '、' : '' }}{{ person.label }} <code>{{ person.id }}</code>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="正式 RDF 屬性" min-width="220">
+        <template #default="{ row }"><code>{{ row.property }}</code></template>
+      </el-table-column>
+      <el-table-column label="全部共同證據" min-width="250">
+        <template #default="{ row }">
+          <span v-for="(item, index) in row.evidence" :key="item.id">
+            {{ index ? '、' : '' }}{{ item.label }} <code>{{ item.id }}</code>
+          </span>
+        </template>
+      </el-table-column>
+    </el-table>
+  </section>
+</template>

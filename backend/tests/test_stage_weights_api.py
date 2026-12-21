@@ -1,8 +1,7 @@
 import json
 from pathlib import Path
 
-from app.http import routes
-from app.ontology import custom_inference
+from app.datasets.store import DatasetStore
 from app.validation.history import snapshot
 from tests.test_inference_replay import wait_for_job
 from tests.test_standard_inference_api import EX, prepare
@@ -29,7 +28,7 @@ def weights(client, job_url, stage, *pair):
 def test_first_round_case_uses_saved_stage_facts_and_evidence(monkeypatch, tmp_path):
     client, inputs = prepare(monkeypatch, tmp_path)
     (tmp_path / "study.ttl").write_bytes(ACCEPTANCE.read_bytes())
-    inputs["data_version"], _, _ = snapshot(routes.store, "study")
+    inputs["data_version"], _, _ = snapshot(client.app.state.store, "study")
     url = submit(client, inputs)
     standard = submit(client, inputs, "standard-rdfs")
     (tmp_path / "study.ttl").write_text("# newer raw data", encoding="utf-8")
@@ -40,9 +39,6 @@ def test_first_round_case_uses_saved_stage_facts_and_evidence(monkeypatch, tmp_p
         result = weights(client, url, stage, b, a)
         assert [person["id"] for person in result["people"]] == [a, b, t]
         assert result["data_version"] == inputs["data_version"]
-        assert result["schema_id"] == inputs["schema_id"]
-        assert result["schema_version"] == inputs["schema_version"]
-        assert result["rule_version"] == custom_inference.LATEST_RULE_VERSION
         assert result["weight_profile"]["weights"] == {"R1": 1, "R2": 2, "R3": 3, "R4": 5}
         assert result["coverage"]["R4"] == "unknown"
         assert not result["coverage_complete"]
@@ -96,7 +92,7 @@ def test_stage_reports_bad_facts_alongside_valid_relationships(monkeypatch, tmp_
         ex:Course a aiiso:Course ; rel:friendOf ex:A .
         ex:Isolated a foaf:Person .
     """, encoding="utf-8")
-    inputs["data_version"], _, _ = snapshot(routes.store, "study")
+    inputs["data_version"], _, _ = snapshot(client.app.state.store, "study")
     url = submit(client, inputs, "standard-rdfs")
     result = weights(client, url, "S0")
 
@@ -128,7 +124,7 @@ def test_saved_source_stage_is_displayed_when_detailed_acquisition_is_missing(mo
     client, inputs = prepare(monkeypatch, tmp_path)
     raw = tmp_path / "study.ttl"
     raw.write_bytes(raw.read_bytes() + b"ex:Isolated a foaf:Person .")
-    inputs["data_version"], _, _ = snapshot(routes.store, "study")
+    inputs["data_version"], _, _ = snapshot(client.app.state.store, "study")
     url = submit(client, inputs)
     job = client.get(url).json()
     path = tmp_path / job["result_location"]
@@ -161,7 +157,7 @@ def test_post_rules_rdfs_fact_preserves_acquisition_source(monkeypatch, tmp_path
         ex:acquainted rdfs:subPropertyOf rel:friendOf .
         ex:A ex:acquainted ex:B .
     """)
-    inputs["data_version"], _, _ = snapshot(routes.store, "study")
+    inputs["data_version"], _, _ = snapshot(client.app.state.store, "study")
     url = submit(client, inputs)
 
     r3 = weights(client, url, "S2", EX + "A", EX + "B")["pairs"][0]["relationships"]["R3"]

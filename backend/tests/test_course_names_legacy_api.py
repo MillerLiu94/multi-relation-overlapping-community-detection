@@ -1,4 +1,4 @@
-"""Saved legacy RDF keeps its names, URI identities, checks and lattice results."""
+"""Saved legacy RDF keeps its names, URI identities, and validation checks."""
 import json
 from dataclasses import asdict
 from hashlib import sha256
@@ -58,21 +58,11 @@ def legacy(tmp_path, request):
     checks = tmp_path / "validations" / "legacy"
     checks.mkdir(parents=True)
     (checks / "oldcheck.json").write_text(json.dumps(validation), encoding="utf-8")
-    objects = {"people": [f"{BASE}person/0001", f"{BASE}person/0002"],
-               "courses": list(COURSES), "communities": list(COMMUNITIES)}
-    result = {"id": "oldlattice", "version": version,
-              "created_at": "2026-01-01T00:00:02+00:00",
-              "lattices": {kind: {"concepts": [
-                  {"id": 0, "objects": uris, "attributes": [], "upper": [], "lower": []}]}
-                  for kind, uris in objects.items()}}
-    results = tmp_path / "lattices" / "legacy"
-    results.mkdir(parents=True)
-    (results / "oldlattice.json").write_text(json.dumps(result), encoding="utf-8")
-    return metadata, data, validation, result, names
+    return metadata, data, validation, names
 
 
 def test_legacy_names_and_distinct_uris_survive_detail_tables_and_graph(client, legacy):
-    metadata, _, _, _, names = legacy
+    metadata, _, _, names = legacy
     response = client.get("/api/datasets/legacy")
     assert response.status_code == 200
     detail = response.json()
@@ -127,15 +117,13 @@ def test_legacy_names_and_distinct_uris_survive_detail_tables_and_graph(client, 
     }
 
 
-def test_legacy_validation_and_lattice_history_remain_usable(client, legacy):
-    _, data, old_validation, old_result, _ = legacy
+def test_legacy_validation_and_version_history_remain_usable(client, legacy):
+    _, data, old_validation, _ = legacy
     detail = client.get("/api/datasets/legacy").json()
     tables = client.get("/api/datasets/legacy/tables").json()
     graph = client.get("/api/datasets/legacy/graph").json()
     before = client.get("/api/datasets/legacy/history").json()
     assert before["latest"] == old_validation
-    assert before["results"] == [old_result]
-    assert client.get("/api/datasets/legacy/lattices").json() == old_result
     response = client.post("/api/datasets/legacy/validations")
     assert response.status_code == 201
     checked = response.json()
@@ -146,8 +134,7 @@ def test_legacy_validation_and_lattice_history_remain_usable(client, legacy):
     assert history["latest"] == checked
     assert {item["id"] for item in history["history"]} == {"oldcheck", checked["id"]}
     assert old_validation in history["history"]
-    assert history["results"] == [old_result]
-    assert client.get("/api/datasets/legacy/lattices").json() == old_result
+    assert "results" not in history
     saved = client.get(f"/api/datasets/legacy/versions/{checked['version']}").json()
     assert saved["turtle"].encode("utf-8") == data
     assert client.get("/api/datasets/legacy").json() == detail

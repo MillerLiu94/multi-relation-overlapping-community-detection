@@ -6,7 +6,8 @@ import re
 import sqlite3
 from contextlib import closing, contextmanager
 
-from .catalog import RELATION_TYPES
+from ..errors import NotFoundError
+from ..relation_catalog import RELATION_TYPES
 
 DEFAULT_WEIGHTS = {"R1": 1, "R2": 2, "R3": 3, "R4": 5}
 VERSION_PATTERN = re.compile(r"weights-v1-[0-9a-f]{64}")
@@ -37,7 +38,7 @@ EXAMPLE = _profile(DEFAULT_WEIGHTS)
 
 
 def _database_path(store):
-    return store.directory / "relationship-weights" / "profiles.sqlite3"
+    return store.collection("relationship-weights").path("profiles.sqlite3")
 
 
 @contextmanager
@@ -70,13 +71,13 @@ def load_weights(store, version):
         return EXAMPLE
     path = _database_path(store)
     if not VERSION_PATTERN.fullmatch(version) or not path.is_file():
-        raise FileNotFoundError(version)
+        raise NotFoundError("找不到指定的權重版本。")
     with _database(path) as connection:
         row = connection.execute(
             "SELECT payload FROM profiles WHERE version = ?", (version,)
         ).fetchone()
     if row is None:
-        raise FileNotFoundError(version)
+        raise NotFoundError("找不到指定的權重版本。")
     return _read(version, row[0])
 
 

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from rdflib import Graph, URIRef
 from rdflib.namespace import RDF
 
-from ..generation.vocabulary import (ACTIVITY, AIISO, COMMUNITY, COMMUNITY_TYPE,
+from ..vocabulary import (ACTIVITY, AIISO, COMMUNITY, COMMUNITY_TYPE,
                                      DIFFICULTY, ENROLLED_IN, EX, EXPERTISE, FIELD,
                                      FOAF, INTEREST, OPTIONS, STUDENT, TEACHER,
                                      TEACHES_COURSE, TEACHING_METHOD, THEME)

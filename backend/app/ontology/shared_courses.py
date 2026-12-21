@@ -4,7 +4,7 @@ from itertools import combinations
 
 from rdflib import Graph, RDF
 
-from ..generation.vocabulary import AIISO, ENROLLED_IN, EX, FOAF, STUDENT, TEACHER
+from ..vocabulary import AIISO, ENROLLED_IN, EX, FOAF, STUDENT, TEACHER
 
 RULE_VERSION = "shared-course-v1"
 

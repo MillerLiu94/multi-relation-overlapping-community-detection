@@ -7,21 +7,20 @@ import pytest
 from fastapi.testclient import TestClient
 from rdflib import Graph, Literal, RDF
 
-from app.generation.vocabulary import (
+from app.vocabulary import (
     AIISO, BIOLOGICAL_PARENT_OF, BIOLOGICAL_SIBLING_OF, BLOOD_RELATED_TO,
     ENROLLED_IN, EX, FOAF, STUDENT, TEACHER, TEACHES_COURSE,
 )
-from app.http import routes
-from app.main import app
+from app.datasets.store import DatasetStore
+from app.main import create_app
 from app.ontology.friends import FRIEND_OF
 from app.relationship_analysis.weights import save_weights
 
 
 @pytest.fixture
 def api(monkeypatch, tmp_path):
-    store = routes.DatasetStore(tmp_path)
-    monkeypatch.setattr(routes, "store", store)
-    return TestClient(app), store
+    store = DatasetStore(tmp_path)
+    return TestClient(create_app(store)), tmp_path
 
 
 def source(directory, metadata):
@@ -53,14 +52,14 @@ def read(client, directory, graph, **params):
 
 
 def test_fixed_levels_keep_all_facts_and_preserve_original_direction(api):
-    client, store = api
-    graph = source(store.directory, {"generation_status": {"friends": "generated", "blood": "generated"}})
+    client, directory = api
+    graph = source(directory, {"generation_status": {"friends": "generated", "blood": "generated"}})
     graph.add((EX.Alice, FRIEND_OF, EX.Bob))
     graph.add((EX.Bob, FRIEND_OF, EX.Alice))
     graph.add((EX.Alice, BLOOD_RELATED_TO, EX.Bob))
     graph.add((EX.Alice, BIOLOGICAL_SIBLING_OF, EX.Bob))
     graph.add((EX.Bob, BIOLOGICAL_PARENT_OF, EX.Alice))
-    result = read(client, store.directory, graph)
+    result = read(client, directory, graph)
     assert result["complete"] and not result["issues"]
     rows = result["relationships"]
     assert [row["type"] for row in rows] == ["R1", "R2", "R3", "R4"]
@@ -81,15 +80,15 @@ def test_fixed_levels_keep_all_facts_and_preserve_original_direction(api):
 
 
 def test_unknown_and_invalid_facts_leave_known_evidence_available(api):
-    client, store = api
-    graph = source(store.directory, {"generator_version": "1.3.1"})
+    client, directory = api
+    graph = source(directory, {"generator_version": "1.3.1"})
     graph.add((EX.Alice, FRIEND_OF, EX.Alice))
     graph.add((EX.MissingPerson, FRIEND_OF, EX.Bob))
     graph.add((EX.TeacherOnly, ENROLLED_IN, EX.Semantics))
     graph.add((EX.TeacherOnly, EX.sharedCourseWith, EX.Alice))
     graph.add((EX.Alice, EX.adoptiveParentOf, EX.TeacherOnly))
     graph.add((EX.Alice, FOAF.name, Literal("Alice")))
-    result = read(client, store.directory, graph)
+    result = read(client, directory, graph)
     assert not result["complete"]
     assert result["incomplete_types"] == ["R1", "R2", "R3", "R4"]
     assert result["coverage"]["R3"] == result["coverage"]["R4"] == "not_generated"
@@ -104,12 +103,12 @@ def test_unknown_and_invalid_facts_leave_known_evidence_available(api):
 
 
 def test_type_specific_issue_only_makes_that_types_missing_pairs_unknown(api):
-    client, store = api
-    graph = source(store.directory, {
+    client, directory = api
+    graph = source(directory, {
         "generation_status": {"friends": "generated", "blood": "generated"},
     })
     graph.add((EX.Alice, FRIEND_OF, EX.Alice))
-    result = read(client, store.directory, graph)
+    result = read(client, directory, graph)
     assert result["absence_interpretation"] == {
         "R1": 0, "R2": 0, "R3": "unknown", "R4": 0,
     }
@@ -118,12 +117,12 @@ def test_type_specific_issue_only_makes_that_types_missing_pairs_unknown(api):
 
 
 def test_unknown_relationship_scope_keeps_all_missing_pairs_unknown(api):
-    client, store = api
-    graph = source(store.directory, {
+    client, directory = api
+    graph = source(directory, {
         "generation_status": {"friends": "generated", "blood": "generated"},
     })
     graph.add((EX.Alice, EX.kinOf, EX.TeacherOnly))
-    result = read(client, store.directory, graph)
+    result = read(client, directory, graph)
     assert result["absence_interpretation"] == {
         kind: "unknown" for kind in ("R1", "R2", "R3", "R4")
     }
@@ -132,10 +131,10 @@ def test_unknown_relationship_scope_keeps_all_missing_pairs_unknown(api):
 
 
 def test_generated_zero_and_weights_can_replay_a_saved_dataset_version(api):
-    client, store = api
+    client, directory = api
     zeros = {"minimum": 0, "maximum": 0}
     created = client.post("/api/datasets", json={"friends": zeros, "blood": zeros}).json()
-    rdf = store.directory / f"{created['id']}.ttl"
+    rdf = directory / f"{created['id']}.ttl"
     metadata = rdf.with_suffix(".json")
     original, original_metadata = rdf.read_bytes(), metadata.read_bytes()
     url = f"/api/datasets/{created['id']}/relationship-analysis"
@@ -167,7 +166,7 @@ def test_generated_zero_and_weights_can_replay_a_saved_dataset_version(api):
     assert replay["data_version"] == baseline["data_version"]
     assert client.get(url, params={"weight_version": "missing"}).status_code == 404
     assert client.get(url, params={"data_version": "missing"}).status_code == 404
-    snapshot = store.directory / "versions" / created["id"] / (baseline["data_version"] + ".ttl")
+    snapshot = directory / "versions" / created["id"] / (baseline["data_version"] + ".ttl")
     snapshot.write_bytes(original + b"\n# invalid snapshot id\n")
     rejected = client.get(url, params={"data_version": baseline["data_version"]})
     assert rejected.status_code == 422
@@ -186,11 +185,11 @@ def test_invalid_weight_values_are_rejected(api, invalid):
 
 
 def test_weight_profile_keys_and_concurrent_saves(api):
-    client, store = api
+    client, directory = api
     assert client.post("/api/relationship-weights", json={"weights": {"R1": 1}}).status_code == 422
     weights = {"R1": 2, "R2": 2, "R3": 3, "R4": 5}
     assert client.post("/api/relationship-weights", json={"weights": {**weights, "R5": 1}}).status_code == 422
     with ThreadPoolExecutor(max_workers=6) as executor:
-        profiles = list(executor.map(lambda _: save_weights(store, weights), range(12)))
+        profiles = list(executor.map(lambda _: save_weights(client.app.state.store, weights), range(12)))
     assert len({entry["id"] for entry in profiles}) == 1
     assert client.get("/api/relationship-weights").json()[1:] == profiles[:1]

@@ -1,5 +1,5 @@
 """Read explicit blood-related facts as unique symmetric person relationships."""
-from ..generation.vocabulary import BLOOD_RELATED_TO, EX
+from ..vocabulary import BLOOD_RELATED_TO, EX
 from .undirected import undirected_relationships
 
 

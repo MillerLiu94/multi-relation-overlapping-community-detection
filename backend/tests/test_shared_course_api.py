@@ -6,9 +6,9 @@ from fastapi.testclient import TestClient
 from rdflib import Graph, Literal, RDF
 from rdflib.namespace import RDFS
 
-from app.generation.vocabulary import AIISO, ENROLLED_IN, EX, FOAF, STUDENT, TEACHER, TEACHES_COURSE
-from app.http import routes
-from app.main import app
+from app.vocabulary import AIISO, ENROLLED_IN, EX, FOAF, STUDENT, TEACHER, TEACHES_COURSE
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 def fixture_graph():
@@ -37,8 +37,8 @@ def save_legacy(directory, graph):
 def test_shared_course_is_recomputed_from_legacy_dataset(monkeypatch, tmp_path):
     graph = fixture_graph()
     save_legacy(tmp_path, graph)
-    monkeypatch.setattr(routes, 'store', routes.DatasetStore(tmp_path))
-    client = TestClient(app)
+    store = DatasetStore(tmp_path)
+    client = TestClient(create_app(store))
     response = client.get('/api/datasets/old/person-relationships')
     assert response.status_code == 200
     result = response.json()
@@ -79,8 +79,8 @@ def test_large_dataset_returns_all_shared_course_relations_and_six_tables(monkey
         graph.add((person, FOAF.name, Literal(f'Researcher {index:02d}')))
         graph.add((person, ENROLLED_IN, course))
     save_legacy(tmp_path, graph)
-    monkeypatch.setattr(routes, 'store', routes.DatasetStore(tmp_path))
-    client = TestClient(app)
+    store = DatasetStore(tmp_path)
+    client = TestClient(create_app(store))
 
     response = client.get('/api/datasets/old/person-relationships')
     assert response.status_code == 200
@@ -94,7 +94,7 @@ def test_large_dataset_returns_all_shared_course_relations_and_six_tables(monkey
 
 
 def test_schema_is_readable_and_preserves_relation_semantics():
-    response = TestClient(app).get('/api/schema')
+    response = TestClient(create_app()).get('/api/schema')
     assert response.status_code == 200
     schema = Graph().parse(data=response.text, format='turtle')
     rel_friend = 'http://purl.org/vocab/relationship/friendOf'

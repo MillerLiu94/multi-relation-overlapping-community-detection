@@ -11,7 +11,7 @@ from rdflib import Graph, RDF, URIRef
 
 from app.generation.config import config_from_mapping
 from app.generation.generator import generate_rdf
-from app.generation.vocabulary import AIISO, BLOOD_RELATED_TO, COMMUNITY, FOAF
+from app.vocabulary import AIISO, BLOOD_RELATED_TO, COMMUNITY, FOAF
 
 from .community_name_helpers import joint_case
 from .course_name_helpers import client, create

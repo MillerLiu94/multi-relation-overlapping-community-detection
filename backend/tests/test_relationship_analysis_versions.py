@@ -5,9 +5,9 @@ from hashlib import sha256
 from fastapi.testclient import TestClient
 from rdflib import Graph, RDF
 
-from app.generation.vocabulary import EX, FOAF
-from app.http import routes
-from app.main import app
+from app.vocabulary import EX, FOAF
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 def test_analysis_selects_independent_rule_and_strategy_versions(monkeypatch, tmp_path):
@@ -18,8 +18,8 @@ def test_analysis_selects_independent_rule_and_strategy_versions(monkeypatch, tm
     for person in (EX.Alice, EX.Bob):
         graph.add((person, RDF.type, FOAF.Person))
     graph.serialize(destination=tmp_path / "study.ttl", format="turtle")
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    client = TestClient(app)
+    store = DatasetStore(tmp_path)
+    client = TestClient(create_app(store))
     url = "/api/datasets/study/relationship-analysis"
 
     default = client.get(url).json()
@@ -39,8 +39,8 @@ def test_analysis_selects_independent_rule_and_strategy_versions(monkeypatch, tm
 def test_analysis_rejects_unavailable_or_incompatible_versions(monkeypatch, tmp_path):
     (tmp_path / "study.json").write_text('{"id":"study"}', encoding="utf-8")
     Graph().serialize(destination=tmp_path / "study.ttl", format="turtle")
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
-    client = TestClient(app)
+    store = DatasetStore(tmp_path)
+    client = TestClient(create_app(store))
     url = "/api/datasets/study/relationship-analysis"
 
     unavailable_rule = client.get(url, params={"rule_version": "missing"})

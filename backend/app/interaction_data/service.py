@@ -1,7 +1,7 @@
 """Publish, list, and retrieve snapshot-bound interaction-data versions."""
 from rdflib import Graph, RDF
 
-from ..generation.vocabulary import FOAF
+from ..vocabulary import FOAF
 from .store import list_versions, load_version, save_version
 from .validation import normalize_payload
 

@@ -5,14 +5,14 @@ import pytest
 from fastapi.testclient import TestClient
 from rdflib import Graph, Literal, RDF
 
-from app.generation.vocabulary import AIISO, BLOOD_RELATED_TO, ENROLLED_IN, EX, FOAF, STUDENT
-from app.http import routes
-from app.main import app
+from app.vocabulary import AIISO, BLOOD_RELATED_TO, ENROLLED_IN, EX, FOAF, STUDENT
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 @pytest.fixture
 def analysis(monkeypatch, tmp_path):
-    monkeypatch.setattr(routes, "store", routes.DatasetStore(tmp_path))
+    store = DatasetStore(tmp_path)
     graph = Graph()
     people = [EX.Alice, EX.Bob, EX.SameName1, EX.SameName2, EX.Isolated]
     for person in people:
@@ -29,7 +29,7 @@ def analysis(monkeypatch, tmp_path):
     graph.serialize(destination=tmp_path / "study.ttl", format="turtle")
     (tmp_path / "study.json").write_text(json.dumps({"generation_status": {
         "friends": "unknown", "blood": "unknown"}}), encoding="utf-8")
-    client = TestClient(app)
+    client = TestClient(create_app(store))
     response = client.get("/api/datasets/study/relationship-analysis")
     assert response.status_code == 200, response.text
     return client, response.json()

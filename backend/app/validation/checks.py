@@ -1,9 +1,9 @@
 """Validate the RDF data used by the relational context."""
 from rdflib import URIRef
 from rdflib.namespace import RDF
-from ..generation import vocabulary as v
+from .. import vocabulary as v
+from ..vocabulary import FRIEND_OF
 from ..formal_contexts.tables import attribute_values
-from ..ontology.friends import FRIEND_OF
 
 KINDS = {'人物': v.FOAF.Person, '課程': v.AIISO.Course, '社團': v.COMMUNITY}
 ATTRIBUTES = {

@@ -2,7 +2,7 @@
 
 盤點日期：2026-11-26。定位：目前程式的使用事實，供 DS-02 對照；不是新增設計或外部本體語意查證。
 
-已讀根目錄 `CONTEXT.md`、本目錄 `spec.md`、`.scratch/rdf-formal-context/spec.md` 與 `.scratch/relational-context-validation-fca/spec.md`；以下以程式為準。Ticket01 的數量設定驗收見該票完成記錄；本次依 Ticket03 及使用者後續要求，核對產生器 `1.3.1` 依社團類型與主題命名的現況。本盤點不代表外部詞彙語意已查核。
+已讀根目錄 `CONTEXT.md`、本目錄 `spec.md`、`.scratch/rdf-formal-context/spec.md` 與提交 `ffb5ab1` 中的舊關係脈絡與概念格規格；以下以程式為準。Ticket01 的數量設定驗收見該票完成記錄；本次依 Ticket03 及使用者後續要求，核對產生器 `1.3.1` 依社團類型與主題命名的現況。本盤點不代表外部詞彙語意已查核。
 
 ## 命名空間
 
@@ -11,7 +11,6 @@
 | `foaf:` | `http://xmlns.com/foaf/0.1/` | `backend/app/generation/vocabulary.py` 的 `FOAF` |
 | `aiiso:` | `http://purl.org/vocab/aiiso/schema#` | `backend/app/generation/vocabulary.py` 的 `AIISO` |
 | `ex:` | `https://example.org/national-science/` | `backend/app/generation/vocabulary.py` 的 `EX` |
-| `rel:` | `http://purl.org/vocab/relationship/` | `backend/app/ontology/friends.py` 的 `FRIEND_OF`；`backend/app/ontology/schema.ttl`、`backend/app/ontology/standard-rdfs-v1.ttl` |
 | `rdf:` | `http://www.w3.org/1999/02/22-rdf-syntax-ns#` | `backend/app/generation/generator.py` 匯入的 RDFLib `RDF`、`generate_rdf` 使用的 `RDF.type` |
 
 `backend/app/generation/generator.py` 的 `generate_rdf` 明確綁定 `foaf`、`aiiso`、`ex` 三個前綴，並使用 `rdf:type` 寫入物件型別與身分；RDF 命名空間由 RDFLib 提供。前綴綁定本身不等於 Schema 宣告。
@@ -80,15 +79,7 @@ Ticket01 核對：六欄容量依序為人物興趣 6、人物專長 5、課程�
 
 表格依 URI 排序並保留 URI 與顯示標籤；名稱不成為身分或 Formal Context 屬性欄。各格依三元組有無填 1／0，未出現的候選屬性仍保留欄位（`backend/app/formal_contexts/tables.py` 的 `_entities`、`_identities`、`_attribute_table`、`_relation`）。`backend/app/http/projections.py` 的 `dataset_entities` 與 `dataset_graph` 均讀取同一保存圖的 `foaf:name` 作為顯示名稱。
 
-## 現行命名更新（2026-12-14）
-
-產生器 `1.6.0` 改以完整片語組合較符合臺灣慣用說法的課程、社團及研究團隊名稱。
-規則為 `composed-names-v2`，課程資源為 `synthetic-course-names-v2`，社團資源為 `synthetic-community-names-v3`。
-完整片語不足時以「與」串接，排除相鄰片語重複；不再堆疊單獨修飾詞。
-修改前後全部詞庫、例子與規模限制見 [命名詞庫](../../docs/generator-naming.md)。
-以下 Ticket02／03 保留導入時的歷史紀錄；新版仍保留屬性及關係抽樣結果，舊 RDF 不重新命名。
-
-## Ticket02：課程命名資源與生成檢查（歷史紀錄）
+## Ticket02：課程命名資源與生成檢查
 
 - Ticket02 於產生器 `1.2.0` 導入課程命名；現行 `1.3.1` 仍在完成既有屬性及關係抽樣後才命名課程（`backend/app/generation/generator.py` 的 `generate_rdf`）；不消耗原有亂數，不改領域、難度、人物姓名或關係策略。
 - 合成課程清單 `synthetic-course-names-v1` 含六個既有領域與零領域中性名稱；使用不可變規則與清單，不代表真實學校課程或外部語意查證（`backend/app/generation/course_names.py`）。
@@ -96,7 +87,7 @@ Ticket01 核對：六欄容量依序為人物興趣 6、人物專長 5、課程�
 - 每份新資料集 metadata 的 `naming_resources.courses` 保存清單版本、規則版本與清單／模板內容 SHA-256，連同原有完整設定、seed 與產生器版本追溯（`backend/app/datasets/store.py` 的 `DatasetStore.create`、`backend/app/generation/course_names.py` 的 `naming_resources`）。Ticket03 將雜湊計算抽至 `naming.py` 的 `resource_metadata`，課程清單、模板、規則版本與資源雜湊維持不變。
 - `backend/app/generation/name_checks.py` 的 `validate_generated_names` 在新生成階段保留課程名稱單值、唯一及對應已生成領域／零領域中性規則檢查；Ticket03 經同一 `validate_names` 擴充社團檢查。
 
-## Ticket03：社團命名與共同生成（歷史紀錄）
+## Ticket03：社團命名與共同生成
 
 - 產生器版本為 `1.3.1`（`backend/app/generation/generator.py` 的 `GENERATOR_VERSION`）。`generate_rdf` 完成原屬性與三種關係抽樣後依次呼叫 `assign_course_names`、`assign_community_names`，不使用原抽樣亂數，不改人物姓名、學生／教師身分、屬性取值、固定單值或關係分配策略，也不強制兩種社團類型均須出現。
 - `backend/app/generation/community_names.py` 的 `COMMUNITY_RULES` 先按已記錄的 `COMMUNITY_TYPE` 分為研究團隊與興趣社團，各自包含人工智慧、資料科學、網路安全、音樂、攝影、運動六個既有主題清單。`rules_for_community` 先核對恰一個支援的類型 URI，再依已記錄的 `THEME` URI 排序選規則；零主題改用同類型的 `NEUTRAL_RULES`，兩類皆使用「探索交流」中性詞幹。不增加、刪除或重抽類型與主題。
@@ -106,9 +97,7 @@ Ticket01 核對：六欄容量依序為人物興趣 6、人物專長 5、課程�
 - `name_checks.py` 的 `validate_generated_names` 分別以 `AIISO.Course`、`COMMUNITY` 呼叫共用 `validate_names`，並傳入依物件 URI 取得規則的回呼。課程回呼讀取 `FIELD` 後使用 `rules_for_fields`；社團回呼使用 `rules_for_community`，以同一組生成規則同時核對名稱的類型語意與已記錄主題。各次檢查各自維護已用名稱，要求恰一個 Literal、同類唯一，並經 `NamingRule.accepts` 核對至少一個已記錄領域／主題；零取值只接受對應的中性名稱。此檢查只在新生成流程使用。
 - 舊資料仍由 `backend/app/datasets/store.py` 的 `DatasetStore.load` 解析保存 RDF，`backend/app/validation/history.py` 的 `run` 沿用通用 `checks.validate`、`tables.validate_tables`，不重新命名或套用新版命名檢查。既有 `1.3.0` 名稱即使未反映社團類型仍原樣讀取；課程／社團流水名、同名不同 URI、原屬性與關係、六表、驗證歷史及既有概念格結果均維持保存語意。名稱仍只供顯示，URI 仍為身分。
 
-## Schema 盤點時點的缺口（2026-11-26）
-
-以下為盤點時點的狀態；現行 `schema.ttl`、正式推理 `standard-rdfs-v1.ttl` 與獨立驗收 Schema 的後續成果見本文件末節及專案檔案。
+## Schema 現況與缺口
 
 - 已有 Python 詞彙常數、固定候選值及六張表映射；這些是應用程式規則，並非獨立 RDF Schema 宣告檔（`backend/app/generation/vocabulary.py` 的各常數、`OPTIONS`；`backend/app/formal_contexts/tables.py` 的 `attribute_values`、`convert_dataset`）。
 - 現行生成流程綁定前綴並寫入實例三元組，未寫入 `rdfs:Class`、`rdf:Property`、`rdfs:domain`、`rdfs:range`、`rdfs:subClassOf` 或 `rdfs:subPropertyOf` 宣告（`backend/app/generation/generator.py` 的 `generate_rdf`）。
@@ -121,6 +110,6 @@ Ticket01 核對：六欄容量依序為人物興趣 6、人物專長 5、課程�
 
 - 現行 `backend/app/ontology/schema.ttl` 將 `ex:enrolledIn` 與 `ex:teachesCourse` 的 domain 都設為 `foaf:Person`；這是目前程式 Schema 的事實。
 - 驗收 fixture `backend/tests/fixtures/rdfs-v05/schema-v0.5.ttl` 使用不同且固定的 domain：修課為 `ex:Student`、授課為 `ex:Teacher`；兩種身分皆為 `foaf:Person` 子類別，兩種關係的 range 均為 `aiiso:Course`。此檔只供 Section 1 v0.5 獨立驗收，不會取代正式 Schema。
-- Fixture 的候選階層已對齊正式推理 Schema：`sharedCourseWith → sharedParticipationWith → personRelation`、`sharedCommunityWith → sharedParticipationWith → personRelation`、`rel:friendOf → socialRelationshipWith → personRelation`、`bloodRelatedTo → biologicalKinshipWith → personRelation`；生物學手足與親子分別是 `bloodRelatedTo` 的子屬性。Fixture 與正式 Schema 的差異只在 `rdfs:domain`：fixture 將修課限定為 `ex:Student`、授課限定為 `ex:Teacher`。
+- Fixture 的候選階層為 `coStudiesWith → learningRelation → personRelation`、`sharesGroupWith → sharedParticipationRelation → personRelation`、`closeFriendOf → socialRelation → personRelation`、`bloodRelativeOf → kinshipRelation → personRelation`；生物學手足與親子分別是 `bloodRelativeOf` 的子屬性。這些候選名稱依 Section 1 v0.5 第 3.2、6.4 節，與程式現有 `sharedCourseWith`、`sharedCommunityWith`、`rel:friendOf`、`bloodRelatedTo` 並列，並非既有 API 關係的改名。
 - 保留既有詞彙、方向及六張表：`enrolledIn` 為學生 → 課程，`teaching` 為教師 → 課程，RDF 的 `foaf:member` 為社團 → 人物且 membership 表反向讀取；三張形式脈絡分別為 people、courses、communities，三張關係脈絡分別為 enrollment、teaching、membership。
 - 這份盤點與 fixture 都不下載或推定外部 FOAF／AIISO 本體內容；外部定義仍未驗證。

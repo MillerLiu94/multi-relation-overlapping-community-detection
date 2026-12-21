@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 from rdflib import Graph
 
 from app.formal_contexts.tables import convert_dataset
-from app.http import routes
-from app.main import app
+from app.datasets.store import DatasetStore
+from app.main import create_app
 
 
 FIXTURE = Path(__file__).parent / "fixtures" / "reference.ttl"
@@ -30,8 +30,8 @@ def test_reference_dataset_matches_six_known_binary_tables():
 
 def test_api_create_reload_tables_and_graph_end_to_end(monkeypatch):
     with TemporaryDirectory() as directory:
-        monkeypatch.setattr(routes, "store", routes.DatasetStore(Path(directory)))
-        client = TestClient(app)
+        store = DatasetStore(Path(directory))
+        client = TestClient(create_app(store))
         payload = {"students": 2, "teachers": 1, "overlapping_people": 1,
                    "courses": 2, "communities": 1, "seed": 41}
         created = client.post("/api/datasets", json=payload)

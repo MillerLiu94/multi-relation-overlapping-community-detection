@@ -1,0 +1,80 @@
+.workbench-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.workbench-bar, .app-shell {
+  max-width: 1520px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+}
+
+.workbench-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  min-height: 78px;
+  padding-block: 8px;
+}
+
+.research-logo {
+  display: block;
+  width: clamp(156px, 18vw, 214px);
+  height: auto;
+}
+
+.workbench-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.workbench-actions .el-button + .el-button { margin-left: 0; }
+.app-shell { padding-block: clamp(16px, 3vw, 36px) 40px; }
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 2.25vw, 32px);
+}
+
+.workspace-expanded { grid-template-columns: minmax(230px, 268px) minmax(0, 1fr); }
+.content { min-width: 0; }
+
+.empty-workspace {
+  display: grid;
+  min-height: 360px;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.empty-workspace .el-empty__image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.empty-workspace h1 { color: var(--ink); font-size: var(--text-lg); margin: 0 0 6px; }
+.workspace-error { display: grid; justify-items: start; gap: 12px; margin-bottom: 16px; }
+.workspace-error .el-alert { min-width: 0; overflow-wrap: anywhere; }
+.generator-drawer .el-drawer__header { margin-bottom: 0; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.generator-drawer .el-drawer__title { color: var(--ink); font-weight: 650; }
+
+@media (max-width: 760px) {
+  .workspace-expanded { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 460px) {
+  .workbench-bar { flex-wrap: wrap; padding-bottom: 14px; }
+  .workbench-actions { width: 100%; justify-content: space-between; }
+  .workbench-actions .el-button { min-height: 44px; }
+}

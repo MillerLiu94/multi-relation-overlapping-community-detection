@@ -1,7 +1,7 @@
 """Normalize batch coverage and pair/type-specific observation exceptions."""
 from datetime import timedelta
 
-from ..relationship_analysis.catalog import RELATION_TYPES
+from ..relation_catalog import RELATION_TYPES
 from .common import parse_day, validate_pair
 
 

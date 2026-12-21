@@ -2,8 +2,6 @@ import { expect, test } from '@playwright/test'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { openDatasetTab } from './dataset-helpers.js'
-
 test('researcher can replay a completed inference job and inspect graph equivalence', async ({ page }) => {
   const id = 'inferenceReplayAcceptance'
   const directory = process.env.E2E_DATASET_DIR
@@ -15,11 +13,14 @@ test('researcher can replay a completed inference job and inspect graph equivale
   try {
     await writeFile(rdf, `@prefix ex: <https://example.org/national-science/> .
       ex:Alice ex:enrolledIn ex:Course ; ex:note [ ex:label "blank node" ] .`, { flag: 'wx' })
-    await openDatasetTab(page, id, 'RDFS 推論')
+    const openInference = async () => {
+      await page.locator(`[data-dataset-id="${id}"]`).getByRole('button').click()
+      await page.getByRole('tab', { name: 'RDFS 推論' }).click()
+    }
+    await page.goto('/')
+    await openInference()
     const panel = page.getByRole('region', { name: 'RDFS 推論' })
-    await panel.getByRole('button', { name: '開始新推論' }).click()
-    const drawer = page.getByRole('dialog', { name: '開始新推論' })
-    await drawer.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
+    await panel.getByRole('button', { name: '送出標準 RDFS 工作' }).click()
     await expect(panel.getByRole('status').filter({ hasText: '已完成' })).toBeVisible()
     await panel.getByRole('button', { name: '重跑此工作' }).click()
     await expect(panel.getByRole('status').filter({ hasText: '已完成' })).toBeVisible()

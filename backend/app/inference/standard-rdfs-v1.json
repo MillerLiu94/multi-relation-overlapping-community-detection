@@ -1,0 +1,32 @@
+{
+  "id": "university-rdfs",
+  "version": "1",
+  "external_axioms": [
+    {
+      "axiom": "rel:friendOf rdfs:subPropertyOf foaf:knows",
+      "source": "https://vocab.org/relationship/#friendOf",
+      "version": "RELATIONSHIP 2010-04-19 publication"
+    }
+  ],
+  "vocabulary": {
+    "foaf:Person": "人物",
+    "foaf:Group": "社團",
+    "aiiso:Course": "課程",
+    "ex:Student": "學生",
+    "ex:Teacher": "教師",
+    "ex:enrolledIn": "修課（人物 → 課程）",
+    "ex:teachesCourse": "授課（人物 → 課程）",
+    "foaf:member": "社團成員（社團 → 人物）",
+    "ex:sharedCourseWith": "R1 共同修課",
+    "ex:sharedCommunityWith": "R2 共同社團",
+    "rel:friendOf": "R3 好友",
+    "ex:bloodRelatedTo": "R4 血緣",
+    "ex:biologicalSiblingOf": "生物學手足",
+    "ex:biologicalParentOf": "生物學父母（父母 → 子女）",
+    "ex:sharedParticipationWith": "共同參與",
+    "ex:socialRelationshipWith": "社會關係",
+    "ex:biologicalKinshipWith": "生物學親屬",
+    "ex:personRelation": "人物間關係",
+    "foaf:knows": "相識"
+  }
+}

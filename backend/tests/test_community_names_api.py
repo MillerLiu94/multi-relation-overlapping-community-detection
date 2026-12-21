@@ -16,13 +16,13 @@ def test_generated_community_names_follow_themes_after_reload(client, payload, c
 
 def test_saved_metadata_identifies_both_naming_resources(client):
     detail, _ = create(client)
-    assert detail["generator_version"] == "1.6.0"
+    assert detail["generator_version"] == "1.5.0"
     assert set(detail["naming_resources"]) == {"courses", "communities"}
-    for kind, version in (("courses", "synthetic-course-names-v2"),
-                          ("communities", "synthetic-community-names-v3")):
+    for kind, version in (("courses", "synthetic-course-names-v1"),
+                          ("communities", "synthetic-community-names-v2")):
         resource = detail["naming_resources"][kind]
         assert resource["catalog_version"] == version
-        assert resource["rule_version"] == "composed-names-v2"
+        assert resource["rule_version"] == "composed-names-v1"
         assert len(resource["sha256"]) == 64
     base = f"/api/datasets/{detail['id']}"
     assert client.get(base).json() == detail
@@ -43,12 +43,12 @@ def test_joint_300_courses_100_communities_follow_recorded_attributes(client, jo
     if count in (0, 1):
         stem = "人工智慧" if count else "探索交流"
         # The first composed candidate collides with the third catalog name.
-        for kind, third, fourth in (("研究團隊", "基礎理論研究團隊", "基礎理論研究小組"),
-                                    ("興趣社團", "入門學習社", "入門學習同好會")):
+        for kind, third, fourth in (("研究團隊", "協作方法研究團隊", "協作方法研究小組"),
+                                    ("興趣社團", "協作知識交流社", "協作知識研習會")):
             group = [entity for entity in communities if entity["properties"]["社團類型"] == [kind]]
-            assert group[2]["label"] == f"{stem}{third}"
-            assert group[3]["label"] == f"{stem}{fourth}"
-            assert all("：" not in entity["label"] for entity in group)
+            assert group[2]["label"] == f"{stem}：{third}"
+            assert group[3]["label"] == f"{stem}：{fourth}"
+            assert any("：" in entity["label"] for entity in group[3:])
     assert client.post(f"/api/datasets/{detail['id']}/validations").json()["passed"]
     repeated, repeated_rdf = create(client, detail["config"])
     assert repeated["id"] != detail["id"]

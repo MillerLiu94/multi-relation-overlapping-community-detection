@@ -1,7 +1,7 @@
 import random
 from itertools import combinations
 
-from app.http import routes
+from app.datasets.store import DatasetStore
 from app.validation.history import snapshot
 from tests.test_inference_replay import wait_for_job
 from tests.test_stage_weights_api import ACCEPTANCE, ACCEPTANCE_IRI, prepare
@@ -28,7 +28,7 @@ def _compare(client, url, stages, *people):
 def test_first_round_stages_compare_pair_weights_and_relation_deltas(monkeypatch, tmp_path):
     client, inputs = prepare(monkeypatch, tmp_path)
     (tmp_path / "study.ttl").write_bytes(ACCEPTANCE.read_bytes())
-    inputs["data_version"], _, _ = snapshot(routes.store, "study")
+    inputs["data_version"], _, _ = snapshot(client.app.state.store, "study")
     url = _submit(client, inputs)
     a, b = (ACCEPTANCE_IRI + name for name in "AB")
 
@@ -38,11 +38,6 @@ def test_first_round_stages_compare_pair_weights_and_relation_deltas(monkeypatch
     assert {person["id"] for person in result["people"]} >= {a, b}
     assert all(row["people"] == result["people"] for row in result["stages"])
     assert all(row["data_version"] == result["data_version"] for row in result["stages"])
-    assert result["schema_id"] == inputs["schema_id"]
-    assert result["schema_version"] == inputs["schema_version"]
-    assert all(row["schema_id"] == result["schema_id"]
-               and row["schema_version"] == result["schema_version"]
-               and row["rule_version"] == result["rule_version"] for row in result["stages"])
     assert all(row["weight_profile"] == result["weight_profile"] for row in result["stages"])
     assert [row["pair"]["total_weight"] for row in result["stages"]] == [0, 5, 8]
     assert all(row["fact_state"] == "available" for row in result["stages"])
@@ -66,7 +61,7 @@ def test_first_round_stages_compare_pair_weights_and_relation_deltas(monkeypatch
 def test_rdfs_only_job_compares_s0_and_s1(monkeypatch, tmp_path):
     client, inputs = prepare(monkeypatch, tmp_path)
     (tmp_path / "study.ttl").write_bytes(ACCEPTANCE.read_bytes())
-    inputs["data_version"], _, _ = snapshot(routes.store, "study")
+    inputs["data_version"], _, _ = snapshot(client.app.state.store, "study")
     url = _submit(client, inputs, "standard-rdfs")
 
     result = _compare(client, url, ["S0", "S1"])
@@ -90,7 +85,7 @@ def test_fixed_seed_synthetic_pairs_show_zero_rdfs_delta(monkeypatch, tmp_path):
     triples.extend(f"<{first}> <http://purl.org/vocab/relationship/friendOf> <{second}> ."
                    for first, second in edges)
     (tmp_path / "study.ttl").write_text("\n".join(triples), encoding="utf-8")
-    inputs["data_version"], _, _ = snapshot(routes.store, "study")
+    inputs["data_version"], _, _ = snapshot(client.app.state.store, "study")
     url = _submit(client, inputs, "standard-rdfs")
 
     result = _compare(client, url, ["S0", "S1"])

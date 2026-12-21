@@ -1,5 +1,5 @@
 """Expand a relationship analysis export into four person-by-person contexts."""
-from .catalog import RELATION_TYPES
+from ..relation_catalog import RELATION_TYPES
 from .rca_input import prepare_binary_rca_input
 
 

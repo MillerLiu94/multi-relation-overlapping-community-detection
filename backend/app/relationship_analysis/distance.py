@@ -3,7 +3,7 @@ from datetime import date
 from itertools import combinations_with_replacement
 from math import isfinite
 
-from .catalog import RELATION_TYPES
+from ..relation_catalog import RELATION_TYPES
 from .rca_input import prepare_binary_rca_input
 from .weights import load_weights
 
@@ -95,16 +95,6 @@ def reciprocal_weighted_distance(weight_and_distance):
     if not isfinite(result):
         raise ValueError("配對距離超出可表示的有限數值範圍，請調高關係權重。")
     return result
-
-
-def symmetric_distance_matrix(people, pair_results):
-    positions = {person: index for index, person in enumerate(people)}
-    matrix = [[None] * len(people) for _ in people]
-    for row in pair_results:
-        first, second = row["people"]
-        i, j = positions[first], positions[second]
-        matrix[i][j] = matrix[j][i] = row["distance"]
-    return matrix
 
 
 def _distance(pair, kinds, established, binary, coverage, frequencies, weights):

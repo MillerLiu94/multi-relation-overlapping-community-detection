@@ -3,8 +3,6 @@ from pathlib import Path
 
 from rdflib import Graph
 
-from ..generation.vocabulary import BIOLOGICAL_SIBLING_OF
-from .kinship import SIBLING_LABEL
 from .shared_participation import RULE_VERSION as CURRENT_RULE_VERSION
 from .relationship_rules_v1 import (COURSE_RULE_VERSION, RULE_VERSION as PARTICIPATION_RULE_VERSION,
                                     person_relationships as participation_v1,
@@ -50,10 +48,6 @@ def project(graph: Graph, metadata: dict, rule_version: str | None = None) -> di
     if version not in _RULES:
         raise ValueError(f"不支援推導規則版本：{version}")
     result = _RULES[version]["project"](graph, metadata)
-    for relationship in result["relationships"]:
-        relation_type = relationship["type"]
-        if relation_type["id"] == str(BIOLOGICAL_SIBLING_OF):
-            relation_type["label"] = SIBLING_LABEL
     result["rule_version"] = version
     if version == COURSE_RULE_VERSION:
         result["generation_status"] = {}

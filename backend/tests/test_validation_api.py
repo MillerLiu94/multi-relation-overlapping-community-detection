@@ -3,9 +3,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from rdflib import Graph, RDF, URIRef
-from app.generation import vocabulary as v
-from app.http import routes
-from app.main import app
+from app import vocabulary as v
+from app.datasets.store import DatasetStore
+from app.main import create_app
 from app.ontology.friends import FRIEND_OF
 
 
@@ -18,8 +18,8 @@ def test_validation_versions_and_history(monkeypatch, tmp_path):
     path = tmp_path / 'sample.ttl'
     path.write_text(source.read_text(encoding='utf-8'), encoding='utf-8')
     (tmp_path / 'sample.json').write_text('{}', encoding='utf-8')
-    monkeypatch.setattr(routes, 'store', routes.DatasetStore(tmp_path))
-    client = TestClient(app)
+    store = DatasetStore(tmp_path)
+    client = TestClient(create_app(store))
     first = client.post('/api/datasets/sample/validations').json()
     assert first['passed']
     path.write_text(path.read_text(encoding='utf-8') + '''
@@ -44,8 +44,8 @@ def test_validation_versions_and_history(monkeypatch, tmp_path):
 
 def test_missing_source_is_recorded(monkeypatch, tmp_path):
     (tmp_path / 'sample.json').write_text('{}', encoding='utf-8')
-    monkeypatch.setattr(routes, 'store', routes.DatasetStore(tmp_path))
-    client = TestClient(app)
+    store = DatasetStore(tmp_path)
+    client = TestClient(create_app(store))
     result = client.post('/api/datasets/sample/validations').json()
     assert not result['passed'] and result['incomplete']
     assert result['issues'][0]['code'] == 'unreadable'
@@ -59,8 +59,8 @@ def validate_person_facts(monkeypatch, tmp_path, facts):
         graph.add(fact)
     graph.serialize(destination=tmp_path / 'sample.ttl', format='turtle')
     (tmp_path / 'sample.json').write_text('{}', encoding='utf-8')
-    monkeypatch.setattr(routes, 'store', routes.DatasetStore(tmp_path))
-    response = TestClient(app).post('/api/datasets/sample/validations')
+    store = DatasetStore(tmp_path)
+    response = TestClient(create_app(store)).post('/api/datasets/sample/validations')
     assert response.status_code == 201
     return response.json()
 
